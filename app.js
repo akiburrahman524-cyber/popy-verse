@@ -262,7 +262,7 @@ V.certificate=function(){
  $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
  $("#pr").onclick=function(){window.print()};
 };
-V.me=function(){
+V.me=function(skip){
  setTitle("আমার অগ্রগতি");var n=nDone();
  var h='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1>';
  if(AU){h+='<div class="panel" style="margin-bottom:18px"><p><b>স্টুডেন্ট আইডি:</b> '+esc(AU.code||"...")+' · <b>লগইন:</b> '+esc(AU.login)+(AU.dn?' · '+esc(AU.dn):'')+'</p><p style="color:var(--mute)"><span id="syncSt"></span> আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।</p><button class="btn ghost sm" id="lo">লগআউট</button></div>'}
@@ -273,7 +273,7 @@ V.me=function(){
  h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>একক: <b>'+esc(c.single)+'</b><br>গ্রুপ: <b>'+esc(c.group)+'</b></p><span class="tag soon">'+esc(c.note)+'</span></div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
  h+='<div class="note">এই সংস্করণের পাস মার্ক ও প্রশ্ন শিক্ষকের অনুমোদনের অপেক্ষায়।</div>'+(AU?'':'<div class="row"><button class="btn ghost sm" id="reset">অগ্রগতি মুছুন</button></div>')+'</section></div>';
  app.innerHTML=h;
- if(AU){$("#lo").onclick=logout;pull().then(function(){if(location.hash==="#/me")V.me()}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
+ if(AU){$("#lo").onclick=logout;if(skip!==true)pull().then(function(){if(location.hash==="#/me")V.me(true)}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
 };
 V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>অ্যাকাউন্ট ঐচ্ছিক। খুললে শুধু আপনার আইডি, নাম ও অগ্রগতি জমা হয়। ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চাওয়া হয় না। পাসওয়ার্ড কেউ দেখতে পারে না (এনক্রিপ্টেড হ্যাশ হয়ে থাকে)।</li><li>লগইন না করলে অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সার্ভারে জমা হয় এবং শুধু আপনিই দেখতে পারেন।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
 V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>POPY Verse সম্পর্কে</h1><div class="panel"><p>POPY Verse বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>POPY Verse অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
@@ -297,6 +297,7 @@ function tok(){if(!AU)return Promise.reject({});if(Date.now()<AU.exp)return Prom
 function items(){var a=[],now=new Date().toISOString(),u=AU.uid;
  for(var k in S.lessons)a.push({user_id:u,course:"a1",item:"quiz:"+k,done:!!S.lessons[k].pass,score:S.lessons[k].best,total:100,updated_at:now});
  for(var k in S.sp)a.push({user_id:u,course:"a1",item:"speak:"+k,done:!!S.sp[k].pass,score:S.sp[k].best,total:5,updated_at:now});
+ a.push({user_id:u,course:"pref",item:"theme",done:document.documentElement.getAttribute("data-theme")==="dark",score:0,total:0,updated_at:now});
  if(S.mock)a.push({user_id:u,course:"a1",item:"mock",done:!!S.mock.pass,score:S.mock.sp,total:S.mock.li,updated_at:now});
  return a}
 var pushT=null;function sync(){if(!AU)return;clearTimeout(pushT);pushT=setTimeout(function(){tok().then(function(t){var b=items();if(!b.length)return;return api("/rest/v1/progress?on_conflict=user_id,course,item",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(b)},t)}).then(function(){syncOK=true;setSt()}).catch(function(){syncOK=false;setSt()})},800)}
@@ -306,9 +307,11 @@ function pull(){return tok().then(function(t){return Promise.all([api("/rest/v1/
  r[1].forEach(function(x){var m=x.item.split(":");
   if(m[0]==="quiz"){var o=S.lessons[m[1]]||{};S.lessons[m[1]]={pass:o.pass||x.done,best:Math.max(o.best||0,x.score||0)}}
   else if(m[0]==="speak"){var o=S.sp[m[1]]||{};S.sp[m[1]]={pass:o.pass||x.done,best:Math.max(o.best||0,x.score||0)}}
+  else if(x.course==="pref"&&x.item==="theme"){applyTheme(x.done)}
   else if(x.item==="mock"&&!S.mock){S.mock={pass:x.done,sp:x.score||0,li:x.total||0,date:""};if(x.done)S.mockPass=true}});
  save(S)})}
-function freshS(){S={lessons:{},sp:{},unl:{},mock:null,streak:{n:0,d:""},name:""};save(S)}
+function applyTheme(d){if(d)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("popy_theme",d?"dark":"light")}catch(e){}}
+function freshS(){S={lessons:{},sp:{},unl:{},mock:null,streak:{n:0,d:""},name:""};try{localStorage.setItem("popy",JSON.stringify(S))}catch(e){}}
 V.login=function(){
  setTitle("লগইন");var mode=(location.hash.split("/")[2]==="new")?"new":"in";
  if(AU){location.hash="#/me";return}
@@ -412,6 +415,6 @@ function route(){
 }
 window.addEventListener("hashchange",route);route();
 var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
-$("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}};
+$("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}sync()};
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 })();
