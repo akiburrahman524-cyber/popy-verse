@@ -132,7 +132,7 @@ body.livemode header.top,body.livemode footer,body.livemode .skip{display:none}
 .lvb.on{background:var(--ind);color:#fff;border-color:var(--ind)}.lvb:disabled{opacity:.4}
 #lvc{margin-left:12px;color:var(--mute)}
 
-#themeBtn{font:inherit;font-size:.85rem;font-weight:600;background:none;border:2px solid var(--line);border-radius:10px;font-size:1.2rem;padding:4px 10px;cursor:pointer;color:var(--ind);margin-left:8px}
+#langBtn,#themeBtn{font:inherit;font-size:.85rem;font-weight:600;background:none;border:2px solid var(--line);border-radius:10px;font-size:1.2rem;padding:4px 10px;cursor:pointer;color:var(--ind);margin-left:8px}
 html[data-theme=dark]{filter:invert(1) hue-rotate(180deg);background:#fff}
 html[data-theme=dark] img,html[data-theme=dark] iframe,html[data-theme=dark] audio{filter:invert(1) hue-rotate(180deg)}
 .wv{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#23257a,#14183f);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -147,3 +147,4 @@ html[data-theme=dark] img,html[data-theme=dark] iframe,html[data-theme=dark] aud
 .wv-ctl{display:flex;justify-content:space-between;align-items:center}
 @keyframes wvpop{from{transform:scale(.4);opacity:0}}@keyframes wvfade{from{opacity:0;transform:translateY(16px)}}
 html[data-theme=dark] .wv{filter:none}
+#langBtn{font-size:.95rem;font-weight:700}
