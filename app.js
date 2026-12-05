@@ -4,23 +4,31 @@ var L=window.LESSONS, $=function(s,r){return (r||document).querySelector(s)}, ap
 var PASS=70;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{return JSON.parse(localStorage.getItem("popy")||"{}")}catch(e){return {}}}
-function save(d){try{localStorage.setItem("popy",JSON.stringify(d))}catch(e){}}
-var S=load(); S.lessons=S.lessons||{}; S.mock=S.mock||null; S.streak=S.streak||{n:0,d:""}; S.name=S.name||"";
-function done(id){return S.lessons[id]&&S.lessons[id].pass}
-function unlocked(id){return id===1||done(id-1)}
+function save(d){try{localStorage.setItem("popy",JSON.stringify(d))}catch(e){}try{sync()}catch(e){}}
+var S=load(); S.lessons=S.lessons||{}; S.mock=S.mock||null; S.streak=S.streak||{n:0,d:""}; S.name=S.name||""; S.sp=S.sp||{}; S.unl=S.unl||{};
+function qdone(id){return !!(S.lessons[id]&&S.lessons[id].pass)}
+function sdone(id){return !!(S.sp[id]&&S.sp[id].pass)}
+function done(id){return qdone(id)&&sdone(id)}
+function unlocked(id){return id===1||done(id-1)||!!S.unl[id]}
 function nDone(){return L.filter(function(l){return done(l.id)}).length}
 // ---- speech
 var voices=[];function loadV(){if("speechSynthesis" in window)voices=speechSynthesis.getVoices()}
 if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 function pick(lang){var p=lang.slice(0,2);return voices.find(function(v){return v.lang.replace("_","-")===lang})||voices.find(function(v){return v.lang.slice(0,2)===p})}
-function say(text,lang,cb,rate){
+function say(text,lang,cb,rate,role){
+  try{if(window._aud){window._aud.onended=null;window._aud.pause()}}catch(e){}
+  role=role||(lang==="bn"?"bn":"en");var f=window.AUDIO&&window.AUDIO[role+"|"+text];
+  if(f){var a=new Audio("audio/"+f);window._aud=a;a.onended=function(){cb&&cb(true)};a.onerror=function(){tts(text,lang,cb,rate)};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){cb&&cb(false)});return}
+  tts(text,lang,cb,rate);
+}
+function tts(text,lang,cb,rate){
   if(!("speechSynthesis" in window)){cb&&cb(false);return}
   speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);var v=pick(lang==="bn"?"bn-BD":"en-GB")||pick(lang==="bn"?"bn-IN":"en-US");
   if(v){u.voice=v;u.lang=v.lang}else{u.lang=lang==="bn"?"bn-BD":"en-GB"}
   u.rate=rate||(lang==="bn"?0.95:0.8);u.onend=function(){cb&&cb(true)};u.onerror=function(){cb&&cb(false)};speechSynthesis.speak(u);
 }
-function hasBn(){return !!pick("bn-BD")||!!pick("bn-IN")}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b){say(b.getAttribute("data-say"),b.getAttribute("data-lang")||"en")}});
+function hasBn(){return !!window.AUDIO|| !!pick("bn-BD")||!!pick("bn-IN")}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b){say(b.getAttribute("data-say"),b.getAttribute("data-lang")||"en",null,null,b.getAttribute("data-role")||null)}});
 function today(){return new Date().toISOString().slice(0,10)}
 function setTitle(t){document.title=t+" · POPY Verse"}
 function hero(){
@@ -54,20 +62,21 @@ V.home=function(){
 V.a1=function(){
  setTitle("IELTS Life Skills A1");var n=nDone();
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › A1 কোর্স</div><section class="blk" style="padding-top:20px"><h1>IELTS Life Skills A1</h1><p style="color:var(--mute);max-width:40em">শুধু বলা ও শোনা। বিষয়: ব্যক্তিগত তথ্য, পরিবার, কেনাকাটা, কাজ, স্বাস্থ্য, অবসর, শিক্ষা, যাতায়াত, বাসস্থান, আবহাওয়া।</p><div class="bar" style="max-width:420px"><i style="width:'+(n*10)+'%"></i></div><p><b>'+n+'/10</b> পাঠ শেষ</p><div class="row" style="margin:0 0 24px"><a class="btn ghost sm" href="#/guide">📋 পরীক্ষার গাইড</a><a class="btn ghost sm" href="#/topics">🗂️ টপিক ব্যাংক</a><a class="btn sm" href="#/mock">🎯 মক পরীক্ষা</a></div><div class="grid">';
- L.forEach(function(l){var ok=done(l.id),un=unlocked(l.id);
-  h+='<'+(un?'a href="#/lesson/'+l.id+'"':'div')+' class="card'+(un?'':' lock')+'" style="border-top:6px solid '+l.color+'"><div class="ic">'+l.emoji+'</div><h3>পাঠ '+l.id+': '+esc(l.en)+'</h3><p class="bn">'+esc(l.bn)+'</p><span class="tag '+(ok?'done':'')+'">'+(ok?'✓ শেষ · '+S.lessons[l.id].best+'%':un?'শুরু করুন':'🔒 আগের পাঠ শেষ করুন')+'</span></'+(un?'a':'div')+'>'});
+ L.forEach(function(l){var ok=done(l.id),un=unlocked(l.id),qd=qdone(l.id),sd=sdone(l.id);
+  h+='<a href="#/lesson/'+l.id+'" class="card'+(un?'':' lock')+'" style="border-top:6px solid '+l.color+'"><div class="ic">'+l.emoji+'</div><h3>পাঠ '+l.id+': '+esc(l.en)+'</h3><p class="bn">'+esc(l.bn)+'</p><span class="tag '+(qd?'done':'red')+'">'+(qd?'🟢':'🔴')+' কুইজ</span> <span class="tag '+(sd?'done':'red')+'">'+(sd?'🟢':'🔴')+' বলা</span>'+(un?'':' <span class="tag soon">🔒 তালা</span>')+'</a>'});
  h+='</div></section></div>';app.innerHTML=h;
 };
 var narr=0;
 V.lesson=function(id){
- id=+id;var l=L[id-1];if(!l||!unlocked(id)){location.hash="#/a1";return}
+ id=+id;var l=L[id-1];if(!l){location.hash="#/a1";return}
+ if(!unlocked(id)){setTitle("পাঠ "+id);app.innerHTML='<div class="wrap"><section class="blk" style="max-width:560px;margin:0 auto"><h1>🔒 পাঠ '+id+' তালা দেওয়া</h1><div class="panel"><p>আগের পাঠের কুইজ ও বলার প্র্যাকটিস (সবুজ চিহ্ন) শেষ হলে এটি নিজে খুলবে। চাইলে এখনই আনলক করে অনুশীলন করতে পারেন। তখন সিস্টেম শিক্ষকের মতো আপনাকে প্রশ্ন করবে।</p><div class="row"><button class="btn" id="unl">🔓 আনলক করে শুরু করুন</button><a class="btn ghost" href="#/a1">← কোর্স</a></div></div></section></div>';$("#unl").onclick=function(){S.unl[id]=true;save(S);V.lesson(id)};return}
  setTitle("পাঠ "+id+": "+l.en);
  var h='<div class="lhead" style="background:linear-gradient(120deg,'+l.color+',#14183f)"><span class="em" aria-hidden="true">'+l.emoji+'</span><div class="wrap"><div style="opacity:.85"><a href="#/a1" style="color:#fff">← A1 কোর্স</a> · পাঠ '+id+'/10</div><h1>'+esc(l.en)+'</h1><p class="bn">'+esc(l.bn)+'</p></div></div><div class="wrap">';
  h+='<div class="method" id="meth"><span class="on" data-m="1">১ বাংলায় ব্যাখ্যা</span><span data-m="2">২ ইংরেজি প্র্যাক্টিস</span><span data-m="3">৩ বাংলা অনুবাদ</span><span data-m="4">৪ কুইজ</span></div>';
- h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><span id="vnote" class="note" style="display:none"></span></div>';
+ h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><a class="btn" href="#/speak/'+id+'">🎤 বলার প্র্যাকটিস (মাইক) '+(sdone(id)?"🟢":"🔴")+'</a> <a class="btn ghost" href="#/live/'+id+'">📽️ লাইভ ক্লাস</a><span id="vnote" class="note" style="display:none"></span></div>';
  h+='<section id="s1"><h2>১. বাংলায় ব্যাখ্যা</h2><div class="expl">'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></section>';
  h+='<section id="s2"><h2>২. ইংরেজি প্র্যাক্টিস</h2><p style="color:var(--mute)">কার্ডে ক্লিক করলে ইংরেজি উচ্চারণ শুনবেন। শুনে নিজে বলুন।</p><div class="pgrid">'+l.phrases.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e" aria-hidden="true">'+p.e+'</span><span><div class="en">'+esc(p.en)+'</div><div class="bn" style="display:none">'+esc(p.bn)+'</div></span><span class="play" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
- h+='<h3 style="margin-top:28px">কথোপকথন</h3><div class="chat" id="chat">'+l.dialogue.map(function(d){return '<div class="msg '+d.w+'"><div class="av" aria-hidden="true">'+(d.w==="A"?"🧑":"👩")+'</div><div class="t"><div class="en">'+esc(d.en)+' <button class="btn sm ghost" data-say="'+esc(d.en)+'" aria-label="শুনুন" style="padding:2px 10px">🔊</button></div><div class="bn">'+esc(d.bn)+'</div></div></div>'}).join('')+'</div>';
+ h+='<h3 style="margin-top:28px">কথোপকথন</h3><div class="chat" id="chat">'+l.dialogue.map(function(d){return '<div class="msg '+d.w+'"><div class="av" aria-hidden="true">'+(d.w==="A"?"🧑":"👩")+'</div><div class="t"><div class="en">'+esc(d.en)+' <button class="btn sm ghost" data-say="'+esc(d.en)+'" data-role="'+(d.w==="A"?"q":"a")+'" aria-label="শুনুন" style="padding:2px 10px">🔊</button></div><div class="bn">'+esc(d.bn)+'</div></div></div>'}).join('')+'</div>';
  h+='<div class="rec noprint"><button class="btn ghost sm" id="recBtn">🎙️ নিজের কণ্ঠ রেকর্ড করুন</button><span id="recState" style="color:var(--mute)"></span><audio id="recAudio" controls style="display:none"></audio></div><p style="color:var(--mute);font-size:.9rem">রেকর্ড শুধু আপনার ডিভাইসে থাকে। কোথাও আপলোড হয় না।</p></section>';
  h+='<section id="s3"><h2>৩. বাংলা অনুবাদ</h2><div class="panel" style="padding:8px 26px"><table>'+l.phrases.map(function(p){return '<tr><td style="width:46%"><b>'+p.e+' '+esc(p.en)+'</b></td><td class="bn">'+esc(p.bn)+'</td></tr>'}).join('')+'</table></div><button class="btn ghost sm" id="trBtn">কথোপকথনের বাংলা অর্থ দেখান</button></section>';
  h+='<section id="s4"><h2>৪. পাঠ-শেষ কুইজ</h2><div class="panel" id="quiz"></div></section>';
@@ -98,7 +107,7 @@ function playLesson(l){
  var seq=[];
  seq.push({m:1,sec:"s1",txt:l.explain,lang:"bn"});
  l.phrases.forEach(function(p,i){seq.push({m:2,sec:"s2",card:i,txt:[p.en],lang:"en"})});
- l.dialogue.forEach(function(d,i){seq.push({m:2,sec:"chat",msg:i,txt:[d.en],lang:"en"})});
+ l.dialogue.forEach(function(d,i){seq.push({m:2,sec:"chat",msg:i,txt:[d.en],lang:"en",role:d.w==="A"?"q":"a"})});
  seq.push({m:3,sec:"s3",txt:l.phrases.map(function(p){return p.bn}),lang:"bn"});
  var i=0;
  (function next(){
@@ -110,7 +119,7 @@ function playLesson(l){
    if(my!==narr)return; if(!parts.length){setTimeout(next,500);return}
    var t=parts.shift();
    if(s.lang==="bn"&&!bn){setTimeout(sp,Math.min(5000,1200+t.length*35));return}
-   say(t,s.lang,function(){setTimeout(sp,300)});
+   say(t,s.lang,function(){setTimeout(sp,300)},null,s.role);
   })();
  })();
 }
@@ -248,19 +257,153 @@ function bindResult(){
 V.certificate=function(){
  setTitle("সার্টিফিকেট");
  if(!(S.mockPass&&nDone()===10)){app.innerHTML='<div class="wrap"><section class="blk"><h1>সার্টিফিকেট</h1><div class="note">সার্টিফিকেট পেতে ১০টি পাঠের কুইজে পাস এবং মক পরীক্ষায় পাস করতে হবে। আপনার অবস্থা: পাঠ '+nDone()+'/10, মক পরীক্ষা: '+(S.mockPass?'পাস':'বাকি')+'.</div><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/mock">মক পরীক্ষা</a></div></section></div>';return}
- if(!S.certId){S.certId="PV-A1-"+Math.random().toString(36).slice(2,8).toUpperCase();S.certDate=new Date().toISOString().slice(0,10);save(S)}
+ if(AU&&AU.code){S.certId="PV-A1-"+AU.code.slice(3)}if(!S.certId){S.certId="PV-A1-"+Math.random().toString(36).slice(2,8).toUpperCase();S.certDate=new Date().toISOString().slice(0,10);save(S)}
  app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.svg" width="64" height="64" alt=""><p style="letter-spacing:.2em;margin:6px 0">POPY VERSE</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the POPY Verse mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a POPY Verse completion certificate. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. POPY Verse is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
  $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
  $("#pr").onclick=function(){window.print()};
 };
 V.me=function(){
  setTitle("আমার অগ্রগতি");var n=nDone();
- app.innerHTML='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1><div class="panel"><p><b>পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'পাস':'ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div><div class="note">এই সংস্করণে অগ্রগতি শুধু এই ডিভাইসের ব্রাউজারে থাকে। অন্য ফোনে যাবে না, ব্রাউজার ডাটা মুছলে হারাবে। অ্যাকাউন্ট ও লগইন পরের ধাপে আসবে।</div><br><button class="btn ghost sm" id="reset">অগ্রগতি মুছে ফেলুন</button></section></div>';
- $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){localStorage.removeItem("popy");S={lessons:{},mock:null,streak:{n:0,d:""},name:""};V.me()}};
+ var h='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1>';
+ if(AU){h+='<div class="panel" style="margin-bottom:18px"><p><b>স্টুডেন্ট আইডি:</b> '+esc(AU.code||"...")+' · <b>লগইন:</b> '+esc(AU.login)+(AU.dn?' · '+esc(AU.dn):'')+'</p><p style="color:var(--mute)"><span id="syncSt"></span> আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।</p><button class="btn ghost sm" id="lo">লগআউট</button></div>'}
+ else h+='<div class="note" style="margin-bottom:18px">লগইন করলে অগ্রগতি আপনার নামে সেভ থাকবে ও যেকোনো ফোন থেকে দেখা যাবে। <a href="#/login"><b>লগইন</b></a> · <a href="#/login/new"><b>নতুন অ্যাকাউন্ট</b></a></div>';
+ h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
+ L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
+ h+='</table><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'🟢 পাস':'🔴 ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'🔴 এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div>';
+ h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>একক: <b>'+esc(c.single)+'</b><br>গ্রুপ: <b>'+esc(c.group)+'</b></p><span class="tag soon">'+esc(c.note)+'</span></div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
+ h+='<div class="note">এই সংস্করণের পাস মার্ক ও প্রশ্ন শিক্ষকের অনুমোদনের অপেক্ষায়।</div>'+(AU?'':'<div class="row"><button class="btn ghost sm" id="reset">অগ্রগতি মুছুন</button></div>')+'</section></div>';
+ app.innerHTML=h;
+ if(AU){$("#lo").onclick=logout;pull().then(function(){if(location.hash==="#/me")V.me()}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
 };
-V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>এই সাইট কোনো অ্যাকাউন্ট, ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চায় না।</li><li>আপনার অগ্রগতি ও সার্টিফিকেটের নাম শুধু আপনার ব্রাউজারে থাকে। সার্ভারে পাঠানো হয় না।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
+V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>অ্যাকাউন্ট ঐচ্ছিক। খুললে শুধু আপনার আইডি, নাম ও অগ্রগতি জমা হয়। ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চাওয়া হয় না। পাসওয়ার্ড কেউ দেখতে পারে না (এনক্রিপ্টেড হ্যাশ হয়ে থাকে)।</li><li>লগইন না করলে অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সার্ভারে জমা হয় এবং শুধু আপনিই দেখতে পারেন।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
 V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>POPY Verse সম্পর্কে</h1><div class="panel"><p>POPY Verse বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>POPY Verse অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
+// ===== v2: cloud login, voice practice, live class =====
+var CFG=window.POPY_CFG||{};
+var AU=null;try{AU=JSON.parse(localStorage.getItem("popy_auth")||"null")}catch(e){}
+function saveAu(){try{if(AU)localStorage.setItem("popy_auth",JSON.stringify(AU));else localStorage.removeItem("popy_auth")}catch(e){}}
+function hdr(tok){return {"apikey":CFG.key,"Authorization":"Bearer "+(tok||CFG.key),"Content-Type":"application/json"}}
+function api(path,opt,tok){opt=opt||{};opt.headers=Object.assign(hdr(tok),opt.headers||{});return fetch(CFG.url+path,opt).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw {status:r.status,body:j||t};return j})})}
+function mailOf(id){id=String(id).trim().toLowerCase();return id.indexOf("@")>0?id:"u."+id.replace(/[^a-z0-9._-]/g,"")+"@"+CFG.domain}
+function errBn(e){var m=e&&e.body&&(e.body.msg||e.body.error_description||e.body.message||"")||"";m=String(m).toLowerCase();
+ if(/already|registered/.test(m))return "এই আইডি আগেই নেওয়া হয়েছে। অন্য আইডি দিন বা লগইন করুন।";
+ if(/invalid login|credentials/.test(m))return "আইডি বা পাসওয়ার্ড ভুল।";
+ if(/rate|too many|seconds/.test(m))return "একটু পরে আবার চেষ্টা করুন (অনেকবার চেষ্টা হয়েছে)।";
+ if(/password/.test(m))return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+ if(/email/.test(m))return "আইডি সঠিক নয়। শুধু ইংরেজি অক্ষর ও সংখ্যা ব্যবহার করুন।";
+ return "সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।"}
+function setAuth(j){AU={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user.id,login:(j.user.user_metadata&&j.user.user_metadata.login_name)||"",code:(AU&&AU.code)||""};saveAu()}
+function tok(){if(!AU)return Promise.reject({});if(Date.now()<AU.exp)return Promise.resolve(AU.at);
+ return api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:AU.rt})}).then(function(j){var c=AU.code;setAuth(j);AU.code=c;saveAu();return AU.at}).catch(function(e){if(e&&e.status&&e.status<500){AU=null;saveAu()}throw e})}
+function items(){var a=[],now=new Date().toISOString(),u=AU.uid;
+ for(var k in S.lessons)a.push({user_id:u,course:"a1",item:"quiz:"+k,done:!!S.lessons[k].pass,score:S.lessons[k].best,total:100,updated_at:now});
+ for(var k in S.sp)a.push({user_id:u,course:"a1",item:"speak:"+k,done:!!S.sp[k].pass,score:S.sp[k].best,total:5,updated_at:now});
+ if(S.mock)a.push({user_id:u,course:"a1",item:"mock",done:!!S.mock.pass,score:S.mock.sp,total:S.mock.li,updated_at:now});
+ return a}
+var pushT=null;function sync(){if(!AU)return;clearTimeout(pushT);pushT=setTimeout(function(){tok().then(function(t){var b=items();if(!b.length)return;return api("/rest/v1/progress?on_conflict=user_id,course,item",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(b)},t)}).then(function(){syncOK=true;setSt()}).catch(function(){syncOK=false;setSt()})},800)}
+var syncOK=null;function setSt(){var e=$("#syncSt");if(e)e.textContent=syncOK===false?"সেভ হয়নি, ইন্টারনেট দেখুন":syncOK?"সেভ হয়েছে":""}
+function pull(){return tok().then(function(t){return Promise.all([api("/rest/v1/profiles?select=student_code,display_name,role&id=eq."+AU.uid,{},t),api("/rest/v1/progress?select=course,item,done,score,total&user_id=eq."+AU.uid,{},t)])}).then(function(r){
+ var p=r[0][0];if(p){AU.code=p.student_code;AU.dn=p.display_name||"";AU.role=p.role;saveAu()}
+ r[1].forEach(function(x){var m=x.item.split(":");
+  if(m[0]==="quiz"){var o=S.lessons[m[1]]||{};S.lessons[m[1]]={pass:o.pass||x.done,best:Math.max(o.best||0,x.score||0)}}
+  else if(m[0]==="speak"){var o=S.sp[m[1]]||{};S.sp[m[1]]={pass:o.pass||x.done,best:Math.max(o.best||0,x.score||0)}}
+  else if(x.item==="mock"&&!S.mock){S.mock={pass:x.done,sp:x.score||0,li:x.total||0,date:""};if(x.done)S.mockPass=true}});
+ save(S)})}
+function freshS(){S={lessons:{},sp:{},unl:{},mock:null,streak:{n:0,d:""},name:""};save(S)}
+V.login=function(){
+ setTitle("লগইন");var mode=(location.hash.split("/")[2]==="new")?"new":"in";
+ if(AU){location.hash="#/me";return}
+ if(!CFG.url){app.innerHTML='<div class="wrap"><section class="blk"><div class="note">লগইন এখনো চালু হয়নি।</div></section></div>';return}
+ app.innerHTML='<div class="wrap"><section class="blk" style="max-width:520px;margin:0 auto"><h1>'+(mode==="new"?"নতুন অ্যাকাউন্ট":"লগইন")+'</h1><div class="panel"><p style="color:var(--mute)">নিজের আইডি দিয়ে লগইন করলে যেকোনো সময়, যেকোনো ফোন থেকে পাঠে ফিরতে পারবেন। কী শেষ হয়েছে ও কী বাকি, সব আপনার নামে জমা থাকবে।</p>'+
+ '<label>আইডি (ইংরেজি অক্ষর/সংখ্যা, অথবা ইমেইল)</label><input type="text" id="lid" autocomplete="username" autocapitalize="none" maxlength="60">'+
+ (mode==="new"?'<label>আপনার নাম</label><input type="text" id="lnm" maxlength="60" autocomplete="name">':'')+
+ '<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="lpw" autocomplete="'+(mode==="new"?"new-password":"current-password")+'" maxlength="72">'+
+ '<div id="lerr" class="note" style="display:none;margin-top:12px"></div><div class="row"><button class="btn" id="lgo">'+(mode==="new"?"অ্যাকাউন্ট খুলুন":"লগইন")+'</button><a class="btn ghost" href="#/login'+(mode==="new"?"":"/new")+'">'+(mode==="new"?"আগে থেকে অ্যাকাউন্ট আছে":"নতুন অ্যাকাউন্ট খুলুন")+'</a></div>'+
+ '<p style="color:var(--mute);font-size:.88rem">পাসওয়ার্ড ভুলে গেলে রিসেট করার সুবিধা এখনো নেই। মনে রাখার মতো পাসওয়ার্ড দিন। কোনো টাকা লাগে না।</p></div></section></div>';
+ function go(){var id=$("#lid").value.trim(),pw=$("#lpw").value,er=$("#lerr");er.style.display="none";
+  if(!id||pw.length<6){er.textContent="আইডি দিন এবং ৬ অক্ষরের পাসওয়ার্ড দিন।";er.style.display="block";return}
+  var b=$("#lgo");b.disabled=true;b.textContent="অপেক্ষা করুন...";
+  var req=mode==="new"?api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:mailOf(id),password:pw,data:{login_name:id,display_name:($("#lnm")||{}).value||""}})}):api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:mailOf(id),password:pw})});
+  req.then(function(j){if(!j.access_token)throw {body:{msg:"email"}};var prev=S;AU=null;setAuth(j);freshS();var keep=prev;
+   ["lessons","sp"].forEach(function(k){for(var i in (keep[k]||{}))S[k][i]=keep[k][i]});if(keep.mock)S.mock=keep.mock;
+   return pull().then(function(){sync();location.hash="#/me"})}).catch(function(e){b.disabled=false;b.textContent=mode==="new"?"অ্যাকাউন্ট খুলুন":"লগইন";er.textContent=errBn(e);er.style.display="block"})}
+ $("#lgo").onclick=go;app.querySelectorAll("input").forEach(function(i){i.onkeydown=function(e){if(e.key==="Enter")go()}});
+};
+function logout(){var t=AU&&AU.at;AU=null;saveAu();freshS();if(t)api("/auth/v1/logout",{method:"POST"},t).catch(function(){});location.hash="#/"}
+// ---- voice practice
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var STOP={a:1,an:1,the:1,is:1,am:1,are:1,to:1,of:1,and:1,please:1,thank:1,you:1,i:1,my:1,it:1};
+function words(s){return String(s).toLowerCase().replace(/o'clock/g,"oclock").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean)}
+var NUMW={"1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","12":"twelve","28":"twentyeight"};
+function norm(ws){return ws.map(function(w){return NUMW[w]||w})}
+function expect(a){var raw=String(a).replace(/[,.?!]/g,function(c){return " "+c+" "}).split(/\s+/),out=[];raw.forEach(function(w,i){if(!/^[A-Za-z0-9']+$/.test(w))return;var prev=raw[i-1]||".";if(/^[A-Z]/.test(w)&&!/^(I|A)$/.test(w)&&!/[.?!]/.test(prev)&&i>0&&w!=="Yes"&&w!=="No")return;if(/^[A-Z]/.test(w)&&/^(Sara|Nadia|London|Bangladesh|Park|Road|Monday|Friday|Manchester)$/.test(w))return;var l=w.toLowerCase();if(!STOP[l])out.push(l)});return norm(out)}
+function grade(said,model){var ex=expect(model),sw=norm(words(said));if(!ex.length)return sw.length>0?1:0;var hit=0;ex.forEach(function(w){if(sw.indexOf(w)>=0)hit++});return hit/ex.length}
+function playClip(role,text,cb){say(text,role==="bn"?"bn":"en",cb,null,role)}
+V.speak=function(id){
+ id=+id;var l=L[id-1],Q=(window.SPEAK||{})[id];if(!l||!Q){location.hash="#/a1";return}
+ if(!unlocked(id)){location.hash="#/lesson/"+id;return}
+ setTitle("বলার প্র্যাকটিস: "+l.en);var i=0,res=[],tries=0;
+ function head(){return '<div class="wrap"><div class="crumb"><a href="#/a1">A1 কোর্স</a> › <a href="#/lesson/'+id+'">পাঠ '+id+'</a> › বলার প্র্যাকটিস</div>'}
+ function draw(){
+  if(i>=Q.length){var ok=res.filter(function(x){return x}).length,pass=ok>=3,prev=S.sp[id]||{};S.sp[id]={pass:prev.pass||pass,best:Math.max(prev.best||0,ok)};save(S);
+   app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>'+(pass?'🟢 পাস':'🔴 আরেকবার')+'</h1><div class="res '+(pass?'pass':'fail')+'">'+ok+'/'+Q.length+' সঠিক · পাস করতে কমপক্ষে ৩টি</div><p>'+(pass?'চমৎকার! এই পাঠের বলার প্র্যাকটিস সবুজ হয়ে গেছে।':'কোনো সমস্যা নেই। মডেল উত্তর শুনে আবার চেষ্টা করুন।')+'</p><div class="row"><a class="btn ghost" href="#/speak/'+id+'">আবার দিন</a>'+(done(id)&&id<10?'<a class="btn" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/lesson/'+id+'">পাঠে ফিরুন (কুইজ বাকি থাকলে দিন)</a>')+'</div></section></div>';return}
+  var q=Q[i];tries=0;
+  app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>🎤 পাঠ '+id+': বলার প্র্যাকটিস</h1><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p style="color:var(--mute)">প্রশ্ন '+(i+1)+'/'+Q.length+'</p>'+
+  '<div class="panel"><div class="who">🧑‍🏫 পরীক্ষক</div><div class="bigq">'+esc(q.q)+'</div><p class="bn" style="color:var(--mute)">'+esc(q.bn)+'</p><div class="row"><button class="btn ghost sm" id="hear">🔊 প্রশ্ন আবার শুনুন</button></div>'+
+  '<div class="micwrap"><button class="mic" id="mic" aria-label="মাইক চাপুন ও ইংরেজিতে উত্তর বলুন">🎤</button><div id="mst" class="note" style="margin-top:10px">মাইক চাপুন, তারপর ইংরেজিতে উত্তর বলুন।</div></div><div id="out"></div></div></section></div>';
+  $("#hear").onclick=function(){playClip("q",q.q)};setTimeout(function(){if(location.hash==="#/speak/"+id)playClip("q",q.q)},300);
+  function after(ok,said,self){res[i]=ok;var last=i===Q.length-1;
+   $("#out").innerHTML='<div class="ans"><div class="who">👩 মডেল উত্তর</div><div class="biga">'+esc(q.a)+'</div><button class="btn ghost sm" id="hm">🔊 মডেল উত্তর শুনুন</button></div>'+(said?'<p>আপনি বলেছেন: <i>"'+esc(said)+'"</i></p>':'')+'<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ ঠিক আছে'+(self?' (নিজে মিলিয়েছেন)':''):'আরেকবার চেষ্টা করুন বা মডেল শুনে এগিয়ে যান')+'</div><div class="row">'+(ok?'':'<button class="btn ghost" id="retry">আবার বলুন</button>')+'<button class="btn" id="nx">'+(last?'ফল দেখুন':'পরের প্রশ্ন →')+'</button></div>';
+   $("#hm").onclick=function(){playClip("a",q.a)};if(!ok)setTimeout(function(){playClip("a",q.a)},400);
+   $("#nx").onclick=function(){i++;draw()};var r=$("#retry");if(r)r.onclick=function(){$("#out").innerHTML="";$("#mst").textContent="মাইক চাপুন, তারপর আবার বলুন।"}}
+  var mic=$("#mic");
+  if(!SR){$("#mst").innerHTML='এই ব্রাউজারে কথা শনাক্তকরণ নেই (Chrome বা iPhone Safari ব্যবহার করুন)। নিজে বলে তারপর মডেল দেখুন:<div class="row"><button class="btn" id="said">আমি বলেছি, মডেল দেখান</button></div>';mic.style.display="none";$("#said").onclick=function(){var s=$("#said");s.disabled=true;after(false,"",false);res[i]=false;$("#out").querySelector(".res").outerHTML='<div class="note">নিজে বলেছেন, তাই এটি স্কোরে গোনা হয়নি। মাইক-সমর্থিত ব্রাউজারে স্কোর হবে।</div>'};return}
+  var rec=null,on=false;
+  mic.onclick=function(){
+   if(on&&rec){rec.stop();return}
+   try{speechSynthesis.cancel()}catch(e){}
+   rec=new SR();rec.lang="en-GB";rec.interimResults=false;rec.maxAlternatives=3;var got="",err="";
+   rec.onstart=function(){on=true;mic.classList.add("on");$("#mst").textContent="শুনছি... বলুন (আবার চাপলে থামবে)"};
+   rec.onresult=function(e){var best="",sc=-1;for(var a=0;a<e.results[0].length;a++){var t=e.results[0][a].transcript,g=grade(t,q.a);if(g>sc){sc=g;best=t}}got=best};
+   rec.onerror=function(e){err=e.error||"error"};
+   rec.onend=function(){on=false;mic.classList.remove("on");
+    if(err==="not-allowed"||err==="service-not-allowed"){$("#mst").textContent="মাইকের অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংসে মাইক চালু করুন।";return}
+    if(!got){tries++;$("#mst").textContent=(err==="network"?"ইন্টারনেট বা স্পিচ সার্ভিসে সমস্যা। ":"কিছু শুনতে পাইনি। ")+"আবার মাইক চাপুন।";return}
+    $("#mst").textContent="";after(grade(got,q.a)>=0.6,got,false)};
+   try{rec.start()}catch(e){$("#mst").textContent="মাইক চালু করা গেল না। আবার চেষ্টা করুন।"}};
+ }
+ draw();
+};
+// ---- teacher live class (slides)
+V.live=function(id){
+ id=+id;var l=L[id-1];if(!l){location.hash="#/a1";return}
+ setTitle("লাইভ ক্লাস: "+l.en);document.body.classList.add("livemode");
+ var S_=[],Q=(window.SPEAK||{})[id]||[];
+ S_.push({h:'<div class="sl-em">'+l.emoji+'</div><h1>'+esc(l.en)+'</h1><div class="sl-bn">'+esc(l.bn)+'</div><p class="sl-s">পাঠ '+id+' · POPY Verse লাইভ ক্লাস</p>',say:null});
+ l.explain.forEach(function(p,k){S_.push({tag:"১ বাংলায় ব্যাখ্যা",h:'<p class="sl-p">'+esc(p)+'</p>',say:["bn",p]})});
+ l.phrases.forEach(function(p){S_.push({tag:"২ ইংরেজি প্র্যাক্টিস",h:'<div class="sl-em sm">'+p.e+'</div><div class="sl-en">'+esc(p.en)+'</div>',rev:'<div class="sl-bn">৩ '+esc(p.bn)+'</div>',say:["en",p.en],say2:["bn",p.bn]})});
+ l.dialogue.forEach(function(d){S_.push({tag:"কথোপকথন",h:'<div class="sl-who">'+(d.w==="A"?"🧑 A":"👩 B")+'</div><div class="sl-en">'+esc(d.en)+'</div>',rev:'<div class="sl-bn">'+esc(d.bn)+'</div>',say:[d.w==="A"?"q":"a",d.en],say2:["bn",d.bn]})});
+ Q.forEach(function(q,k){S_.push({tag:"প্রশ্ন "+(k+1)+"/"+Q.length,h:'<div class="sl-who">🧑‍🏫 পরীক্ষক</div><div class="sl-en">'+esc(q.q)+'</div><div class="sl-bn" style="opacity:.8">'+esc(q.bn)+'</div>',rev:'<div class="sl-who" style="margin-top:28px">👩 মডেল উত্তর</div><div class="sl-en ans">'+esc(q.a)+'</div>',say:["q",q.q],say2:["a",q.a]})});
+ S_.push({h:'<div class="sl-em">🎉</div><h1>পাঠ শেষ</h1><p class="sl-s">এবার কুইজ ও বলার প্র্যাকটিস করুন</p>',say:null});
+ var n=0,shown=false;
+ app.innerHTML='<div class="live" id="live"><div class="lv-top"><span id="lvtag"></span><span><button class="lvb" id="lvfs" title="ফুল স্ক্রিন (F)">⛶</button><button class="lvb" id="lvx" title="বের হন (Esc)">✕</button></span></div><div class="lv-body" id="lvbody"></div><div class="lv-bar"><button class="lvb" id="lvp">← আগে</button><button class="lvb on" id="lvr">উত্তর দেখান (Space)</button><button class="lvb" id="lvh">🔊 শুনুন (P)</button><button class="lvb" id="lvn">পরে →</button><span id="lvc"></span></div></div>';
+ function show(){var s=S_[n];narr++;try{speechSynthesis.cancel();if(window._aud)window._aud.pause()}catch(e){}shown=false;
+  $("#lvtag").textContent=s.tag||"";$("#lvbody").innerHTML='<div class="sl">'+s.h+(s.rev?'<div class="rev" id="rev" style="visibility:hidden">'+s.rev+'</div>':'')+'</div>';
+  $("#lvr").style.display=s.rev?"":"none";$("#lvh").style.display=s.say?"":"none";$("#lvc").textContent=(n+1)+" / "+S_.length;$("#lvp").disabled=n===0;$("#lvn").disabled=n===S_.length-1;emojify($("#live"));
+  if(s.say)setTimeout(function(){if(S_[n]===s&&document.getElementById("live"))say(s.say[1],s.say[0]==="bn"?"bn":"en",null,null,s.say[0])},250)}
+ function rev(){var s=S_[n];if(!s.rev||shown)return false;shown=true;var r=$("#rev");r.style.visibility="visible";r.classList.add("pop");if(s.say2)say(s.say2[1],s.say2[0]==="bn"?"bn":"en",null,null,s.say2[0]);return true}
+ function next(){if(!rev()&&n<S_.length-1){n++;show()}}
+ function prev(){if(n>0){n--;show()}}
+ function hear(){var s=S_[n];if(s.say)say(s.say[1],s.say[0]==="bn"?"bn":"en",null,null,s.say[0])}
+ function exit(){document.body.classList.remove("livemode");if(document.fullscreenElement)document.exitFullscreen();location.hash="#/lesson/"+id}
+ $("#lvn").onclick=next;$("#lvp").onclick=prev;$("#lvr").onclick=rev;$("#lvh").onclick=hear;$("#lvx").onclick=exit;
+ $("#lvfs").onclick=function(){var e=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen()};
+ window._lk=function(e){if(!document.getElementById("live")){document.removeEventListener("keydown",window._lk);return}
+  if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "||e.key==="Enter"){e.preventDefault();next()}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}else if(e.key==="r"||e.key==="R"){rev()}else if(e.key==="p"||e.key==="P"){hear()}else if(e.key==="f"||e.key==="F"){$("#lvfs").onclick()}else if(e.key==="Escape"){exit()}};
+ document.addEventListener("keydown",window._lk);show();
+};
+
 function route(){
+ document.body.classList.remove("livemode");if(window._lk)document.removeEventListener("keydown",window._lk);
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
@@ -269,5 +412,6 @@ function route(){
 }
 window.addEventListener("hashchange",route);route();
 var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
+$("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}};
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 })();
