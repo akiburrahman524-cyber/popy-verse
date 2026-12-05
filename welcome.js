@@ -14,27 +14,20 @@ var W=[
  {e:"1f469",t:"শুরু করা যাক",l:"নিজের অ্যাকাউন্ট খুলে লগইন করুন, তাহলে আপনার অগ্রগতি জমা থাকবে। এই সাইট অফিসিয়াল নয় এবং পাসের নিশ্চয়তা দেয় না, এটি অনুশীলনে সাহায্য করে। এবার শুরু করা যাক!"}
 ];
 window.WELCOME_LINES=W.map(function(x){return x.l});
-var KEY="popy_welcome_seen",box=null,i=0,aud=null,tm=null,paused=false;
-function closeW(){clearTimeout(tm);try{if(aud){aud.onended=null;aud.pause()}}catch(e){}if(box){box.remove();box=null}document.body.style.overflow="";try{localStorage.setItem(KEY,"1")}catch(e){}}
-function draw(){
- var s=W[i];clearTimeout(tm);try{if(aud){aud.onended=null;aud.pause()}}catch(e){}
- box.querySelector(".wv-stage").innerHTML='<div class="wv-slide" key="'+i+'"><img class="wv-em" src="emoji/'+s.e+'.svg" alt=""><h2>'+s.t+'</h2><p class="wv-cap">'+s.l.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</p></div>';
- box.querySelector(".wv-bar i").style.width=((i+1)/W.length*100)+"%";box.querySelector(".wv-n").textContent=(i+1)+" / "+W.length;
- var f=window.AUDIO&&window.AUDIO["bn|"+s.l],dur=Math.max(5000,s.l.length*95);
- if(f){aud=new Audio("audio/"+f);aud.onended=function(){tm=setTimeout(next,900)};var p=aud.play();if(p&&p.catch)p.catch(function(){tm=setTimeout(next,dur)})}
- else if(!paused)tm=setTimeout(next,dur);
-}
-function next(){if(i<W.length-1){i++;draw()}else closeW()}
-function prev(){if(i>0){i--;draw()}}
+var KEY="popy_welcome_seen",box=null;
+function closeW(){if(box){var v=box.querySelector("video");try{v.pause()}catch(e){}box.remove();box=null}document.body.style.overflow="";try{localStorage.setItem(KEY,"1")}catch(e){}}
 window.popyWelcome=function(force){
  if(box)return;if(!force){try{if(localStorage.getItem(KEY))return}catch(e){}}
- i=0;box=document.createElement("div");box.className="wv";box.setAttribute("role","dialog");box.setAttribute("aria-label","স্বাগত ভিডিও");
- box.innerHTML='<div class="wv-in"><div class="wv-top"><b style="display:flex;align-items:center;gap:10px"><img src="logo.svg" width="36" height="36" alt="">POPY Verse</b><button class="wv-skip" id="wvSkip">এড়িয়ে যান ✕</button></div><div class="wv-start" id="wvStart"><img class="wv-em" src="emoji/1f44b.svg" alt=""><h2>স্বাগতম!</h2><p class="wv-cap">৯০ সেকেন্ডের ছোট ভিডিওতে জেনে নিন সাইট কীভাবে কাজ করে ও পরীক্ষায় কী হয়।</p><button class="btn" id="wvGo">▶ ভিডিও চালু করুন (সাউন্ড সহ)</button></div><div class="wv-stage" hidden></div><div class="wv-bar" hidden><i></i></div><div class="wv-ctl" hidden><button class="btn ghost sm" id="wvP">← আগে</button><span class="wv-n"></span><button class="btn sm" id="wvN">পরে →</button></div></div>';
+ box=document.createElement("div");box.className="wvv";box.setAttribute("role","dialog");box.setAttribute("aria-label","স্বাগত ভিডিও");
+ box.style.cssText="position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center";
+ box.innerHTML='<div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;z-index:2"><span id="wvHint" style="font-size:14px;color:#42527a"></span><button id="wvSkip" class="btn ghost sm" style="font-size:16px;padding:10px 18px">এড়িয়ে যান ✕</button></div><video id="wvVid" src="welcome.mp4" poster="welcome-poster.jpg" autoplay muted playsinline preload="auto" style="width:100%;max-width:1100px;max-height:78vh;background:#fff"></video><div style="margin-top:12px"><button id="wvSnd" class="btn" style="font-size:18px;padding:12px 22px">🔊 শব্দ চালু করুন</button></div>';
  document.body.appendChild(box);document.body.style.overflow="hidden";
+ var v=box.querySelector("#wvVid"),snd=box.querySelector("#wvSnd");
  box.querySelector("#wvSkip").onclick=closeW;
- box.querySelector("#wvGo").onclick=function(){box.querySelector("#wvStart").hidden=true;["wv-stage","wv-bar","wv-ctl"].forEach(function(c){box.querySelector("."+c).hidden=false});draw()};
- box.querySelector("#wvP").onclick=prev;box.querySelector("#wvN").onclick=next;
- document.addEventListener("keydown",function k(e){if(!box){document.removeEventListener("keydown",k);return}if(e.key==="Escape")closeW();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+ v.onended=closeW;
+ snd.onclick=function(){v.muted=false;v.currentTime=0;v.play();snd.hidden=true};
+ var p=v.play();if(p&&p.catch)p.catch(function(){snd.textContent="▶ ভিডিও চালু করুন";snd.onclick=function(){v.muted=false;v.play();snd.hidden=true}});
+ document.addEventListener("keydown",function k(e){if(!box){document.removeEventListener("keydown",k);return}if(e.key==="Escape")closeW()});
 };
-window.addEventListener("load",function(){setTimeout(function(){window.popyWelcome(false)},400)});
+window.addEventListener("load",function(){setTimeout(function(){window.popyWelcome(false)},300)});
 })();
