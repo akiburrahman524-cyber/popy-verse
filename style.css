@@ -135,3 +135,15 @@ body.livemode header.top,body.livemode footer,body.livemode .skip{display:none}
 #themeBtn{font:inherit;font-size:.85rem;font-weight:600;background:none;border:2px solid var(--line);border-radius:10px;font-size:1.2rem;padding:4px 10px;cursor:pointer;color:var(--ind);margin-left:8px}
 html[data-theme=dark]{filter:invert(1) hue-rotate(180deg);background:#fff}
 html[data-theme=dark] img,html[data-theme=dark] iframe,html[data-theme=dark] audio{filter:invert(1) hue-rotate(180deg)}
+.wv{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#23257a,#14183f);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px}
+.wv-in{width:100%;max-width:820px;text-align:center}
+.wv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.wv-skip{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.wv-em{width:clamp(90px,18vw,150px);height:auto;animation:wvpop .6s}
+.wv h2{font-size:clamp(1.8rem,5vw,3rem);margin:.4em 0}
+.wv-cap{font-size:clamp(1.15rem,2.8vw,1.6rem);line-height:1.7;max-width:34em;margin:0 auto 22px}
+.wv-slide{animation:wvfade .5s}
+.wv-bar{height:8px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin:26px 0 12px}.wv-bar i{display:block;height:100%;background:var(--sun);transition:width .5s}
+.wv-ctl{display:flex;justify-content:space-between;align-items:center}
+@keyframes wvpop{from{transform:scale(.4);opacity:0}}@keyframes wvfade{from{opacity:0;transform:translateY(16px)}}
+html[data-theme=dark] .wv{filter:none}
