@@ -1,0 +1,273 @@
+(function(){
+"use strict";
+var L=window.LESSONS, $=function(s,r){return (r||document).querySelector(s)}, app=$("#app");
+var PASS=70;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem("popy")||"{}")}catch(e){return {}}}
+function save(d){try{localStorage.setItem("popy",JSON.stringify(d))}catch(e){}}
+var S=load(); S.lessons=S.lessons||{}; S.mock=S.mock||null; S.streak=S.streak||{n:0,d:""}; S.name=S.name||"";
+function done(id){return S.lessons[id]&&S.lessons[id].pass}
+function unlocked(id){return id===1||done(id-1)}
+function nDone(){return L.filter(function(l){return done(l.id)}).length}
+// ---- speech
+var voices=[];function loadV(){if("speechSynthesis" in window)voices=speechSynthesis.getVoices()}
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pick(lang){var p=lang.slice(0,2);return voices.find(function(v){return v.lang.replace("_","-")===lang})||voices.find(function(v){return v.lang.slice(0,2)===p})}
+function say(text,lang,cb,rate){
+  if(!("speechSynthesis" in window)){cb&&cb(false);return}
+  speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);var v=pick(lang==="bn"?"bn-BD":"en-GB")||pick(lang==="bn"?"bn-IN":"en-US");
+  if(v){u.voice=v;u.lang=v.lang}else{u.lang=lang==="bn"?"bn-BD":"en-GB"}
+  u.rate=rate||(lang==="bn"?0.95:0.8);u.onend=function(){cb&&cb(true)};u.onerror=function(){cb&&cb(false)};speechSynthesis.speak(u);
+}
+function hasBn(){return !!pick("bn-BD")||!!pick("bn-IN")}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b){say(b.getAttribute("data-say"),b.getAttribute("data-lang")||"en")}});
+function today(){return new Date().toISOString().slice(0,10)}
+function setTitle(t){document.title=t+" · POPY Verse"}
+function hero(){
+ return '<section class="hero"><div class="wrap"><div><span class="kicker">বিনামূল্যে · সহজ বাংলায়</span><h1>বাংলায় বুঝুন,<br>ইংরেজিতে বলুন</h1><p class="lead">IELTS Life Skills A1 পরীক্ষার জন্য ধাপে ধাপে প্রস্তুতি। প্রতিটি পাঠে আগে বাংলায় ব্যাখ্যা, তারপর ইংরেজি প্র্যাক্টিস, শেষে বাংলা অনুবাদ। ছবি, অ্যানিমেশন ও শোনার অনুশীলনসহ।</p><div class="row"><a class="btn sun" href="#/a1">A1 কোর্স শুরু করুন</a><a class="btn ghost" href="#/guide">পরীক্ষা কীভাবে হয় দেখুন</a></div></div>'+
+ '<div class="stage" aria-hidden="true"><span class="big" style="left:12%;top:58%">👩‍🏫</span><span class="big" style="left:62%;top:60%;animation-delay:-2s">👩‍🎓</span><span class="big" style="left:42%;top:14%;font-size:3rem;animation-delay:-1s">📖</span><span class="big" style="left:78%;top:12%;font-size:2.6rem;animation-delay:-3s">🇬🇧</span>'+
+ '<div class="bubble" style="left:8%;top:18%;animation-delay:.4s">What is your name?</div><div class="bubble" style="left:40%;top:36%;animation-delay:1.6s;background:#fff4de">My name is Nadia.</div><div class="bubble" style="left:50%;top:82%;animation-delay:2.8s;font-size:.95rem">আমার নাম নাদিয়া।</div></div></div></section>';
+}
+var EMO=window.EMO||{};var ERX=/(?:[\u{1F1E6}-\u{1F1FF}]{2})|(?:[\u00a9\u00ae\u203c-\u3299\u{1F000}-\u{1FAFF}](?:\ufe0f|[\u{1F3FB}-\u{1F3FF}])?(?:\u200d[\u2190-\u3299\u{1F000}-\u{1FAFF}]\ufe0f?)*)/gu;
+function emojify(root){
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+ while((n=w.nextNode())){var p=n.parentNode.nodeName;if(p==="SCRIPT"||p==="TEXTAREA"||p==="STYLE")continue;ERX.lastIndex=0;if(ERX.test(n.nodeValue))nodes.push(n)}
+ nodes.forEach(function(t){var s=t.nodeValue,f=document.createDocumentFragment(),last=0,m;ERX.lastIndex=0;
+  while((m=ERX.exec(s))){var k=EMO[m[0]];if(!k)continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var im=document.createElement("img");im.src="emoji/"+k+".svg";im.alt=m[0];im.className="emo";im.setAttribute("aria-hidden","true");im.alt="";f.appendChild(im);last=m.index+m[0].length}
+  if(last===0)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)});
+}
+var V={};
+V.home=function(){
+ setTitle("IELTS Life Skills A1 বাংলায়");
+ var h=hero();
+ h+='<section class="blk"><div class="wrap"><h2>আপনার জন্য কোর্স</h2><p style="color:var(--mute)">প্রথমে IELTS Life Skills A1। বাকিগুলো পরে আসছে।</p><div class="grid">'+
+ '<a class="card" href="#/a1"><div class="ic">🎓</div><h3>IELTS Life Skills A1</h3><p>UK স্বামী/স্ত্রী ভিসার জন্য বলা ও শোনার পরীক্ষা। ১০টি পাঠ, কুইজ, মক পরীক্ষা।</p><span class="tag done">চালু · A1</span></a>'+
+ '<div class="card"><div class="ic">📚</div><h3>IELTS Life Skills B1</h3><p>স্থায়ী বসবাস ও নাগরিকত্বের জন্য।</p><span class="tag soon">শিগগিরই</span></div>'+
+ '<div class="card"><div class="ic">💬</div><h3>ইংরেজি প্র্যাক্টিস</h3><p>প্রতিদিনের ইংরেজি কথাবার্তা।</p><span class="tag soon">শিগগিরই</span></div>'+
+ '<div class="card"><div class="ic">💼</div><h3>চাকরির জন্য প্রফেশনাল ইংরেজি</h3><p>ইন্টারভিউ, ইমেইল, কাজের কথা।</p><span class="tag soon">শিগগিরই</span></div>'+
+ '<a class="card" href="#/a2"><div class="ic">🇬🇧</div><h3>A2 শুধু প্র্যাক্টিস</h3><p>যারা UK-তে আছেন তাদের জন্য ছোট প্র্যাক্টিস। A2 পরীক্ষা শুধু UK-তে হয়।</p><span class="tag">প্র্যাক্টিস</span></a>'+
+ '</div></div></section>';
+ h+='<section class="blk" style="background:var(--soft)"><div class="wrap"><h2>প্রতিটি পাঠ যেভাবে শেখানো হয়</h2><br><div class="steps"><div class="step"><h3>বাংলায় ব্যাখ্যা</h3><p>আগে বাংলায় সহজ করে বুঝুন।</p></div><div class="step"><h3>ইংরেজি প্র্যাক্টিস</h3><p>ছবি দেখে, শুনে, নিজে বলে অভ্যাস করুন।</p></div><div class="step"><h3>বাংলা অনুবাদ</h3><p>কথোপকথনের বাংলা অর্থ দেখে নিশ্চিত হোন।</p></div><div class="step"><h3>কুইজ</h3><p>৭০% পেলে পরের পাঠ খুলবে।</p></div><div class="step"><h3>মক পরীক্ষা</h3><p>পরীক্ষক ও প্রার্থী হয়ে আসল পরীক্ষার মতো।</p></div></div></div></section>';
+ h+='<section class="blk"><div class="wrap"><div class="note">এটি অফিসিয়াল সাইট নয়। সাইটের সার্টিফিকেট শুধু POPY Verse-এর সমাপ্তি সনদ, অফিসিয়াল নয়। আসল পরীক্ষা IDP বা British Council থেকে বুক করুন।</div></div></section>';
+ app.innerHTML=h;
+};
+V.a1=function(){
+ setTitle("IELTS Life Skills A1");var n=nDone();
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › A1 কোর্স</div><section class="blk" style="padding-top:20px"><h1>IELTS Life Skills A1</h1><p style="color:var(--mute);max-width:40em">শুধু বলা ও শোনা। বিষয়: ব্যক্তিগত তথ্য, পরিবার, কেনাকাটা, কাজ, স্বাস্থ্য, অবসর, শিক্ষা, যাতায়াত, বাসস্থান, আবহাওয়া।</p><div class="bar" style="max-width:420px"><i style="width:'+(n*10)+'%"></i></div><p><b>'+n+'/10</b> পাঠ শেষ</p><div class="row" style="margin:0 0 24px"><a class="btn ghost sm" href="#/guide">📋 পরীক্ষার গাইড</a><a class="btn ghost sm" href="#/topics">🗂️ টপিক ব্যাংক</a><a class="btn sm" href="#/mock">🎯 মক পরীক্ষা</a></div><div class="grid">';
+ L.forEach(function(l){var ok=done(l.id),un=unlocked(l.id);
+  h+='<'+(un?'a href="#/lesson/'+l.id+'"':'div')+' class="card'+(un?'':' lock')+'" style="border-top:6px solid '+l.color+'"><div class="ic">'+l.emoji+'</div><h3>পাঠ '+l.id+': '+esc(l.en)+'</h3><p class="bn">'+esc(l.bn)+'</p><span class="tag '+(ok?'done':'')+'">'+(ok?'✓ শেষ · '+S.lessons[l.id].best+'%':un?'শুরু করুন':'🔒 আগের পাঠ শেষ করুন')+'</span></'+(un?'a':'div')+'>'});
+ h+='</div></section></div>';app.innerHTML=h;
+};
+var narr=0;
+V.lesson=function(id){
+ id=+id;var l=L[id-1];if(!l||!unlocked(id)){location.hash="#/a1";return}
+ setTitle("পাঠ "+id+": "+l.en);
+ var h='<div class="lhead" style="background:linear-gradient(120deg,'+l.color+',#14183f)"><span class="em" aria-hidden="true">'+l.emoji+'</span><div class="wrap"><div style="opacity:.85"><a href="#/a1" style="color:#fff">← A1 কোর্স</a> · পাঠ '+id+'/10</div><h1>'+esc(l.en)+'</h1><p class="bn">'+esc(l.bn)+'</p></div></div><div class="wrap">';
+ h+='<div class="method" id="meth"><span class="on" data-m="1">১ বাংলায় ব্যাখ্যা</span><span data-m="2">২ ইংরেজি প্র্যাক্টিস</span><span data-m="3">৩ বাংলা অনুবাদ</span><span data-m="4">৪ কুইজ</span></div>';
+ h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><span id="vnote" class="note" style="display:none"></span></div>';
+ h+='<section id="s1"><h2>১. বাংলায় ব্যাখ্যা</h2><div class="expl">'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></section>';
+ h+='<section id="s2"><h2>২. ইংরেজি প্র্যাক্টিস</h2><p style="color:var(--mute)">কার্ডে ক্লিক করলে ইংরেজি উচ্চারণ শুনবেন। শুনে নিজে বলুন।</p><div class="pgrid">'+l.phrases.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e" aria-hidden="true">'+p.e+'</span><span><div class="en">'+esc(p.en)+'</div><div class="bn" style="display:none">'+esc(p.bn)+'</div></span><span class="play" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
+ h+='<h3 style="margin-top:28px">কথোপকথন</h3><div class="chat" id="chat">'+l.dialogue.map(function(d){return '<div class="msg '+d.w+'"><div class="av" aria-hidden="true">'+(d.w==="A"?"🧑":"👩")+'</div><div class="t"><div class="en">'+esc(d.en)+' <button class="btn sm ghost" data-say="'+esc(d.en)+'" aria-label="শুনুন" style="padding:2px 10px">🔊</button></div><div class="bn">'+esc(d.bn)+'</div></div></div>'}).join('')+'</div>';
+ h+='<div class="rec noprint"><button class="btn ghost sm" id="recBtn">🎙️ নিজের কণ্ঠ রেকর্ড করুন</button><span id="recState" style="color:var(--mute)"></span><audio id="recAudio" controls style="display:none"></audio></div><p style="color:var(--mute);font-size:.9rem">রেকর্ড শুধু আপনার ডিভাইসে থাকে। কোথাও আপলোড হয় না।</p></section>';
+ h+='<section id="s3"><h2>৩. বাংলা অনুবাদ</h2><div class="panel" style="padding:8px 26px"><table>'+l.phrases.map(function(p){return '<tr><td style="width:46%"><b>'+p.e+' '+esc(p.en)+'</b></td><td class="bn">'+esc(p.bn)+'</td></tr>'}).join('')+'</table></div><button class="btn ghost sm" id="trBtn">কথোপকথনের বাংলা অর্থ দেখান</button></section>';
+ h+='<section id="s4"><h2>৪. পাঠ-শেষ কুইজ</h2><div class="panel" id="quiz"></div></section>';
+ h+='<div class="row" style="justify-content:space-between;margin-bottom:50px">'+(id>1?'<a class="btn ghost" href="#/lesson/'+(id-1)+'">← আগের পাঠ</a>':'<span></span>')+(id<10?'<a class="btn '+(done(id)?'':'ghost')+'" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/mock">মক পরীক্ষায় যান →</a>')+'</div></div>';
+ app.innerHTML=h;
+ app.querySelectorAll(".ph").forEach(function(b){b.addEventListener("click",function(){b.querySelector(".bn").style.display="block"})});
+ $("#trBtn").onclick=function(){$("#chat").classList.toggle("tr")};
+ app.querySelectorAll(".msg").forEach(function(m){m.classList.add("show")});
+ renderQuiz(l);
+ bindRec($("#recBtn"),$("#recState"),$("#recAudio"));
+ $("#playAll").onclick=function(){playLesson(l)};
+ app.querySelectorAll("#meth span").forEach(function(s){s.onclick=function(){var t=$("#s"+s.dataset.m);t&&t.scrollIntoView({behavior:"smooth"})}});
+};
+function bindRec(btn,state,audio){
+ var rec,ch=[];
+ btn.onclick=function(){
+  if(rec&&rec.state==="recording"){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){state.textContent="এই ব্রাউজারে রেকর্ডিং চলে না।";return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ch=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){ch.push(e.data)};
+   rec.onstop=function(){st.getTracks().forEach(function(t){t.stop()});audio.src=URL.createObjectURL(new Blob(ch,{type:rec.mimeType}));audio.style.display="block";btn.textContent="🎙️ আবার রেকর্ড করুন";state.textContent="নিজের কণ্ঠ শুনুন ও উচ্চারণের সাথে মেলান।"};
+   rec.start();btn.textContent="⏹ থামান";state.textContent="রেকর্ড হচ্ছে...";}).catch(function(){state.textContent="মাইক্রোফোনের অনুমতি দেওয়া হয়নি।"});
+ };
+}
+function setM(n){app.querySelectorAll("#meth span").forEach(function(s){s.classList.toggle("on",s.dataset.m==String(n))})}
+function playLesson(l){
+ var my=++narr,note=$("#vnote"),bn=hasBn();
+ if(!bn){note.style.display="inline-block";note.textContent="এই ডিভাইসে বাংলা ভয়েস নেই। বাংলা অংশ লেখায় দেখানো হবে, ইংরেজি অংশ শোনা যাবে।"}
+ var seq=[];
+ seq.push({m:1,sec:"s1",txt:l.explain,lang:"bn"});
+ l.phrases.forEach(function(p,i){seq.push({m:2,sec:"s2",card:i,txt:[p.en],lang:"en"})});
+ l.dialogue.forEach(function(d,i){seq.push({m:2,sec:"chat",msg:i,txt:[d.en],lang:"en"})});
+ seq.push({m:3,sec:"s3",txt:l.phrases.map(function(p){return p.bn}),lang:"bn"});
+ var i=0;
+ (function next(){
+  if(my!==narr||i>=seq.length)return;
+  var s=seq[i++];setM(s.m);var el=$("#"+s.sec);el&&el.scrollIntoView({behavior:"smooth",block:"center"});
+  if(s.card!=null){var c=app.querySelectorAll(".ph")[s.card];c.querySelector(".bn").style.display="block";c.style.borderColor="var(--sun)"}
+  if(s.msg!=null){app.querySelectorAll(".msg")[s.msg].classList.add("show")}
+  var parts=s.txt.slice();(function sp(){
+   if(my!==narr)return; if(!parts.length){setTimeout(next,500);return}
+   var t=parts.shift();
+   if(s.lang==="bn"&&!bn){setTimeout(sp,Math.min(5000,1200+t.length*35));return}
+   say(t,s.lang,function(){setTimeout(sp,300)});
+  })();
+ })();
+}
+function renderQuiz(l){
+ var box=$("#quiz"),ans={},locked=false;
+ var h=l.quiz.map(function(q,i){return '<div class="q" data-i="'+i+'"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'}).join('')+'</div>'}).join('');
+ h+='<button class="btn" id="sub">উত্তর জমা দিন</button><div id="qres"></div>';box.innerHTML=h;
+ box.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){if(locked)return;var q=b.closest(".q");q.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");ans[q.dataset.i]=+b.dataset.j}});
+ $("#sub").onclick=function(){
+  if(Object.keys(ans).length<l.quiz.length){$("#qres").innerHTML='<div class="note" style="margin-top:14px">সবগুলো প্রশ্নের উত্তর দিন।</div>';return}
+  locked=true;var c=0;
+  l.quiz.forEach(function(q,i){var qe=box.querySelector('.q[data-i="'+i+'"]');qe.querySelectorAll(".opt").forEach(function(b,j){if(j===q.a)b.classList.add("right");else if(ans[i]===j)b.classList.add("wrong")});if(ans[i]===q.a)c++});
+  var pct=Math.round(c/l.quiz.length*100),ok=pct>=PASS,prev=S.lessons[l.id]||{};
+  S.lessons[l.id]={pass:prev.pass||ok,best:Math.max(prev.best||0,pct)};save(S);
+  $("#qres").innerHTML='<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ পাস! ':'আরেকবার চেষ্টা করুন। ')+c+'/'+l.quiz.length+' ('+pct+'%) · পাস মার্ক '+PASS+'%</div><button class="btn ghost" id="again">আবার দিন</button> '+(ok&&l.id<10?'<a class="btn" href="#/lesson/'+(l.id+1)+'">পরের পাঠ →</a>':'')+(ok&&l.id===10?'<a class="btn" href="#/mock">মক পরীক্ষা দিন →</a>':'');
+  $("#sub").style.display="none";$("#again").onclick=function(){renderQuiz(l)};
+ };
+}
+V.guide=function(){
+ setTitle("A1 পরীক্ষার গাইড");
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › পরীক্ষার গাইড</div><section class="blk" style="padding-top:20px"><h1>A1 পরীক্ষা A থেকে Z</h1><p style="color:var(--mute);max-width:42em">সবকিছু সহজ বাংলায়। পরীক্ষা কীভাবে হয়, কতক্ষণ লাগে, পরীক্ষক কীভাবে প্রশ্ন করেন, কী করবেন, কী করবেন না।</p>';
+ h+='<div class="grid" style="margin-bottom:30px"><div class="card"><div class="ic">👥</div><h3>কারা থাকে?</h3><p>১ জন পরীক্ষক + ২ জন প্রার্থী (আপনি ও আরেকজন)। প্রার্থীরা একে অপরের সাথেও কথা বলেন।</p></div><div class="card"><div class="ic">⏱️</div><h3>কত সময়?</h3><p>সর্বোচ্চ প্রায় ১৮ মিনিট। (অফিসিয়াল পেজে মোটামুটি ২০ মিনিট লেখা আছে।)</p></div><div class="card"><div class="ic">🗣️</div><h3>কী পরীক্ষা?</h3><p>শুধু বলা (Speaking) ও শোনা (Listening)। লেখা ও পড়া নেই।</p></div><div class="card"><div class="ic">🇬🇧</div><h3>কার জন্য?</h3><p>UK-তে স্থায়ী বসবাসকারীর পরিবার হিসেবে ভিসার জন্য (family of a settled person)।</p></div></div>';
+ h+='<h2>চার ধাপে পরীক্ষা</h2><div class="tl">'+PHASES.map(function(p){return '<div class="it"><h3>'+p.e+' '+esc(p.en)+' <span class="tag">'+p.min+' মিনিট</span></h3><p class="bn" style="color:var(--mute);margin:0 0 6px">'+esc(p.bn)+'</p><p>'+esc(p.what)+'</p><ul>'+p.how.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ h+='<h2 style="margin-top:36px">পরীক্ষক কীভাবে প্রশ্ন করেন</h2><div class="panel"><p>পরীক্ষক একটা লিখিত স্ক্রিপ্ট দেখে কথা বলেন। প্রায় একই ধরনের বাক্য ব্যবহার করেন:</p><ul><li>"Can you tell me your name, please?" (নাম বলুন)</li><li>"I\'d like you to ask your partner about …" (পার্টনারকে জিজ্ঞেস করুন …)</li><li>"You have one and a half minutes to think." (ভাবার জন্য দেড় মিনিট)</li><li>"Are you ready?" (প্রস্তুত?)</li><li>"Thank you." (ধন্যবাদ, মানে আপনার পালা শেষ)</li></ul><p>উত্তর না বুঝলে বলুন "Can you say that again, please?" পরীক্ষক আবার বলবেন। লজ্জা পাবেন না।</p></div>';
+ h+='<h2>কী কী দেখা হয়</h2><div class="panel"><p>অফিসিয়াল বিবরণ অনুযায়ী পরীক্ষায় দেখা হয় আপনি:</p><ul><li>শুনে উত্তর দিতে পারেন কি না (সহজ বিবরণ, প্রশ্ন, এক ধাপের নির্দেশ)</li><li>পরিচিত বিষয়ে সহজ তথ্য, অনুভূতি ও মতামত জানাতে পারেন কি না</li><li>পরিচিত বিষয়ে আরেকজনের সাথে কথা বলতে পারেন কি না</li></ul><p>কাজের ধরন: বর্ণনা, মতামত, ব্যক্তিগত তথ্য, পছন্দ, মন্তব্য, তথ্য জানতে চাওয়া, একমত/ভিন্নমত, কারণ বলা, সিদ্ধান্ত, প্রস্তাব, বেছে নেওয়া।</p><p style="color:var(--mute)">অফিসিয়াল পরীক্ষার ফল পরীক্ষা কর্তৃপক্ষ ঠিক করে। এই সাইটের মক পরীক্ষার নম্বর শুধু অনুশীলনের জন্য।</p></div>';
+ h+='<h2>করণীয় ও বর্জনীয়</h2><div class="grid"><div class="card"><h3>✅ করুন</h3><ul>'+EXAM_TIPS.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="card"><h3>🙅 করবেন না</h3><ul><li>একদম চুপ থাকবেন না। ভুল হলেও বলুন।</li><li>পার্টনারের কথা কেটে দেবেন না।</li><li>মুখস্থ করা লম্বা উত্তর আওড়াবেন না। প্রশ্ন শুনে উত্তর দিন।</li><li>প্রশ্ন না বুঝে অনুমানে উত্তর দেবেন না। আবার বলতে বলুন।</li><li>কেন্দ্রের নিয়মের বাইরে ফোন বা নিজের নোট ব্যবহার করবেন না।</li></ul></div></div>';
+ h+='<h2 style="margin-top:36px">পরীক্ষায় কাজে লাগে এমন বাক্য</h2><div class="pgrid">'+HELP_PHRASES.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e">'+p.e+'</span><span><div class="en">'+esc(p.en)+'</div><div class="bn">'+esc(p.bn)+'</div></span><span class="play">🔊</span></button>'}).join('')+'</div>';
+ h+='<h2 style="margin-top:36px">আসল পরীক্ষা কীভাবে বুক করবেন</h2><div class="panel"><p>আসল পরীক্ষা শুধু অনুমোদিত কেন্দ্রে হয়। বাংলাদেশে IDP ও British Council দেয়। ফি, তারিখ ও নিয়ম বদলায়, তাই অফিসিয়াল পেজ দেখে নিন:</p><ul><li><a href="https://ielts.org/take-a-test/test-types/ielts-tests-for-uk-visas-and-immigration/ielts-life-skills-test/life-skills-test-format-in-detail" target="_blank" rel="noopener">IELTS অফিসিয়াল: Life Skills test format</a></li><li><a href="https://www.britishcouncil.org.bd/" target="_blank" rel="noopener">British Council Bangladesh</a></li><li><a href="https://www.idp.com/bangladesh/ielts/" target="_blank" rel="noopener">IDP Bangladesh</a></li></ul><div class="note">সূত্র: IELTS অফিসিয়াল স্যাম্পল টেস্ট ফ্রেম ও টেস্ট ফরম্যাট পেজ (ielts.org)। এই সাইটের সব প্রশ্ন নিজেদের লেখা, অফিসিয়াল প্রশ্ন কপি করা নয়।</div></div>';
+ h+='<div class="row"><a class="btn" href="#/mock">🎯 মক পরীক্ষা দিন</a><a class="btn ghost" href="#/topics">🗂️ টপিক ব্যাংক</a></div></section></div>';
+ app.innerHTML=h;
+};
+V.topics=function(){
+ setTitle("টপিক ব্যাংক");
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › টপিক ব্যাংক</div><section class="blk" style="padding-top:20px"><h1>টপিক ব্যাংক</h1><p style="color:var(--mute);max-width:42em">A1 পরীক্ষায় যেসব বিষয় ও প্রশ্নের ধরন আসতে পারে সব এক জায়গায়। প্রশ্ন শুনতে 🔊 চাপুন, তারপর নিজে উত্তর বলুন।</p>';
+ h+='<h2>ধাপ ১ক: পরীক্ষকের প্রশ্ন (১০টি বিষয়)</h2><div class="grid">'+TOPIC_BANK.map(function(t){return '<div class="card"><div class="ic">'+t.e+'</div><h3>'+esc(t.t)+'</h3><ul style="padding-left:18px">'+t.qs.map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px" aria-label="শুনুন">🔊</button></li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ h+='<h2 style="margin-top:36px">ধাপ ১খ: পার্টনারকে জিজ্ঞেস করুন</h2><div class="panel"><p>পরীক্ষক বলবেন "Ask your partner about …"। নিচের যেকোনো ধরনের বিষয় আসতে পারে। প্রশ্ন বানানো অভ্যাস করুন।</p><div class="method">'+ASK_PARTNER.map(function(a){return '<span>'+esc(a)+'</span>'}).join('')+'</div><p><b>প্রশ্ন বানানোর ছাঁচ:</b></p><ul><li>Do you … ? (আপনি কি … করেন?)</li><li>Is your … big / small / nice? (আপনার … কি …?)</li><li>What / Where / When / Who / How … ?</li><li>Why do you like it? (কেন পছন্দ করেন?)</li></ul><p>উদাহরণ: বিষয় "neighbours" → <i>Do you have good neighbours? Where do they live? Do you talk to them? What are their names?</i></p></div>';
+ h+='<h2>ধাপ ২ক: শোনার ধরন</h2><div class="panel"><p>দুটি ছোট রেকর্ডিং। প্রথমবার সাধারণ প্রশ্ন (কী বিষয়, কোথায়, কে)। দ্বিতীয়বার দুটি তথ্য (সময়, দাম, সংখ্যা, নাম, দিন)।</p><div class="method"><span>⏰ সময়</span><span>💷 দাম</span><span>🔢 সংখ্যা</span><span>📅 দিন</span><span>📍 জায়গা</span><span>👤 কে</span></div><a class="btn" href="#/practice">শোনার প্র্যাক্টিস করুন →</a></div>';
+ h+='<h2 style="margin-top:36px">ধাপ ২খ: আলোচনার থিম</h2><div class="grid">'+TALK_THEMES.map(function(t){return '<div class="card"><h3>💬 '+esc(t.t)+'</h3><ul style="padding-left:18px">'+t.qs.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div></section></div>';
+ app.innerHTML=h;
+};
+V.practice=function(){
+ setTitle("আজকের প্র্যাক্টিস");
+ var d=new Date().getDate(),lesson=L[d%L.length],ph=lesson.phrases[d%lesson.phrases.length],tq=TOPIC_BANK[d%TOPIC_BANK.length],ls=LISTEN_SETS[d%LISTEN_SETS.length];
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › আজকের প্র্যাক্টিস</div><section class="blk" style="padding-top:20px"><h1>আজকের ৫ মিনিটের প্র্যাক্টিস</h1><p style="color:var(--mute)">প্রতিদিন নতুন সেট। ধারাবাহিক দিন: <b id="stk">'+S.streak.n+'</b> 🔥</p>';
+ h+='<div class="panel"><h3>১. আজকের বাক্য</h3><button class="ph" data-say="'+esc(ph.en)+'"><span class="e">'+ph.e+'</span><span><div class="en">'+esc(ph.en)+'</div><div class="bn">'+esc(ph.bn)+'</div></span><span class="play">🔊</span></button><p style="color:var(--mute)">৩ বার শুনে ৩ বার জোরে বলুন।</p></div>';
+ h+='<div class="panel"><h3>২. আজকের প্রশ্ন ('+esc(tq.t)+')</h3><ul>'+tq.qs.slice(0,3).map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px">🔊</button></li>'}).join('')+'</ul><p style="color:var(--mute)">প্রতিটির উত্তর ইংরেজিতে জোরে বলুন।</p></div>';
+ h+='<div class="panel"><h3>৩. শোনার প্র্যাক্টিস</h3><div id="lis"></div></div><button class="btn" id="mark">✓ আজকের প্র্যাক্টিস শেষ</button></section></div>';app.innerHTML=h;
+ listenTask($("#lis"),ls,function(){});
+ $("#mark").onclick=function(){var t=today();if(S.streak.d!==t){var y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak.n=(S.streak.d===y)?S.streak.n+1:1;S.streak.d=t;save(S)}$("#stk").textContent=S.streak.n;this.textContent="✓ হয়ে গেছে, কাল আবার আসুন";this.disabled=true};
+};
+function listenTask(box,set,cb){
+ var items=[];
+ [set.r1,set.r2].forEach(function(r,k){items.push({r:k+1,q:r.gist,o:r.opts,a:r.a});r.d.forEach(function(d){items.push({r:k+1,q:d.q,o:d.o,a:d.a})})});
+ var ans={},cnt={1:0,2:0};
+ var h='<p style="color:var(--mute)">প্রতিটি রেকর্ডিং দুইবার শুনুন। নোট নিতে পারেন।</p>';
+ [1,2].forEach(function(k){h+='<div class="q"><h3>রেকর্ডিং '+k+'</h3><button class="btn sm" data-r="'+k+'">▶ শুনুন</button> <span class="tag" id="cnt'+k+'">০ বার শোনা</span>';
+  items.forEach(function(it,i){if(it.r!==k)return;h+='<div class="q" data-i="'+i+'" style="border:0;margin:10px 0 0"><b>'+esc(it.q)+'</b>'+it.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'}).join('')+'</div>'});h+='</div>'});
+ h+='<button class="btn" id="chk">উত্তর দেখুন</button><div id="lres"></div>';box.innerHTML=h;
+ box.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){var k=+b.dataset.r;cnt[k]++;$("#cnt"+k,box).textContent=cnt[k]+" বার শোনা";say((k===1?set.r1:set.r2).say,"en",null,0.85)}});
+ box.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var q=b.closest(".q");q.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");ans[q.dataset.i]=+b.dataset.j}});
+ $("#chk",box).onclick=function(){
+  if(Object.keys(ans).length<items.length){$("#lres",box).innerHTML='<div class="note">সবগুলো প্রশ্নের উত্তর দিন।</div>';return}
+  var c=0;items.forEach(function(it,i){var q=box.querySelector('.q[data-i="'+i+'"]');q.querySelectorAll(".opt").forEach(function(b,j){if(j===it.a)b.classList.add("right");else if(ans[i]===it.a?false:ans[i]===j)b.classList.add("wrong")});if(ans[i]===it.a)c++});
+  $("#lres",box).innerHTML='<div class="res '+(c>=Math.ceil(items.length*0.7)?'pass':'fail')+'">স্কোর: '+c+'/'+items.length+'</div><details><summary>রেকর্ডিংয়ের লেখা (বুঝতে না পারলে দেখুন)</summary><p>1) '+esc(set.r1.say)+'</p><p>2) '+esc(set.r2.say)+'</p></details>';this.style.display="none";cb(c,items.length);
+ };
+}
+V.a2=function(){
+ setTitle("A2 প্র্যাক্টিস");
+ app.innerHTML='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › A2 প্র্যাক্টিস</div><section class="blk" style="padding-top:20px"><h1>A2 শুধু প্র্যাক্টিস</h1><div class="note">A2 লেভেলের Life Skills পরীক্ষা শুধু UK-তে দেওয়া যায়। তাই এখানে পূর্ণ কোর্স নেই, শুধু ছোট প্র্যাক্টিস, যারা UK-তে আছেন তাদের জন্য।</div><br><div class="pgrid">'+A2_PRACTICE.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e">🇬🇧</span><span><div class="en">'+esc(p.en)+'</div><div class="bn">'+esc(p.bn)+'</div></span><span class="play">🔊</span></button>'}).join('')+'</div></section></div>';
+};
+var M=null,tmr=null;
+V.mock=function(){
+ setTitle("মক পরীক্ষা");M=null;
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › মক পরীক্ষা</div><section class="blk" style="padding-top:20px"><h1>মক পরীক্ষা (A1)</h1><p style="color:var(--mute);max-width:42em">আসল পরীক্ষার মতো চার ধাপ। দুজনে মিলে করলে সবচেয়ে ভালো: একজন পরীক্ষক, একজন প্রার্থী।</p>';
+ if(S.mock)h+='<div class="note">আপনার শেষ মক ফল: <b>'+(S.mock.pass?'পাস':'ফেল')+'</b> · বলা '+S.mock.sp+'/8 · শোনা '+S.mock.li+'/6 · '+esc(S.mock.date)+'</div><br>';
+ if(nDone()<10)h+='<div class="note">পরামর্শ: আগে ১০টি পাঠ শেষ করুন ('+nDone()+'/10 হয়েছে)। চাইলে এখনই মক দিয়ে দেখতে পারেন।</div><br>';
+ h+='<div class="grid"><div class="card"><div class="ic">🧑‍🏫</div><h3>আমি পরীক্ষক</h3><p>স্ক্রিপ্ট ও টাইমার দেখে প্রার্থীকে প্রশ্ন করুন, রুব্রিক অনুযায়ী নম্বর দিন।</p><button class="btn" data-role="ex">পরীক্ষকের ভূমিকা</button></div><div class="card"><div class="ic">🙋‍♀️</div><h3>আমি প্রার্থী</h3><p>পরীক্ষকের সাথে কলে কথা বলুন। শোনার অংশ এখানেই হবে।</p><button class="btn sun" data-role="ca">প্রার্থীর ভূমিকা</button></div><div class="card"><div class="ic">🎧</div><h3>একা প্র্যাক্টিস</h3><p>পার্টনার নেই? একা প্রশ্ন শুনে নিজের উত্তর রেকর্ড করুন, নিজে মিলিয়ে নিন।</p><button class="btn ghost" data-role="solo">একা শুরু করুন</button></div></div>';
+ h+='<div class="panel"><h3>দুজনের ভিডিও কল (ঐচ্ছিক, বিনামূল্যে)</h3><p>দুজন একই কোড দিয়ে ঢুকুন। ফ্রি পাবলিক সার্ভার (meet.jit.si), ভিড়ে মান কমতে পারে।</p><input type="text" id="room" placeholder="যেমন: popy-mock-7391" aria-label="রুম কোড"> <button class="btn sm" id="newRoom">নতুন কোড বানান</button></div></section></div>';
+ app.innerHTML=h;
+ $("#newRoom").onclick=function(){$("#room").value="popy-mock-"+Math.floor(1000+Math.random()*9000)};
+ app.querySelectorAll("[data-role]").forEach(function(b){b.onclick=function(){startMock(b.dataset.role,($("#room")||{}).value||"")}});
+};
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function startMock(role,room){
+ var qs=[];for(var i=0;i<4;i++){qs.push(rnd(rnd(TOPIC_BANK).qs))}
+ M={role:role,room:room.trim(),step:0,topic:rnd(ASK_PARTNER),topicB:rnd(ASK_PARTNER),theme:rnd(TALK_THEMES),set:rnd(LISTEN_SETS),qs:qs,li:null};
+ mockStep();window.scrollTo(0,0);
+}
+function timer(box,secs){clearInterval(tmr);var t=secs;function draw(){box.textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");if(t<=0){clearInterval(tmr);box.style.color="var(--bad)"}t--}box.style.color="";draw();tmr=setInterval(draw,1000)}
+function video(){if(!M.room)return '';if(!/^[A-Za-z0-9_-]{4,40}$/.test(M.room))return '<div class="note">রুম কোডে শুধু ইংরেজি অক্ষর, সংখ্যা, - ও _ দিন (৪–৪০ অক্ষর)।</div>';return '<details class="noprint"><summary><b>📹 ভিডিও কল খুলুন</b></summary><iframe title="ভিডিও কল" src="https://meet.jit.si/'+M.room+'" allow="camera; microphone; fullscreen" style="width:100%;height:420px;border:0;border-radius:12px;margin-top:10px"></iframe></details>'}
+function mockStep(){
+ var m=M,s=m.step,ex=m.role==="ex",solo=m.role==="solo",ph=PHASES[s];
+ var h='<div class="wrap"><div class="crumb"><a href="#/mock">← মক পরীক্ষা</a></div><section class="blk" style="padding-top:20px">';
+ if(s<4){
+  h+='<div class="method">'+PHASES.map(function(p,i){return '<span class="'+(i===s?'on':'')+'">'+p.id+'</span>'}).join('')+'</div><h2>'+ph.e+' '+esc(ph.en)+'</h2><p class="bn" style="color:var(--mute)">'+esc(ph.bn)+' · সর্বোচ্চ '+ph.min+' মিনিট</p><div class="row" style="align-items:center;margin:0 0 10px"><span class="timer" id="tm">--:--</span><button class="btn sm ghost" id="tstart">⏱ টাইমার চালু</button></div>'+video()+'<div class="panel">';
+  if(s===0){
+   if(ex)h+='<h3>পরীক্ষকের জন্য: প্রতিজনকে ২–৩টি করে প্রশ্ন করুন</h3><ol>'+m.qs.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol><p style="color:var(--mute)">আস্তে ও স্পষ্ট করে বলুন। প্রয়োজনে প্রশ্ন আবার বলুন।</p>';
+   else if(solo)h+='<h3>প্রশ্ন শুনুন, উত্তর জোরে বলুন</h3><ol>'+m.qs.map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px">🔊</button></li>'}).join('')+'</ol>';
+   else h+='<h3>প্রার্থীর জন্য</h3><p>পরীক্ষকের প্রশ্নের উত্তর দিন। শান্ত থাকুন, আস্তে বলুন। না বুঝলে "Can you say that again, please?" বলুন।</p>';
+  }
+  if(s===1){
+   if(ex)h+='<h3>পরীক্ষকের জন্য</h3><p>প্রার্থী A-কে বলুন: "Ask your partner about <b>'+esc(m.topic)+'</b>."<br>প্রার্থী B-কে বলুন: "Ask your partner about <b>'+esc(m.topicB)+'</b>."</p><p>১½ মিনিট ভাবার সময় দিন। তারপর প্রত্যেকে সর্বোচ্চ ২ মিনিট প্রশ্ন করবে।</p>';
+   else h+='<h3>'+(solo?'অনুশীলন':'প্রার্থীর জন্য')+'</h3><p>বিষয়: পার্টনারকে জিজ্ঞেস করুন <b>'+esc(m.topic)+'</b> সম্পর্কে।</p><p>১½ মিনিট প্রশ্ন লিখুন, তারপর ২ মিনিট প্রশ্ন করুন।'+(solo?' একা হলে প্রশ্নগুলো জোরে বলুন ও রেকর্ড করুন।':'')+'</p><textarea style="width:100%;min-height:110px;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px" placeholder="এখানে প্রশ্ন লিখুন (শুধু আপনার জন্য)"></textarea>';
+  }
+  if(s===2){h+='<div id="lis"></div>'}
+  if(s===3){h+='<h3>থিম: '+esc(m.theme.t)+'</h3>'+(ex?'<p>দুজনকে কথা বলতে দিন। থেমে গেলে এই প্রশ্ন করুন:</p>':'<p>পার্টনারের সাথে এই বিষয়ে কথা বলুন। এই প্রশ্নগুলো সাহায্য করবে:</p>')+'<ul>'+m.theme.qs.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul>'}
+  h+='</div><div class="rec noprint"><button class="btn ghost sm" id="recBtn">🎙️ রেকর্ড করুন</button><span id="recState" style="color:var(--mute)"></span><audio id="recAudio" controls style="display:none"></audio></div><div class="row"><button class="btn" id="next" '+(s===2?'disabled':'')+'>'+(s===3?'ফল দেখুন →':'পরের ধাপ →')+'</button></div>';
+ } else h+=resultView();
+ h+='</section></div>';app.innerHTML=h;
+ if(s<4){
+  var len=[300,420,240,240][s];$("#tstart").onclick=function(){timer($("#tm"),len)};
+  if(s===2)listenTask($("#lis"),m.set,function(c){m.li=c;$("#next").disabled=false});
+  $("#next").onclick=function(){clearInterval(tmr);M.step++;mockStep();window.scrollTo(0,0)};
+  bindRec($("#recBtn"),$("#recState"),$("#recAudio"));
+ } else bindResult();
+}
+function resultView(){
+ var m=M;
+ var h='<h2>ফলাফল</h2><div class="panel"><h3>বলার নম্বর (পরীক্ষক দেবেন'+(m.role==="solo"?'; একা হলে নিজে মিলিয়ে দিন':'')+')</h3><p style="color:var(--mute)">প্রতিটি ০ (পারেনি), ১ (কিছুটা), ২ (ভালো)। মোট ৮।</p>';
+ ['বোঝা: সহজ প্রশ্ন বুঝেছে?','উত্তর: প্রশ্নের উত্তর দিয়েছে?','স্পষ্টতা: কথা বোঝা যায়?','কথোপকথন: পার্টনারকে প্রশ্ন করেছে ও সাড়া দিয়েছে?'].forEach(function(r,i){h+='<div class="q"><b>'+esc(r)+'</b><div style="margin-top:6px">'+[0,1,2].map(function(v){return '<button class="opt" style="width:auto;display:inline-block;margin-right:8px" data-rb="'+i+'" data-v="'+v+'">'+v+'</button>'}).join('')+'</div></div>'});
+ h+='<p><b>শোনা:</b> '+(m.li==null?'শোনার অংশ এই ভূমিকায় নেই। প্রার্থীর শোনার স্কোর (০–৬) দিন:':m.li+'/6')+'</p>';
+ if(m.li==null)h+='<input type="text" id="liIn" placeholder="০–৬" style="max-width:100px" inputmode="numeric">';
+ return h+'<div class="row"><button class="btn" id="calc">ফল হিসাব করুন</button></div><div id="fin"></div></div>';
+}
+function bindResult(){
+ var rb={};app.querySelectorAll("[data-rb]").forEach(function(b){b.onclick=function(){var i=b.dataset.rb;app.querySelectorAll('[data-rb="'+i+'"]').forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");rb[i]=+b.dataset.v}});
+ $("#calc").onclick=function(){
+  if(Object.keys(rb).length<4){$("#fin").innerHTML='<div class="note" style="margin-top:12px">চারটি রুব্রিকেই নম্বর দিন।</div>';return}
+  var sp=0;for(var k in rb)sp+=rb[k];var li=M.li;if(li==null){li=Math.max(0,Math.min(6,parseInt(($("#liIn")||{}).value,10)||0))}
+  var pass=sp>=5&&li>=4;
+  S.mock={pass:pass,sp:sp,li:li,date:new Date().toLocaleDateString("en-GB")};if(pass)S.mockPass=true;save(S);
+  $("#fin").innerHTML='<div class="res '+(pass?'pass':'fail')+'">'+(pass?'🎉 পাস':'এবার হয়নি, আবার চেষ্টা করুন')+' · বলা '+sp+'/8 · শোনা '+li+'/6</div><div class="note">পাস মার্ক (বলা ৫/৮, শোনা ৪/৬) সাময়িক। POPY Verse-এর শিক্ষক চূড়ান্ত করবেন। এটি অফিসিয়াল ফল নয়।</div>'+(pass?'<div class="row"><a class="btn sun" href="#/certificate">🏅 সার্টিফিকেট</a></div>':'<div class="row"><a class="btn" href="#/mock">আবার মক দিন</a><a class="btn ghost" href="#/a1">পাঠ দেখুন</a></div>');
+ };
+}
+V.certificate=function(){
+ setTitle("সার্টিফিকেট");
+ if(!(S.mockPass&&nDone()===10)){app.innerHTML='<div class="wrap"><section class="blk"><h1>সার্টিফিকেট</h1><div class="note">সার্টিফিকেট পেতে ১০টি পাঠের কুইজে পাস এবং মক পরীক্ষায় পাস করতে হবে। আপনার অবস্থা: পাঠ '+nDone()+'/10, মক পরীক্ষা: '+(S.mockPass?'পাস':'বাকি')+'.</div><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/mock">মক পরীক্ষা</a></div></section></div>';return}
+ if(!S.certId){S.certId="PV-A1-"+Math.random().toString(36).slice(2,8).toUpperCase();S.certDate=new Date().toISOString().slice(0,10);save(S)}
+ app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.svg" width="64" height="64" alt=""><p style="letter-spacing:.2em;margin:6px 0">POPY VERSE</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the POPY Verse mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a POPY Verse completion certificate. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. POPY Verse is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
+ $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
+ $("#pr").onclick=function(){window.print()};
+};
+V.me=function(){
+ setTitle("আমার অগ্রগতি");var n=nDone();
+ app.innerHTML='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1><div class="panel"><p><b>পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'পাস':'ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div><div class="note">এই সংস্করণে অগ্রগতি শুধু এই ডিভাইসের ব্রাউজারে থাকে। অন্য ফোনে যাবে না, ব্রাউজার ডাটা মুছলে হারাবে। অ্যাকাউন্ট ও লগইন পরের ধাপে আসবে।</div><br><button class="btn ghost sm" id="reset">অগ্রগতি মুছে ফেলুন</button></section></div>';
+ $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){localStorage.removeItem("popy");S={lessons:{},mock:null,streak:{n:0,d:""},name:""};V.me()}};
+};
+V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>এই সাইট কোনো অ্যাকাউন্ট, ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চায় না।</li><li>আপনার অগ্রগতি ও সার্টিফিকেটের নাম শুধু আপনার ব্রাউজারে থাকে। সার্ভারে পাঠানো হয় না।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
+V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>POPY Verse সম্পর্কে</h1><div class="panel"><p>POPY Verse বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>POPY Verse অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
+function route(){
+ narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
+ var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
+ (V[name]||V.home)(p[1]);emojify(document.body);
+ document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
+ $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);route();
+var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
+$("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
+})();
