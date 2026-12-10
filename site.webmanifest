@@ -1,0 +1,10 @@
+{
+  "name": "IELTS Life Skills · A1 · B1 · English Practice",
+  "short_name": "IELTS Life Skills",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#23257a",
+  "lang": "bn"
+}

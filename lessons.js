@@ -1,5 +1,5 @@
-// POPY Verse A1 lessons. All text here is original (written for this site), not copied from any exam body.
-// STATUS: draft content for teacher review. Not yet approved by the POPY Verse teacher.
+// A1 lessons. All text here is original (written for this site), not copied from any exam body.
+// STATUS: draft content for teacher review. Not yet approved by the teacher.
 window.LESSONS = [
 {
  id:1, emoji:"👋", color:"#2b2d8f",

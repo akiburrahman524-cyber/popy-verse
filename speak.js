@@ -1,4 +1,4 @@
-// Speaking practice: examiner question (q) + model answer (a) + Bangla help (bn). Original wording for POPY Verse. Draft for teacher review.
+// Speaking practice: examiner question (q) + model answer (a) + Bangla help (bn). Original wording for this site. Draft for teacher review.
 window.SPEAK={
 1:[{q:"Good morning. How are you?",a:"Good morning. I am fine, thank you. And you?",bn:"সকালের শুভেচ্ছা ও কেমন আছেন"},
  {q:"Good afternoon. How are you today?",a:"Good afternoon. I am fine, thank you.",bn:"দুপুরের পর কেমন আছেন"},

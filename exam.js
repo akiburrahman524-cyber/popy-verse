@@ -1,5 +1,5 @@
 // Exam guide + question banks. Structure follows the published IELTS Life Skills A1 sample test frames (ielts.org).
-// All practice questions below are original, written for POPY Verse. Not copied from official papers.
+// All practice questions below are original, written for this site. Not copied from official papers.
 window.PHASES = [
  {id:"1a", min:"4–5", en:"Phase 1a · Questions from the examiner", bn:"ধাপ ১ক · পরীক্ষকের প্রশ্ন", e:"🧑‍🏫",
   what:"পরীক্ষক আপনাকে ও আপনার পার্টনারকে একজন একজন করে সহজ প্রশ্ন করবেন। বিষয়: নাম, দেশ, কাজ বা পড়াশোনা, কোথায় থাকেন, অবসরে কী করেন।",

@@ -2,6 +2,7 @@
 "use strict";
 var L=window.LESSONS, $=function(s,r){return (r||document).querySelector(s)}, app=$("#app");
 var PASS=70;
+var BNAME=(window.BRAND&&window.BRAND.name)||"IELTS Life Skills";
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{return JSON.parse(localStorage.getItem("popy")||"{}")}catch(e){return {}}}
 function save(d){try{localStorage.setItem("popy",JSON.stringify(d))}catch(e){}try{sync()}catch(e){}}
@@ -30,7 +31,7 @@ function tts(text,lang,cb,rate){
 function hasBn(){return !!window.AUDIO|| !!pick("bn-BD")||!!pick("bn-IN")}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b){say(b.getAttribute("data-say"),b.getAttribute("data-lang")||"en",null,null,b.getAttribute("data-role")||null)}});
 function today(){return new Date().toISOString().slice(0,10)}
-function setTitle(t){document.title=t+" · POPY Verse"}
+function setTitle(t){document.title=(t.indexOf(BNAME)===0?t:t+" · "+BNAME)}
 function hero(){
  return '<section class="hero"><div class="wrap"><div><span class="kicker">বিনামূল্যে · সহজ বাংলায়</span><h1>বাংলায় বুঝুন,<br>ইংরেজিতে বলুন</h1><p class="lead">IELTS Life Skills A1 পরীক্ষার জন্য ধাপে ধাপে প্রস্তুতি। প্রতিটি পাঠে আগে বাংলায় ব্যাখ্যা, তারপর ইংরেজি প্র্যাক্টিস, শেষে বাংলা অনুবাদ। ছবি, অ্যানিমেশন ও শোনার অনুশীলনসহ।</p><div class="row"><a class="btn sun" href="#/a1">A1 কোর্স শুরু করুন</a><a class="btn ghost" href="#/guide">পরীক্ষা কীভাবে হয় দেখুন</a></div></div>'+
  '<div class="stage" aria-hidden="true"><span class="big" style="left:14%;top:56%">🎤</span><span class="big" style="left:64%;top:58%;animation-delay:-2s">🎧</span><span class="big" style="left:42%;top:14%;font-size:3rem;animation-delay:-1s">📖</span><span class="big" style="left:78%;top:12%;font-size:2.6rem;animation-delay:-3s">🇬🇧</span>'+
@@ -56,7 +57,7 @@ V.home=function(){
  '<a class="card" href="#/a2"><div class="ic">🇬🇧</div><h3>A2 শুধু প্র্যাক্টিস</h3><p>যারা UK-তে আছেন তাদের জন্য ছোট প্র্যাক্টিস। A2 পরীক্ষা শুধু UK-তে হয়।</p><span class="tag">প্র্যাক্টিস</span></a>'+
  '</div></div></section>';
  h+='<section class="blk" style="background:var(--soft)"><div class="wrap"><h2>প্রতিটি পাঠ যেভাবে শেখানো হয়</h2><br><div class="steps"><div class="step"><h3>বাংলায় ব্যাখ্যা</h3><p>আগে বাংলায় সহজ করে বুঝুন।</p></div><div class="step"><h3>ইংরেজি প্র্যাক্টিস</h3><p>ছবি দেখে, শুনে, নিজে বলে অভ্যাস করুন।</p></div><div class="step"><h3>বাংলা অনুবাদ</h3><p>কথোপকথনের বাংলা অর্থ দেখে নিশ্চিত হোন।</p></div><div class="step"><h3>কুইজ</h3><p>৭০% পেলে পরের পাঠ খুলবে।</p></div><div class="step"><h3>মক পরীক্ষা</h3><p>পরীক্ষক ও প্রার্থী হয়ে আসল পরীক্ষার মতো।</p></div></div></div></section>';
- h+='<section class="blk"><div class="wrap"><div class="note">এটি অফিসিয়াল সাইট নয়। সাইটের সার্টিফিকেট শুধু POPY Verse-এর সমাপ্তি সনদ, অফিসিয়াল নয়। আসল পরীক্ষা IDP বা British Council থেকে বুক করুন।</div></div></section>';
+ h+='<section class="blk"><div class="wrap"><div class="note">এটি অফিসিয়াল সাইট নয়। সাইটের সার্টিফিকেট শুধু '+BNAME+'-এর সমাপ্তি সনদ, অফিসিয়াল নয়। আসল পরীক্ষা IDP বা British Council থেকে বুক করুন।</div></div></section>';
  app.innerHTML=h;
 };
 V.a1=function(){
@@ -251,14 +252,14 @@ function bindResult(){
   var sp=0;for(var k in rb)sp+=rb[k];var li=M.li;if(li==null){li=Math.max(0,Math.min(6,parseInt(($("#liIn")||{}).value,10)||0))}
   var pass=sp>=5&&li>=4;
   S.mock={pass:pass,sp:sp,li:li,date:new Date().toLocaleDateString("en-GB")};if(pass)S.mockPass=true;save(S);
-  $("#fin").innerHTML='<div class="res '+(pass?'pass':'fail')+'">'+(pass?'🎉 পাস':'এবার হয়নি, আবার চেষ্টা করুন')+' · বলা '+sp+'/8 · শোনা '+li+'/6</div><div class="note">পাস মার্ক (বলা ৫/৮, শোনা ৪/৬) সাময়িক। POPY Verse-এর শিক্ষক চূড়ান্ত করবেন। এটি অফিসিয়াল ফল নয়।</div>'+(pass?'<div class="row"><a class="btn sun" href="#/certificate">🏅 সার্টিফিকেট</a></div>':'<div class="row"><a class="btn" href="#/mock">আবার মক দিন</a><a class="btn ghost" href="#/a1">পাঠ দেখুন</a></div>');
+  $("#fin").innerHTML='<div class="res '+(pass?'pass':'fail')+'">'+(pass?'🎉 পাস':'এবার হয়নি, আবার চেষ্টা করুন')+' · বলা '+sp+'/8 · শোনা '+li+'/6</div><div class="note">পাস মার্ক (বলা ৫/৮, শোনা ৪/৬) সাময়িক। '+BNAME+'-এর শিক্ষক চূড়ান্ত করবেন। এটি অফিসিয়াল ফল নয়।</div>'+(pass?'<div class="row"><a class="btn sun" href="#/certificate">🏅 সার্টিফিকেট</a></div>':'<div class="row"><a class="btn" href="#/mock">আবার মক দিন</a><a class="btn ghost" href="#/a1">পাঠ দেখুন</a></div>');
  };
 }
 V.certificate=function(){
  setTitle("সার্টিফিকেট");
  if(!(S.mockPass&&nDone()===10)){app.innerHTML='<div class="wrap"><section class="blk"><h1>সার্টিফিকেট</h1><div class="note">সার্টিফিকেট পেতে ১০টি পাঠের কুইজে পাস এবং মক পরীক্ষায় পাস করতে হবে। আপনার অবস্থা: পাঠ '+nDone()+'/10, মক পরীক্ষা: '+(S.mockPass?'পাস':'বাকি')+'.</div><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/mock">মক পরীক্ষা</a></div></section></div>';return}
  if(AU&&AU.code){S.certId="PV-A1-"+AU.code.slice(3)}if(!S.certId){S.certId="PV-A1-"+Math.random().toString(36).slice(2,8).toUpperCase();S.certDate=new Date().toISOString().slice(0,10);save(S)}
- app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.svg" width="64" height="64" alt=""><p style="letter-spacing:.2em;margin:6px 0">POPY VERSE</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the POPY Verse mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a POPY Verse completion certificate. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. POPY Verse is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
+ app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.svg" width="64" height="64" alt=""><p style="letter-spacing:.2em;margin:6px 0">'+BNAME.toUpperCase()+'</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the '+BNAME+' mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a completion certificate from '+BNAME+'. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. '+BNAME+' is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
  $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
  $("#pr").onclick=function(){window.print()};
 };
@@ -276,7 +277,7 @@ V.me=function(skip){
  if(AU){$("#lo").onclick=logout;if(skip!==true)pull().then(function(){if(location.hash==="#/me")V.me(true)}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
 };
 V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>অ্যাকাউন্ট ঐচ্ছিক। খুললে শুধু আপনার আইডি, নাম ও অগ্রগতি জমা হয়। ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চাওয়া হয় না। পাসওয়ার্ড কেউ দেখতে পারে না (এনক্রিপ্টেড হ্যাশ হয়ে থাকে)।</li><li>লগইন না করলে অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সার্ভারে জমা হয় এবং শুধু আপনিই দেখতে পারেন।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
-V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>POPY Verse সম্পর্কে</h1><div class="panel"><p>POPY Verse বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>POPY Verse অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
+V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>'+BNAME+' সম্পর্কে</h1><div class="panel"><p>'+BNAME+' বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>'+BNAME+' অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
 // ===== v2: cloud login, voice practice, live class =====
 var CFG=window.POPY_CFG||{};
 var AU=null;try{AU=JSON.parse(localStorage.getItem("popy_auth")||"null")}catch(e){}
@@ -383,7 +384,7 @@ V.live=function(id){
  id=+id;var l=L[id-1];if(!l){location.hash="#/a1";return}
  setTitle("লাইভ ক্লাস: "+l.en);document.body.classList.add("livemode");
  var S_=[],Q=(window.SPEAK||{})[id]||[];
- S_.push({h:'<div class="sl-em">'+l.emoji+'</div><h1>'+esc(l.en)+'</h1><div class="sl-bn">'+esc(l.bn)+'</div><p class="sl-s">পাঠ '+id+' · POPY Verse লাইভ ক্লাস</p>',say:null});
+ S_.push({h:'<div class="sl-em">'+l.emoji+'</div><h1>'+esc(l.en)+'</h1><div class="sl-bn">'+esc(l.bn)+'</div><p class="sl-s">পাঠ '+id+' · '+BNAME+' লাইভ ক্লাস</p>',say:null});
  l.explain.forEach(function(p,k){S_.push({tag:"১ বাংলায় ব্যাখ্যা",h:'<p class="sl-p">'+esc(p)+'</p>',say:["bn",p]})});
  l.phrases.forEach(function(p){S_.push({tag:"২ ইংরেজি প্র্যাক্টিস",h:'<div class="sl-em sm">'+p.e+'</div><div class="sl-en">'+esc(p.en)+'</div>',rev:'<div class="sl-bn">৩ '+esc(p.bn)+'</div>',say:["en",p.en],say2:["bn",p.bn]})});
  l.dialogue.forEach(function(d){S_.push({tag:"কথোপকথন",h:'<div class="sl-who">'+(d.w==="A"?"🧑 A":"👩 B")+'</div><div class="sl-en">'+esc(d.en)+'</div>',rev:'<div class="sl-bn">'+esc(d.bn)+'</div>',say:[d.w==="A"?"q":"a",d.en],say2:["bn",d.bn]})});
