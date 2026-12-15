@@ -168,3 +168,7 @@ html[data-theme=dark] .wv{filter:none}
   .brand img{width:26px;height:26px}
   #langBtn,#themeBtn{font-size:.78rem;padding:5px 8px}
 }
+/* Life Skills (popyverse): footer links 19px, header buttons 38px.
+   Append to the end of style.css. */
+footer a { display: inline-block; min-height: 44px; line-height: 44px; }
+.top button, .top a { min-height: 44px; }
