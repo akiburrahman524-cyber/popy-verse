@@ -222,3 +222,12 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
   #menuBtn{padding:6px 8px;font-size:1.35rem}
   .wrap{padding:0 14px}
 }
+
+/* the brand shrinks first, so the header buttons never push past a 320px screen */
+@media(max-width:400px){
+  .top{gap:6px}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand-txt{min-width:0;overflow:hidden}
+  .brand-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
+  #langBtn,#themeBtn{flex:none}
+}
