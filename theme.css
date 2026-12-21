@@ -522,3 +522,19 @@ html[data-theme=dark] .state-error{background:#241722;border-color:#5A2A2A}
 .bitem b{display:block;font-size:.95rem}
 .bitem span{color:var(--mute);font-size:.86rem}
 html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
+
+/* weekly activity: bars and day labels are separate rows so nothing overlaps */
+.chartcard .chart{height:auto;margin:8px 0 6px}
+.cbars{display:flex;gap:8px;align-items:flex-end;height:96px}
+.cbars .cbar{flex:1;height:100%;display:flex;align-items:flex-end;gap:0}
+.cbars .cbar i{width:100%;min-height:4px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--teal),#0E8F81)}
+.cbars .cbar i.zero{min-height:2px;background:transparent;border-top:2px dashed #C9D6E6;border-radius:0}
+.cdays{display:flex;gap:8px;margin-top:6px}
+.cdays span{flex:1;text-align:center;font-size:.72rem;color:var(--mute)}
+/* keep dashboard cards aligned and let the second row sit higher on desktop */
+.dgrid{align-items:start}
+@media(min-width:1024px){
+  .hero-band{padding:22px 26px;min-height:0}
+  .hero-band h2{font-size:1.25rem;margin:0 0 4px}
+  .hero-band p{margin:0 0 10px}
+}
