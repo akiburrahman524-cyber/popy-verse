@@ -34,7 +34,10 @@ Last updated: 22 December 2026, 04:35 (+08).
 - `functions/api/_store.js`: order store behind one interface, `memory` for test mode and `d1` for the real tables.
 - `db/migrations/002_orders.sql`: orders and enrollments tables. **Written, not applied. Waiting for approval.**
 - Frontend: `#/buy` purchase page with test-mode banner, order status and receipt; receipts block on the dashboard; `prices.js` now ৳ ১৫,০০০ in Bangla numerals with a purchase link.
-- Verified on the dev preview: bad signature on the test gateway returns 400, unauthenticated create returns 401, the purchase page renders at 390 with no sideways scroll and no console errors. End-to-end purchase cannot run until the preview environment has the D1 binding, because sign-in needs the database.
+- Manual route (the one that will be used): `POST /api/checkout/mark-paid`, admin-only and checked on the server, records `marked_by` and `marked_at`, idempotent, and grants access through the same function the provider callback uses. `GET /api/checkout/all-orders` for the admin list. Payment details live in `functions/api/_payconfig.js` or a `PAY_CONFIG` env var, never hard-coded in the page. `#/admin` lists orders with a mark-paid button; `#/course/a1-live` asks the server for entitlements before showing anything.
+- Proven locally against a local D1 with the migration applied to that local database only (wrangler pages dev, PAY_PROVIDER=test, PAY_STORE=d1): order created, gateway page served, entitlements empty before payment, paid callback grants access, receipt lists the paid order, a second student has no entitlement and cannot read the first student's order (404), failed and canceled callbacks leave the student with nothing, a forged signature is rejected (400), mark-paid is 403 for a student and succeeds for an admin with the actor recorded, and marking twice does not double-enroll.
+- Verified on the dev preview: the gated course page shows the locked state to a visitor without a purchase, and the admin page refuses a non-admin. The purchase page renders at 390 with no sideways scroll.
+- The migration `db/migrations/002_orders.sql` is still unapplied to the real D1; the preview still needs its binding.
 
 ## Next, in the owner's order
 
