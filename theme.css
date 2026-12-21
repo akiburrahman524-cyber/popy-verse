@@ -417,3 +417,15 @@ body.app-shell .top #menuBtn{display:none}
 }
 @media(max-width:380px){.bottomnav a{font-size:.62rem}}
 @media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* the content pages share one header rhythm inside the shell */
+body.app-shell section.blk{padding:22px 0 34px}
+body.app-shell .crumb{padding:0 0 6px}
+body.app-shell .blk>h1:first-of-type,body.app-shell .blk>div>.crumb+h1{margin-top:0}
+body.app-shell h1{font-size:clamp(1.4rem,2.6vw,2rem)}
+body.app-shell h2{font-size:clamp(1.15rem,2vw,1.5rem);margin-top:1.2em}
+body.app-shell .lhead{border-radius:18px;margin:0 0 18px;padding:26px 24px}
+body.app-shell .lhead h1{font-size:clamp(1.4rem,2.4vw,1.9rem)}
+body.app-shell .lhead .em{font-size:5.5rem;opacity:.16}
+body.app-shell .panel{margin:0 0 18px}
+body.app-shell .cert{margin:10px auto}

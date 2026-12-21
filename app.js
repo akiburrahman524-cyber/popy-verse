@@ -634,7 +634,7 @@ function route(){
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- var SHELL={dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1};
+ var SHELL={dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
  document.body.classList.toggle("app-shell",!!SHELL[name]);
  if(!SHELL[name])document.body.classList.remove("side-open");
  document.querySelectorAll("#nav a,#bottomnav a,#side a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
