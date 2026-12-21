@@ -204,3 +204,10 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
   .chart{height:118px}
 }
 @media(max-width:400px){.stats{grid-template-columns:repeat(2,1fr);gap:10px}.stat b{font-size:1.35rem}}
+
+/* tables stay inside their panel on phones: the panel scrolls, the page never does */
+@media(max-width:700px){
+  .panel .tbl,.panel table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  .panel .tbl th,.panel .tbl td{padding:10px 10px}
+  .tbl td a{white-space:nowrap}
+}
