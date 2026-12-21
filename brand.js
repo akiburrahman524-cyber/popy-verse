@@ -5,10 +5,10 @@
 // ---------------------------------------------------------------------------
 (function(root){
 var B={
-  name:      "IELTS Life Skills",
-  short:     "IELTS Life Skills",
-  tagline:   "A1 · B1 · English Practice",
-  nameBn:    "আইইএলটিএস লাইফ স্কিলস",
+  name:      "A1 IELTS Life Skills",
+  short:     "A1 IELTS Life Skills",
+  tagline:   "IELTS Life Skills · A1 · B1",
+  nameBn:    "A1 আইইএলটিএস লাইফ স্কিলস",
   siteUrl:   "https://popyverse.pages.dev",
   themeColor:"#23257a"
 };

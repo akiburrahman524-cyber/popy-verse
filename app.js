@@ -2,7 +2,7 @@
 "use strict";
 var L=window.LESSONS, $=function(s,r){return (r||document).querySelector(s)}, app=$("#app");
 var PASS=70;
-var BNAME=(window.BRAND&&window.BRAND.name)||"IELTS Life Skills";
+var BNAME=(window.BRAND&&window.BRAND.name)||"A1 IELTS Life Skills";
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{return JSON.parse(localStorage.getItem("popy")||"{}")}catch(e){return {}}}
 function save(d){try{localStorage.setItem("popy",JSON.stringify(d))}catch(e){}try{sync()}catch(e){}}
@@ -31,7 +31,7 @@ function tts(text,lang,cb,rate){
 function hasBn(){return !!window.AUDIO|| !!pick("bn-BD")||!!pick("bn-IN")}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b){say(b.getAttribute("data-say"),b.getAttribute("data-lang")||"en",null,null,b.getAttribute("data-role")||null)}});
 function today(){return new Date().toISOString().slice(0,10)}
-function setTitle(t){document.title=(t.indexOf(BNAME)===0?t:t+" · "+BNAME)}
+function setTitle(t){document.title=(t.indexOf(BNAME)===0||t.indexOf("IELTS Life Skills")>=0?t:t+" · "+BNAME)}
 function hero(){
  return '<section class="hero"><div class="wrap"><div><span class="kicker">বিনামূল্যে · সহজ বাংলায়</span><h1>বাংলায় বুঝুন,<br>ইংরেজিতে বলুন</h1><p class="lead">IELTS Life Skills A1 পরীক্ষার জন্য ধাপে ধাপে প্রস্তুতি। প্রতিটি পাঠে আগে বাংলায় ব্যাখ্যা, তারপর ইংরেজি প্র্যাক্টিস, শেষে বাংলা অনুবাদ। ছবি, অ্যানিমেশন ও শোনার অনুশীলনসহ।</p><div class="row"><a class="btn sun" href="#/a1">A1 কোর্স শুরু করুন</a><a class="btn ghost" href="#/guide">পরীক্ষা কীভাবে হয় দেখুন</a></div></div>'+
  '<div class="stage" aria-hidden="true"><span class="big" style="left:14%;top:56%">🎤</span><span class="big" style="left:64%;top:58%;animation-delay:-2s">🎧</span><span class="big" style="left:42%;top:14%;font-size:3rem;animation-delay:-1s">📖</span><span class="big" style="left:78%;top:12%;font-size:2.6rem;animation-delay:-3s">🇬🇧</span>'+
@@ -259,7 +259,7 @@ V.certificate=function(){
  setTitle("সার্টিফিকেট");
  if(!(S.mockPass&&nDone()===10)){app.innerHTML='<div class="wrap"><section class="blk"><h1>সার্টিফিকেট</h1><div class="note">সার্টিফিকেট পেতে ১০টি পাঠের কুইজে পাস এবং মক পরীক্ষায় পাস করতে হবে। আপনার অবস্থা: পাঠ '+nDone()+'/10, মক পরীক্ষা: '+(S.mockPass?'পাস':'বাকি')+'.</div><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/mock">মক পরীক্ষা</a></div></section></div>';return}
  if(AU&&AU.code){S.certId="PV-A1-"+AU.code.slice(3)}if(!S.certId){S.certId="PV-A1-"+Math.random().toString(36).slice(2,8).toUpperCase();S.certDate=new Date().toISOString().slice(0,10);save(S)}
- app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.svg" width="64" height="64" alt=""><p style="letter-spacing:.2em;margin:6px 0">'+BNAME.toUpperCase()+'</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the '+BNAME+' mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a completion certificate from '+BNAME+'. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. '+BNAME+' is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
+ app.innerHTML='<div class="wrap"><section class="blk"><h1 class="noprint">আপনার সার্টিফিকেট</h1><p class="noprint">নাম লিখুন, তারপর প্রিন্ট করুন বা PDF হিসেবে সেভ করুন।</p><div class="noprint"><input type="text" id="nm" placeholder="আপনার নাম (ইংরেজিতে)" value="'+esc(S.name)+'" maxlength="60"> <button class="btn" id="pr">🖨️ প্রিন্ট / PDF</button></div><div class="cert"><img src="logo.png" width="64" height="64" alt="A1 IELTS Life Skills"><p style="letter-spacing:.2em;margin:6px 0">'+BNAME.toUpperCase()+'</p><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm" id="cn">'+esc(S.name||"Your Name")+'</div><p>has completed the course</p><h3 style="font-size:1.4rem">IELTS Life Skills A1 · Speaking and Listening Practice</h3><p>and passed the '+BNAME+' mock exam.</p><p>Date: '+S.certDate+' · Certificate ID: <b>'+S.certId+'</b></p><p style="font-size:.85rem;color:#666;max-width:34em;margin:14px auto 0">This is a completion certificate from '+BNAME+'. It is not an official IELTS, UKVI, IDP or British Council certificate and is not accepted for a visa application. '+BNAME+' is not affiliated with IELTS, IDP or British Council.</p></div></section></div>';
  $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
  $("#pr").onclick=function(){window.print()};
 };
@@ -318,7 +318,7 @@ function freshS(){S={lessons:{},sp:{},unl:{},mock:null,streak:{n:0,d:""},name:""
 V.login=function(){
  setTitle("লগইন");var mode=(location.hash.split("/")[2]==="new")?"new":"in";
  if(AU){location.hash="#/me";return}
- if(!CFG.url){app.innerHTML='<div class="wrap"><section class="blk"><div class="note">লগইন এখনো চালু হয়নি।</div></section></div>';return}
+ if(CFG.on===false){app.innerHTML='<div class="wrap"><section class="blk"><div class="note">লগইন এখনো চালু হয়নি।</div></section></div>';return}
  app.innerHTML='<div class="wrap"><section class="blk" style="max-width:520px;margin:0 auto"><h1>'+(mode==="new"?"নতুন অ্যাকাউন্ট":"লগইন")+'</h1><div class="panel"><p style="color:var(--mute)">নিজের আইডি দিয়ে লগইন করলে যেকোনো সময়, যেকোনো ফোন থেকে পাঠে ফিরতে পারবেন। কী শেষ হয়েছে ও কী বাকি, সব আপনার নামে জমা থাকবে।</p>'+
  '<label>আইডি (ইংরেজি অক্ষর/সংখ্যা, অথবা ইমেইল)</label><input type="text" id="lid" autocomplete="username" autocapitalize="none" maxlength="60">'+
  (mode==="new"?'<label>আপনার নাম</label><input type="text" id="lnm" maxlength="60" autocomplete="name">':'')+
