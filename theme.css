@@ -483,3 +483,6 @@ body.livemode{display:block}
 /* tap targets: small buttons and breadcrumbs reach 44px */
 .btn.sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .crumb a{display:inline-block;padding:11px 2px}
+
+/* level tabs reach the 44px tap target */
+.lvtabs a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
