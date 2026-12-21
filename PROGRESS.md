@@ -58,6 +58,7 @@ Last updated: 22 December 2026, 04:35 (+08).
 ## Performance and accessibility pass (dev)
 
 - `_headers` added for Cloudflare Pages: fonts, emoji and audio cached for a year as immutable, images for 30 days, CSS and JS for five minutes, API responses never cached, plus `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Permissions-Policy` that allows camera and microphone only for this site.
+- Images: the hero art now serves WebP with the JPEG as fallback via `image-set`, and the header logo uses a 128px copy instead of the 115KB original. Sizes: hero 472KB to 155KB (-67%), phone hero 171KB to 89KB (-48%), logo 115KB to 35KB (-70%). Verified in Chrome that the WebP is the file actually used at both widths and that the hero still renders (screenshot checked).
 - Accessibility sweep across thirteen pages at 390: no button without an accessible name, no image without alt text, exactly one h1 per page, the skip link present everywhere. The one real finding was the login form: its labels were not associated with their inputs, so a screen reader read the fields as unnamed. All three labels now point at their fields.
 
 ## Next, in the owner's order
