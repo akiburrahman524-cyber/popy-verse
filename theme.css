@@ -471,3 +471,11 @@ body.livemode{display:block}
 .aud-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .aud-bar{flex:1;min-width:120px;height:8px}
 .aud-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+
+/* fix: sidebar spans the full viewport height; the fixed bottom bar never covers the footer */
+.side{height:100vh;height:100dvh;max-height:100dvh;top:0;bottom:auto}
+@media(max-width:1024px){
+  body,body.app-shell{padding-bottom:0}
+  body>footer{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.app-shell>footer{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
