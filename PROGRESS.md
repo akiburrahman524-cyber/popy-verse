@@ -33,3 +33,16 @@ Done in this working copy, not yet pushed to GitHub:
 3. Test live: sign up, log in, save progress, log out, log back in, progress restored.
 4. Apply the MASTER UI/UX REDESIGN SPECIFICATION (design tokens: Midnight Navy #101D36,
    Teal #13B8A6, Cloud White #F3F6FA, Warm Amber #F5B84B, text #18243B), page by page.
+
+## Push access (in progress)
+
+GitHub device-code sign-in started 2026-12-22 02:31 (+08), user code 7679-95C8,
+device code saved at /workspace/github-device.json. Once the user approves:
+
+  curl -s -X POST https://github.com/login/oauth/access_token \
+    -H 'Accept: application/json' \
+    -d "client_id=178c6fc778ccc68e1d6a&device_code=$(python3 -c "import json;print(json.load(open('/workspace/github-device.json'))['device_code'])")&grant_type=urn:ietf:params:oauth:grant-type:device_code"
+
+Then push with the returned token:
+  cd /workspace/popy-verse && git push https://x-access-token:<token>@github.com/akiburrahman524-cyber/popy-verse.git main
+Do not print the token.
