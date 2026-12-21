@@ -400,3 +400,20 @@ body.app-shell .top #menuBtn{display:none}
 .ctl.off{background:#FDECEA;border-color:#F3C6C0;color:#B42318}
 .ctl.ok{background:#E7F8F5;border-color:#BFE9E2;color:#0A6B60}
 .ctl.leave{background:#E4572E;border-color:#E4572E;color:#fff}
+
+/* video card: keep the title and date visible under the thumbnail */
+.vcard{overflow:visible;padding-bottom:0}
+.vthumb{border-radius:15px 15px 0 0;overflow:hidden}
+.vcard b{padding:10px 14px 0}
+.vcard .vmeta{padding:3px 14px 14px}
+
+/* the phone bottom bar must never trap the last item: pad every page clear of it */
+@media(max-width:1024px){
+  body.app-shell{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.app-shell footer{margin-bottom:0}
+  .bottomnav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav a{font-size:.68rem;gap:1px;padding:5px 2px}
+  .bottomnav a b{font-size:1.05rem}
+}
+@media(max-width:380px){.bottomnav a{font-size:.62rem}}
+@media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
