@@ -6,12 +6,15 @@ import { json, bad, hashPassword, randomHex, code, session, user, readToken, now
 
 export async function onRequestPost({ request, env, params }) {
   const path = (params.path || []).join('/');
-  await ensureSchema(env);
-
-  if (path === 'signup') return signup(request, env);
-  if (path === 'token') return token(request, env);
-  if (path === 'logout') return logout(request, env);
-  return bad('Not found', 404, 'error');
+  try {
+    await ensureSchema(env);
+    if (path === 'signup') return await signup(request, env);
+    if (path === 'token') return await token(request, env);
+    if (path === 'logout') return await logout(request, env);
+    return bad('Not found', 404, 'error');
+  } catch (e) {
+    return json({ msg: 'server_error', detail: String(e && e.message || e), hasDB: !!env.DB, hasSecret: !!env.AUTH_SECRET }, 500);
+  }
 }
 
 async function signup(request, env) {
