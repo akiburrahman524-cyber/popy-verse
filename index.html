@@ -39,8 +39,24 @@
   </nav>
   <button id="langBtn" aria-label="Language" title="Language">English</button>
   <button id="themeBtn" aria-label="ডার্ক / লাইট মোড" title="ডার্ক / লাইট মোড">Dark</button>
+  <button id="sideBtn" aria-label="অ্যাপ মেনু" aria-expanded="false">☰</button>
   <button id="menuBtn" aria-label="মেনু" aria-expanded="false">☰</button>
 </header>
+<aside class="side" id="side" aria-label="অ্যাপ মেনু">
+  <a class="side-brand" href="#/"><img src="logo.png" alt="" width="34" height="34"><span><b>A1 IELTS</b><small>Life Skills</small></span></a>
+  <nav class="side-nav">
+    <a href="#/dashboard"><b>🏠</b><span>ড্যাশবোর্ড</span></a>
+    <a href="#/courses"><b>📚</b><span>আমার কোর্স</span></a>
+    <a href="#/topics"><b>🗂️</b><span>টপিক</span></a>
+    <a href="#/practice"><b>⏱️</b><span>প্র্যাক্টিস</span></a>
+    <a href="#/results"><b>📈</b><span>ফলাফল</span></a>
+  </nav>
+  <div class="side-foot">
+    <a href="#/profile"><b>⚙️</b><span>সেটিংস</span></a>
+    <a href="#/help"><b>❓</b><span>সাহায্য</span></a>
+  </div>
+</aside>
+<div class="side-scrim" id="sideScrim"></div>
 <nav class="bottomnav" id="bottomnav" aria-label="নিচের মেনু"><a href="#/dashboard"><b>🏠</b>ড্যাশবোর্ড</a><a href="#/courses"><b>📚</b>কোর্স</a><a href="#/practice"><b>⏱️</b>প্র্যাক্টিস</a><a href="#/profile"><b>👤</b>প্রোফাইল</a></nav>
 <main id="app" tabindex="-1"></main>
 <footer>

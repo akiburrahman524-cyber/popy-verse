@@ -134,7 +134,7 @@ function renderQuiz(l){
   locked=true;var c=0;
   l.quiz.forEach(function(q,i){var qe=box.querySelector('.q[data-i="'+i+'"]');qe.querySelectorAll(".opt").forEach(function(b,j){if(j===q.a)b.classList.add("right");else if(ans[i]===j)b.classList.add("wrong")});if(ans[i]===q.a)c++});
   var pct=Math.round(c/l.quiz.length*100),ok=pct>=PASS,prev=S.lessons[l.id]||{};
-  S.lessons[l.id]={pass:prev.pass||ok,best:Math.max(prev.best||0,pct)};save(S);logAct(1);
+  S.lessons[l.id]={pass:prev.pass||ok,best:Math.max(prev.best||0,pct),ts:Date.now()};save(S);logAct(1);
   $("#qres").innerHTML='<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ পাস! ':'আরেকবার চেষ্টা করুন। ')+c+'/'+l.quiz.length+' ('+pct+'%) · পাস মার্ক '+PASS+'%</div><button class="btn ghost" id="again">আবার দিন</button> '+(ok&&l.id<10?'<a class="btn" href="#/lesson/'+(l.id+1)+'">পরের পাঠ →</a>':'')+(ok&&l.id===10?'<a class="btn" href="#/mock">মক পরীক্ষা দিন →</a>':'');
   $("#sub").style.display="none";$("#again").onclick=function(){renderQuiz(l)};
  };
@@ -426,29 +426,27 @@ V.dashboard=function(){
  setTitle("ড্যাশবোর্ড");
  var pct=pctAll(),nl=nextLesson(),week=last7(),max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
  var doneN=L.filter(function(l){return qdone(l.id)&&sdone(l.id)}).length;
- var rec=quizRows().filter(function(r){return r.q.best||r.s.best}).slice(-4).reverse();
- var h='<div class="wrap"><section class="blk dash">';
- h+='<div class="dash-top"><div><p class="kicker">'+(AU?"স্বাগতম":"ডেমো ভিউ")+'</p><h1>'+greeting()+(who()?", "+esc(who()):"")+'</h1><p class="lead">'+(AU?"আপনার শেখা যেখানে থেমেছে, সেখান থেকেই শুরু করুন।":"লগইন করলে আপনার অগ্রগতি আপনার নামে সেভ থাকবে। নিচে যা দেখছেন তা এই ব্রাউজারের অগ্রগতি।")+'</p></div>'+ring(pct,132,"সম্পূর্ণ")+'</div>';
- h+='<div class="stats">';
- h+='<div class="stat"><span class="stat-i">📚</span><b>'+doneN+'/'+L.length+'</b><span>পাঠ সম্পূর্ণ</span></div>';
- h+='<div class="stat"><span class="stat-i">🎯</span><b>'+(S.lessons?Object.keys(S.lessons).filter(function(k){return S.lessons[k].pass}).length:0)+'</b><span>কুইজে পাস</span></div>';
- h+='<div class="stat"><span class="stat-i">🔥</span><b>'+(S.streak?S.streak.n:0)+'</b><span>দিনের ধারা</span></div>';
- h+='<div class="stat"><span class="stat-i">🎤</span><b>'+(S.sp?Object.keys(S.sp).filter(function(k){return S.sp[k].pass}).length:0)+'</b><span>বলা প্র্যাক্টিস</span></div>';
+ var todayN=(S.act&&S.act[todayKey()])||0,goalN=(S.goal&&S.goal.perDay)||1;
+ var speakPct=Math.round(L.filter(function(l){return sdone(l.id)}).length/L.length*100);
+ var listenPct=S.mock&&S.mock.li?Math.round(S.mock.li/6*100):0;
+ var rec=L.map(function(l){var q=S.lessons[l.id]||{};return {id:l.id,en:l.en,best:q.best,pass:q.pass,ts:q.ts}}).filter(function(r){return r.best!=null}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,3);
+ function ago(ts){if(!ts)return "";var m=Math.round((Date.now()-ts)/60000);if(m<1)return "এইমাত্র";if(m<60)return m+" মিনিট আগে";var h=Math.round(m/60);if(h<24)return h+" ঘণ্টা আগে";return Math.round(h/24)+" দিন আগে"}
+ var h='<div class="wrap dashwrap">';
+ h+='<div class="hello"><div><h1>স্বাগতম'+(who()?", "+esc(who()):"")+' 👋</h1><p>শিখতে থাকুন, প্র্যাক্টিস করতে থাকুন, লক্ষ্যে পৌঁছান।</p></div><div class="hello-r"><button class="bell" aria-label="নোটিফিকেশন">🔔</button><a class="avatar" href="#/profile" aria-label="প্রোফাইল">'+(((who()||"A")[0])||"A").toUpperCase()+'</a></div></div>';
+ h+='<section class="hero-band"><div class="hb-txt"><h2>আপনার IELTS Life Skills যাত্রা এখানেই শুরু</h2><p>শিখুন · প্র্যাক্টিস করুন · এগিয়ে যান</p><div class="row"><a class="btn sun" href="'+(nl?"#/lesson/"+nl.id:"#/mock")+'">শেখা চালিয়ে যান →</a></div></div><div class="hb-art" aria-hidden="true"><span>🇬🇧</span></div></section>';
+ h+='<div class="lvtabs" role="tablist"><a class="on" href="#/courses">A1</a><a href="#/a2">A2</a><a href="#/courses">B1</a></div>';
+ h+='<div class="dgrid">';
+ h+='<div class="panel ringcard">'+ring(pct,120,"")+'<div><b>শেখার অগ্রগতি</b><p class="muted small">'+(pct>=60?"দারুণ এগোচ্ছেন, চালিয়ে যান!":pct>0?"ভালো শুরু! প্রতিদিন একটু করে এগিয়ে যান।":"আজ প্রথম পাঠটি দিয়ে শুরু করুন।")+'</p><a class="link" href="#/results">বিস্তারিত →</a></div></div>';
+ h+='<div class="panel chartcard"><div class="pc-head"><b>সাপ্তাহিক কার্যক্রম</b><select id="wkSel" aria-label="সপ্তাহ"><option>এই সপ্তাহ</option></select></div><div class="chart">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.round(d.n/max*100):0)+'%"></i><span>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</span></div>'}).join('')+'</div>'+(week.every(function(d){return d.n===0})?'<p class="muted small">আপনি আজ একটি পাঠ, কুইজ বা প্র্যাক্টিস শেষ করলে এখানে প্রথম বার দেখা যাবে।</p>':'<p class="muted small">মোট: '+week.reduce(function(a,b){return a+b.n},0)+' কার্যক্রম</p>')+'</div>';
+ h+='<div class="panel contcard">'+(nl?'<b>শেখা চালিয়ে যান</b><p class="muted small">পাঠ '+nl.id+'</p><h3>'+esc(nl.en)+'</h3><p class="muted small">'+esc(nl.bn)+'</p><a class="btn sm" href="#/lesson/'+nl.id+'">আবার শুরু →</a>':'<b>শেখা চালিয়ে যান</b><h3>সব পাঠ শেষ!</h3><p class="muted small">মক পরীক্ষা দিয়ে নিজেকে যাচাই করুন।</p><a class="btn sm" href="#/mock">মক পরীক্ষা →</a>')+'</div>';
+ h+='<div class="panel rescard"><div class="pc-head"><b>সাম্প্রতিক কুইজ ফলাফল</b></div>'+(rec.length?'<ul class="rlist">'+rec.map(function(r){return '<li><span class="tick">✓</span><div><b>পাঠ '+r.id+'</b><small>'+esc(r.en)+'</small></div><span class="pct">'+r.best+'%</span><small class="ago">'+ago(r.ts)+'</small></li>'}).join('')+'</ul>':'<p class="muted small">এখনো কোনো কুইজ দেওয়া হয়নি। প্রথম পাঠ দিয়ে শুরু করুন।</p>')+'<a class="link" href="#/results">সব ফলাফল →</a></div>';
+ h+='<div class="panel minicard"><div class="mc-h"><span>🎯</span><b>আজকের লক্ষ্য</b></div><p>একটি কুইজ শেষ করুন</p><div class="bar"><i style="width:'+Math.min(100,Math.round(todayN/Math.max(1,goalN)*100))+'%"></i></div><p class="muted small">'+Math.min(todayN,goalN)+' / '+goalN+'</p></div>';
+ h+='<div class="panel minicard"><div class="mc-h"><span>🎤</span><b>বলা প্র্যাক্টিস</b></div><p class="big">'+speakPct+'%</p><div class="bar"><i style="width:'+speakPct+'%"></i></div><a class="link" href="#/practice">প্র্যাক্টিস করুন →</a></div>';
+ h+='<div class="panel minicard"><div class="mc-h"><span>🎧</span><b>শোনার প্র্যাক্টিস</b></div><p class="big">'+listenPct+'%</p><div class="bar"><i style="width:'+listenPct+'%"></i></div><p class="muted small">'+(S.mock?"মক পরীক্ষার শোনার স্কোর":"মক পরীক্ষা দিলে এখানে স্কোর দেখা যাবে")+'</p></div>';
+ h+='<div class="panel minicard livecard"><div class="mc-h"><span>📅</span><b>পরের লাইভ প্র্যাক্টিস</b></div><p class="muted small">এখনো কোনো নির্দিষ্ট সেশন নেই। নিজের রুম খুলে এখনই শুরু করতে পারেন।</p><a class="btn sm" href="#/session/1">এখনই শুরু করুন</a></div>';
  h+='</div>';
- if(nl){h+='<div class="cont"><div class="cont-l"><span class="tag done">পরবর্তী</span><h2>পাঠ '+nl.id+': '+esc(nl.en)+'</h2><p>'+esc(nl.bn)+'</p><div class="row"><a class="btn" href="#/lesson/'+nl.id+'">পাঠ শুরু করুন</a><a class="btn ghost" href="#/speak/'+nl.id+'">বলা প্র্যাক্টিস</a></div></div><div class="cont-r">'+nl.emoji+'</div></div>'}
- else{h+='<div class="cont"><div class="cont-l"><span class="tag done">সব শেষ</span><h2>১০টি পাঠই সম্পূর্ণ</h2><p>এখন মক পরীক্ষা দিয়ে নিজেকে যাচাই করুন।</p><div class="row"><a class="btn" href="#/mock">মক পরীক্ষা</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div><div class="cont-r">🎉</div></div>'}
- h+='<div class="cols"><div class="panel"><h3>এই সপ্তাহের প্র্যাক্টিস</h3>';
- if(week.every(function(d){return d.n===0}))h+='<p class="muted">এখনো এই সপ্তাহে কিছু করা হয়নি। আজ একটি পাঠ বা প্র্যাক্টিস করলে এখানে দেখা যাবে।</p>';
- h+='<div class="chart" role="img" aria-label="সাত দিনের প্র্যাক্টিস">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.round(d.n/max*100):0)+'%"></i><span>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</span></div>'}).join('')+'</div>';
- h+='<p class="muted small">মোট এই সপ্তাহে: '+week.reduce(function(a,b){return a+b.n},0)+' কার্যক্রম</p>'+(week.every(function(d){return d.n===0})?'<p class="muted small">আপনি আজ একটি পাঠ, কুইজ বা প্র্যাক্টিস শেষ করলে এখানে প্রথম বার দেখা যাবে।</p>':'')+'</div>';
- h+='<div class="panel"><h3>সাম্প্রতিক ফলাফল</h3>'+(rec.length?'<table class="tbl"><tbody>'+rec.map(function(r){return '<tr><td><a href="#/lesson/'+r.id+'">পাঠ '+r.id+'</a></td><td>'+(r.q.best!=null?r.q.best+"%":"—")+'</td><td>'+(r.q.pass?'<span class="tag done">পাস</span>':'<span class="tag red">আবার</span>')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">এখনো কোনো কুইজ দেওয়া হয়নি। প্রথম পাঠ দিয়ে শুরু করুন।</p>')+'<div class="row"><a class="btn ghost sm" href="#/results">সব ফলাফল</a></div></div></div>';
- h+='<div class="panel"><h3>আজকের জন্য</h3><div class="quick">';
- h+='<a class="qcard" href="#/practice"><span>⏱️</span><b>৫ মিনিটের প্র্যাক্টিস</b><i>প্রতিদিনের ছোট সেট</i></a>';
- h+='<a class="qcard" href="#/quiz"><span>🗂️</span><b>কুইজ সেন্টার</b><i>১০টি পাঠের কুইজ</i></a>';
- h+='<a class="qcard" href="#/vocab"><span>📖</span><b>শব্দভাণ্ডার</b><i>সব বাক্য এক জায়গায়</i></a>';
- h+='<a class="qcard" href="#/planner"><span>📅</span><b>স্টাডি প্ল্যানার</b><i>লক্ষ্য ঠিক করুন</i></a>';
- h+='</div></div>';
- h+='</section></div>';
+ h+='<div class="row"><a class="btn ghost sm" href="#/planner">স্টাডি প্ল্যানার</a><a class="btn ghost sm" href="#/vocab">শব্দভাণ্ডার</a><a class="btn ghost sm" href="#/classroom">ভিডিও ক্লাসরুম</a></div>';
+ h+='</div>';
  app.innerHTML=h;
 };
 
@@ -588,12 +586,58 @@ function enterMotion(){
   i++;
  });
 }
+// ===== live practice session screen: your camera + partner tile + topic card =====
+V.session=function(id){
+ setTitle("লাইভ প্র্যাক্টিস");
+ var lid=Math.max(1,Math.min(L.length,+id||1)),l=L[lid-1];
+ var room="A1LifeSkills-L"+lid;
+ var topic=ASK_PARTNER[(new Date().getDate()+lid)%ASK_PARTNER.length];
+ var t0=Date.now(),stream=null,micOn=true,camOn=true,timer=null;
+ var h='<div class="wrap sess"><div class="sess-head"><div><div class="crumb"><a href="#/dashboard">ড্যাশবোর্ড</a> › লাইভ প্র্যাক্টিস</div><h1>লাইভ প্র্যাক্টিস · পাঠ '+lid+'</h1></div><div class="sess-live"><span class="dot"></span>লাইভ <b id="sessTimer">00:00</b></div></div>';
+ h+='<div class="sess-grid"><div class="tiles">';
+ h+='<div class="tile"><video id="selfVid" autoplay playsinline muted></video><div class="tile-empty" id="selfEmpty"><span>📷</span><p>আপনার ক্যামেরা বন্ধ</p><button class="btn sm" id="camStart">ক্যামেরা চালু করুন</button></div><span class="tile-name">আপনি</span></div>';
+ h+='<div class="tile tile-partner"><div class="tile-empty" id="partnerBox"><span>👥</span><p>সাথী এখনো আসেননি</p><p class="muted small">নিচের বাটন চেপে রুমে ঢুকুন। লিংক পাঠিয়ে সাথীকে ডাকতে পারেন।</p><button class="btn sm" id="joinRoom">রুমে ঢুকুন</button></div><span class="tile-name">সাথী</span></div>';
+ h+='</div>';
+ h+='<aside class="topiccard"><div class="tc-h"><span>💬</span><b>আজকের টপিক</b></div><h3>'+esc(topic)+'</h3><p class="muted small">এই বিষয়ে ১-২ মিনিট ইংরেজিতে বলুন, তারপর সাথীকে প্রশ্ন করুন।</p><ul class="tc-qs">'+l.phrases.slice(0,3).map(function(p){return '<li>'+esc(p.en)+' <button class="vsay" data-say="'+esc(p.en)+'" aria-label="শুনুন">🔊</button></li>'}).join('')+'</ul></aside>';
+ h+='</div>';
+ h+='<div class="sess-ctl"><button class="ctl" id="cMic" aria-pressed="true"><b>🎤</b>মাইক</button><button class="ctl" id="cCam" aria-pressed="true"><b>📹</b>ক্যামেরা</button><button class="ctl" id="cShare"><b>🔗</b>লিংক</button><button class="ctl leave" id="cLeave"><b>✕</b>শেষ</button></div>';
+ h+='<div class="note">লাইভ রুম চলছে meet.jit.si-তে (তৃতীয় পক্ষ, বিনামূল্যে)। ক্যামেরা বা মাইক না চালু করলেও রুমে ঢোকা যায়। কিছুই রেকর্ড হয় না।</div>';
+ h+='</div>';
+ app.innerHTML=h;
+ var selfVid=$("#selfVid"),selfEmpty=$("#selfEmpty"),pb=$("#partnerBox");
+ function startCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   selfEmpty.innerHTML='<span>📷</span><p>এই ব্রাউজারে ক্যামেরা চালু করা যাচ্ছে না।</p>';return;
+  }
+  navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){
+   stream=s;selfVid.srcObject=s;selfVid.style.display="block";selfEmpty.style.display="none";
+  }).catch(function(e){
+   var msg=e&&e.name==="NotAllowedError"?"ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানা বারে ক্যামেরা অনুমতি দিন।":"ক্যামেরা চালু করা গেল না।";
+   selfEmpty.innerHTML='<span>📷</span><p>'+msg+'</p><button class="btn sm" id="camStart">আবার চেষ্টা</button>';
+   var b=$("#camStart");if(b)b.onclick=startCam;
+  });
+ }
+ var cs=$("#camStart");if(cs)cs.onclick=startCam;
+ $("#joinRoom").onclick=function(){
+  pb.innerHTML='<iframe src="https://meet.jit.si/'+encodeURIComponent(room)+'#config.prejoinPageEnabled=false&config.startWithAudioMuted=true" allow="camera; microphone; fullscreen; display-capture; autoplay" title="লাইভ রুম"></iframe>';
+ };
+ $("#cMic").onclick=function(){micOn=!micOn;if(stream)stream.getAudioTracks().forEach(function(t){t.enabled=micOn});this.setAttribute("aria-pressed",micOn);this.classList.toggle("off",!micOn)};
+ $("#cCam").onclick=function(){camOn=!camOn;if(stream)stream.getVideoTracks().forEach(function(t){t.enabled=camOn});this.setAttribute("aria-pressed",camOn);this.classList.toggle("off",!camOn);if(!camOn)selfVid.style.visibility="hidden";else selfVid.style.visibility="visible"};
+ $("#cShare").onclick=function(){var url=location.origin+location.pathname+"#/session/"+lid;var done=function(){var b=$("#cShare");b.classList.add("ok");b.innerHTML="<b>✓</b>কপি হয়েছে";setTimeout(function(){b.classList.remove("ok");b.innerHTML="<b>🔗</b>লিংক"},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(function(){prompt("লিংক কপি করুন:",url)});else prompt("লিংক কপি করুন:",url)};
+ $("#cLeave").onclick=function(){if(stream)stream.getTracks().forEach(function(t){t.stop()});clearInterval(timer);location.hash="#/dashboard"};
+ timer=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);var e=$("#sessTimer");if(e)e.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
+};
+
+
 function route(){
  document.body.classList.remove("livemode");if(window._lk)document.removeEventListener("keydown",window._lk);
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- document.querySelectorAll("#nav a,#bottomnav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
+ var SHELL={dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1};
+ document.body.classList.toggle("app-shell",!!SHELL[name]);
+ if(!SHELL[name])document.body.classList.remove("side-open");
+ document.querySelectorAll("#nav a,#bottomnav a,#side a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
  $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");window.scrollTo(0,0);enterMotion();
 }
 window.addEventListener("hashchange",route);route();
@@ -601,4 +645,6 @@ var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeo
 window.popyLangChanged=function(){sync()};
 $("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}sync()};
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
+var sb=$("#sideBtn");if(sb)sb.onclick=function(){var o=document.body.classList.toggle("side-open");sb.setAttribute("aria-expanded",o)};
+var sc=$("#sideScrim");if(sc)sc.onclick=function(){document.body.classList.remove("side-open");if(sb)sb.setAttribute("aria-expanded","false")};
 })();
