@@ -464,9 +464,9 @@ V.login=function(){
  if(AU){location.hash="#/me";return}
  if(CFG.on===false){app.innerHTML='<div class="wrap"><section class="blk"><div class="note">লগইন এখনো চালু হয়নি।</div></section></div>';return}
  app.innerHTML='<div class="wrap"><section class="blk" style="max-width:520px;margin:0 auto"><h1>'+(mode==="new"?"নতুন অ্যাকাউন্ট":"লগইন")+'</h1><div class="panel"><p style="color:var(--mute)">নিজের আইডি দিয়ে লগইন করলে যেকোনো সময়, যেকোনো ফোন থেকে পাঠে ফিরতে পারবেন। কী শেষ হয়েছে ও কী বাকি, সব আপনার নামে জমা থাকবে।</p>'+
- '<label>আইডি (ইংরেজি অক্ষর/সংখ্যা, অথবা ইমেইল)</label><input type="text" id="lid" autocomplete="username" autocapitalize="none" maxlength="60">'+
- (mode==="new"?'<label>আপনার নাম</label><input type="text" id="lnm" maxlength="60" autocomplete="name">':'')+
- '<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="lpw" autocomplete="'+(mode==="new"?"new-password":"current-password")+'" maxlength="72">'+
+ '<label for="lid">আইডি (ইংরেজি অক্ষর/সংখ্যা, অথবা ইমেইল)</label><input type="text" id="lid" autocomplete="username" autocapitalize="none" maxlength="60">'+
+ (mode==="new"?'<label for="lnm">আপনার নাম</label><input type="text" id="lnm" maxlength="60" autocomplete="name">':'')+
+ '<label for="lpw">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="lpw" autocomplete="'+(mode==="new"?"new-password":"current-password")+'" maxlength="72">'+
  '<div id="lerr" class="note" style="display:none;margin-top:12px"></div><div class="row"><button class="btn" id="lgo">'+(mode==="new"?"অ্যাকাউন্ট খুলুন":"লগইন")+'</button><a class="btn ghost" href="#/login'+(mode==="new"?"":"/new")+'">'+(mode==="new"?"আগে থেকে অ্যাকাউন্ট আছে":"নতুন অ্যাকাউন্ট খুলুন")+'</a></div>'+
  '<p style="color:var(--mute);font-size:.88rem">পাসওয়ার্ড ভুলে গেলে রিসেট করার সুবিধা এখনো নেই। মনে রাখার মতো পাসওয়ার্ড দিন। কোনো টাকা লাগে না।</p></div></section></div>';
  function go(){var id=$("#lid").value.trim(),pw=$("#lpw").value,er=$("#lerr");er.style.display="none";

@@ -55,6 +55,11 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Tested at 320, 390, 768 and 1440: aspect ratio 0.56 at every width, zero sideways scroll, the first lesson section always starts below the slot. Click-to-load verified with a temporary id: poster and duration render, play swaps in a youtube-nocookie iframe, lesson text stays. Mock landing slot verified at 320, 390 and 1440 above the three role cards. No console errors.
 - Status: every slot is waiting for a video id. When ids arrive they go into `videos.js`, one line each, and nothing else changes.
 
+## Performance and accessibility pass (dev)
+
+- `_headers` added for Cloudflare Pages: fonts, emoji and audio cached for a year as immutable, images for 30 days, CSS and JS for five minutes, API responses never cached, plus `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Permissions-Policy` that allows camera and microphone only for this site.
+- Accessibility sweep across thirteen pages at 390: no button without an accessible name, no image without alt text, exactly one h1 per page, the skip link present everywhere. The one real finding was the login form: its labels were not associated with their inputs, so a screen reader read the fields as unnamed. All three labels now point at their fields.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
