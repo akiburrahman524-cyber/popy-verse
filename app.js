@@ -429,6 +429,15 @@ function resumeLesson(){
  if(last&&(!qdone(last.id)||!sdone(last.id)))return last;
  return nextLesson();
 }
+
+// Shared loading / empty / error blocks so every module speaks the same way.
+function stateBox(kind,title,text,action){
+ var icon=kind==='loading'?'⏳':kind==='error'?'⚠️':'🗂️';
+ return '<div class="state state-'+kind+'"><div class="state-ic" aria-hidden="true">'+icon+'</div><div class="state-tx"><b>'+esc(title)+'</b>'+(text?'<p>'+esc(text)+'</p>':'')+'</div>'+(action||'')+'</div>';
+}
+function stateLoading(title,text){return stateBox('loading',title||'লোড হচ্ছে…',text||'এক মুহূর্ত অপেক্ষা করুন।')}
+function stateEmpty(title,text,action){return stateBox('empty',title||'এখনো কিছু নেই',text||'',action)}
+function stateError(title,text,action){return stateBox('error',title||'কিছু একটা ভুল হয়েছে',text||'ইন্টারনেট দেখে আবার চেষ্টা করুন।',action||'<button class="btn ghost sm" onclick="location.reload()">আবার চেষ্টা করুন</button>')}
 function quizRows(){return L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{};return {id:l.id,en:l.en,bn:l.bn,q:q,s:s}})}
 function pctAll(){var n=0;L.forEach(function(l){if(qdone(l.id))n+=0.5;if(sdone(l.id))n+=0.5});return Math.round(n/L.length*100)}
 function greeting(){var h=new Date().getHours();if(h<12)return "শুভ সকাল";if(h<17)return "শুভ অপরাহ্ন";return "শুভ সন্ধ্যা"}
@@ -436,7 +445,7 @@ function who(){return (AU&&(AU.dn||AU.login))||""}
 
 V.dashboard=function(){
  setTitle("ড্যাশবোর্ড");
- var pct=pctAll(),nl=nextLesson(),week=last7(),max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
+ var pct=pctAll(),nl=resumeLesson(),week=last7(),max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
  var doneN=L.filter(function(l){return qdone(l.id)&&sdone(l.id)}).length;
  var todayN=(S.act&&S.act[todayKey()])||0,goalN=(S.goal&&S.goal.perDay)||1;
  var speakPct=Math.round(L.filter(function(l){return sdone(l.id)}).length/L.length*100);

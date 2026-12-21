@@ -502,3 +502,14 @@ html[data-theme=dark] .rectime{color:#9BE7DD}
 /* sidebar scrolls when the module list is longer than the viewport */
 .side-nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .side-foot{margin-top:auto}
+
+/* shared loading, empty and error states */
+.state{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:#fff;margin:12px 0}
+.state-ic{font-size:1.4rem;line-height:1.2}
+.state-tx b{display:block;margin-bottom:2px}
+.state-tx p{margin:0;color:var(--mute);font-size:.92rem}
+.state-loading{border-style:dashed}
+.state-error{border-color:#F3C7C7;background:#FFF7F7}
+.state .btn{margin-left:auto}
+html[data-theme=dark] .state{background:#0F1B30;border-color:#1E3050}
+html[data-theme=dark] .state-error{background:#241722;border-color:#5A2A2A}
