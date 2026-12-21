@@ -479,3 +479,7 @@ body.livemode{display:block}
   body>footer{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
   body.app-shell>footer{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* tap targets: small buttons and breadcrumbs reach 44px */
+.btn.sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.crumb a{display:inline-block;padding:11px 2px}
