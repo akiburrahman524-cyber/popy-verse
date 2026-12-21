@@ -2,7 +2,7 @@
 //   GET  /rest/v1/profiles?select=student_code,display_name,role&id=eq.<uid>
 //   GET  /rest/v1/progress?select=course,item,done,score,total&user_id=eq.<uid>
 //   POST /rest/v1/progress?on_conflict=user_id,course,item
-import { json, bad, user, now, ensureSchema } from '../_lib.js';
+import { json, bad, user, now, ensureSchema } from '../../_lib.js';
 
 const uidFrom = (url) => {
   const v = url.searchParams.get('id') || url.searchParams.get('user_id') || '';

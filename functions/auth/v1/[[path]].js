@@ -2,7 +2,7 @@
 //   POST /auth/v1/signup
 //   POST /auth/v1/token?grant_type=password|refresh_token
 //   POST /auth/v1/logout
-import { json, bad, hashPassword, randomHex, code, session, user, readToken, now, sameHash, ensureSchema } from '../_lib.js';
+import { json, bad, hashPassword, randomHex, code, session, user, readToken, now, sameHash, ensureSchema } from '../../_lib.js';
 
 export async function onRequestPost({ request, env, params }) {
   const path = (params.path || []).join('/');
