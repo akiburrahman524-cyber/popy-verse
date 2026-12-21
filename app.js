@@ -91,7 +91,7 @@ V.lesson=function(id){
  var h='<div class="lhead" style="background:linear-gradient(120deg,'+l.color+',#14183f)"><span class="em" aria-hidden="true">'+l.emoji+'</span><div class="wrap"><div style="opacity:.85"><a href="#/a1" style="color:#fff">← A1 কোর্স</a> · পাঠ '+id+'/10</div><h1>'+esc(l.en)+'</h1><p class="bn">'+esc(l.bn)+'</p></div></div><div class="wrap">';
  h+='<div class="wrap"><div class="vslot-wrap">'+videoSlot('lesson-'+id)+'</div></div>';
  h+='<div class="method" id="meth"><span class="on" data-m="1">১ বাংলায় ব্যাখ্যা</span><span data-m="2">২ ইংরেজি প্র্যাক্টিস</span><span data-m="3">৩ বাংলা অনুবাদ</span><span data-m="4">৪ কুইজ</span></div>';
- h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><a class="btn" href="#/speak/'+id+'">🎤 বলার প্র্যাকটিস (মাইক) '+(sdone(id)?"🟢":"🔴")+'</a> <a class="btn ghost" href="#/live/'+id+'">📽️ লাইভ ক্লাস</a><span id="vnote" class="note" style="display:none"></span></div>';
+ h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><button class="btn ghost" id="saveLesson" aria-pressed="false">🔖 পাঠ সেভ করুন</button><a class="btn" href="#/speak/'+id+'">🎤 বলার প্র্যাকটিস (মাইক) '+(sdone(id)?"🟢":"🔴")+'</a> <a class="btn ghost" href="#/live/'+id+'">📽️ লাইভ ক্লাস</a><span id="vnote" class="note" style="display:none"></span></div>';
  h+='<section id="s1"><h2>১. বাংলায় ব্যাখ্যা</h2><div class="expl">'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></section>';
  h+='<section id="s2"><h2>২. ইংরেজি প্র্যাক্টিস</h2><p style="color:var(--mute)">কার্ডে ক্লিক করলে ইংরেজি উচ্চারণ শুনবেন। শুনে নিজে বলুন।</p><div class="pgrid">'+l.phrases.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e" aria-hidden="true">'+p.e+'</span><span><div class="en">'+esc(p.en)+'</div><div class="bn" style="display:none">'+esc(p.bn)+'</div></span><span class="play" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
  h+='<h3 style="margin-top:28px">কথোপকথন</h3><div class="chat" id="chat">'+l.dialogue.map(function(d){return '<div class="msg '+d.w+'"><div class="av" aria-hidden="true">'+(d.w==="A"?"🧑":"👩")+'</div><div class="t"><div class="en">'+esc(d.en)+' <button class="btn sm ghost" data-say="'+esc(d.en)+'" data-role="'+(d.w==="A"?"q":"a")+'" aria-label="শুনুন" style="padding:2px 10px">🔊</button></div><div class="bn">'+esc(d.bn)+'</div></div></div>'}).join('')+'</div>';
@@ -101,6 +101,17 @@ V.lesson=function(id){
  h+='<div class="row" style="justify-content:space-between;margin-bottom:50px">'+(id>1?'<a class="btn ghost" href="#/lesson/'+(id-1)+'">← আগের পাঠ</a>':'<span></span>')+(id<10?'<a class="btn '+(done(id)?'':'ghost')+'" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/mock">মক পরীক্ষায় যান →</a>')+'</div></div>';
  app.innerHTML=h;
  mountVideoSlots(app);
+ (function(){
+  var b=$("#saveLesson");if(!b)return;
+  var k="lesson:"+id;
+  function paint(){var on=(S.bm||[]).some(function(x){return x.k===k});b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"🔖 সেভ করা আছে":"🔖 পাঠ সেভ করুন"}
+  b.onclick=function(){
+   S.bm=S.bm||[];var i=S.bm.findIndex(function(x){return x.k===k});
+   if(i>=0)S.bm.splice(i,1);else S.bm.push({k:k,en:l.en,bn:l.bn,type:"lesson",lesson:id});
+   save(S);if(window.sync)sync();paint();
+  };
+  paint();
+ })();
  app.querySelectorAll(".ph").forEach(function(b){b.addEventListener("click",function(){b.querySelector(".bn").style.display="block"})});
  $("#trBtn").onclick=function(){$("#chat").classList.toggle("tr")};
  app.querySelectorAll(".msg").forEach(function(m){m.classList.add("show")});
@@ -199,12 +210,20 @@ V.topics=function(){
 };
 V.practice=function(){
  setTitle("আজকের প্র্যাক্টিস");
- var d=new Date().getDate(),lesson=L[d%L.length],ph=lesson.phrases[d%lesson.phrases.length],tq=TOPIC_BANK[d%TOPIC_BANK.length],ls=LISTEN_SETS[d%LISTEN_SETS.length];
+ var off=(S.practiceDay|0)||0;
+ var base=new Date();base.setDate(base.getDate()-off);
+ var d=base.getDate(),lesson=L[d%L.length],ph=lesson.phrases[d%lesson.phrases.length],tq=TOPIC_BANK[d%TOPIC_BANK.length],ls=LISTEN_SETS[d%LISTEN_SETS.length];
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › আজকের প্র্যাক্টিস</div><section class="blk" style="padding-top:20px"><h1>আজকের ৫ মিনিটের প্র্যাক্টিস</h1><p style="color:var(--mute)">প্রতিদিন নতুন সেট। ধারাবাহিক দিন: <b id="stk">'+S.streak.n+'</b> 🔥</p>';
- h+='<div class="panel"><h3>১. আজকের বাক্য</h3><button class="ph" data-say="'+esc(ph.en)+'"><span class="e">'+ph.e+'</span><span><div class="en">'+esc(ph.en)+'</div><div class="bn">'+esc(ph.bn)+'</div></span><span class="play">🔊</span></button><p style="color:var(--mute)">৩ বার শুনে ৩ বার জোরে বলুন।</p></div>';
+ h+='<div class="tchips" id="days">'+[0,1,2,3,4,5,6].map(function(k){
+  var dd=new Date();dd.setDate(dd.getDate()-k);
+  var lbl=k===0?"আজ":dd.toLocaleDateString("bn-BD",{day:"numeric",month:"short"});
+  return '<button class="chip'+(k===off?" on":"")+'" data-off="'+k+'">'+esc(lbl)+'</button>';
+ }).join('')+'</div>';
+ h+='<div class="panel"><h3>'+(off?'দিনের প্র্যাক্টিস ('+esc(base.toLocaleDateString("bn-BD",{day:"numeric",month:"long"}))+')':'১. আজকের বাক্য')+'</h3><button class="ph" data-say="'+esc(ph.en)+'"><span class="e">'+ph.e+'</span><span><div class="en">'+esc(ph.en)+'</div><div class="bn">'+esc(ph.bn)+'</div></span><span class="play">🔊</span></button><p style="color:var(--mute)">৩ বার শুনে ৩ বার জোরে বলুন।</p></div>';
  h+='<div class="panel"><h3>২. আজকের প্রশ্ন ('+esc(tq.t)+')</h3><ul>'+tq.qs.slice(0,3).map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px">🔊</button></li>'}).join('')+'</ul><p style="color:var(--mute)">প্রতিটির উত্তর ইংরেজিতে জোরে বলুন।</p></div>';
  h+='<div class="panel"><h3>৩. শোনার প্র্যাক্টিস</h3><div id="lis"></div></div><button class="btn" id="mark">✓ আজকের প্র্যাক্টিস শেষ</button></section></div>';app.innerHTML=h;
  listenTask($("#lis"),ls,function(){});
+ app.querySelectorAll("#days .chip").forEach(function(b){b.onclick=function(){S.practiceDay=+b.dataset.off;save(S);V.practice()}});
  $("#mark").onclick=function(){var t=today();if(S.streak.d!==t){var y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak.n=(S.streak.d===y)?S.streak.n+1:1;S.streak.d=t;save(S)}$("#stk").textContent=S.streak.n;this.textContent="✓ হয়ে গেছে, কাল আবার আসুন";this.disabled=true};
 };
 function listenTask(box,set,cb){
@@ -725,7 +744,10 @@ V.bookmarks=function(){
  var bm=S.bm||[];
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › সেভ করা</div><h1>সেভ করা</h1>';
  if(!bm.length)h+=stateEmpty('এখনো কিছু সেভ করা হয়নি','শব্দভাণ্ডার বা টপিক ব্যাংক থেকে 🔖 বা ★ চেপে সেভ করুন। সেভ করা জিনিস এই ডিভাইসে থাকে।','<a class="btn ghost sm" href="#/vocab">শব্দভাণ্ডার</a>');
- else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(x.en)+'</b><span>'+esc(x.bn||(x.type==='q'?'সেভ করা প্রশ্ন':''))+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
+ else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){
+  var label=x.type==='lesson'?('<a href="#/lesson/'+esc(x.lesson||x.k.split(":")[1])+'"><b>'+esc(x.en)+'</b></a>'):('<b>'+esc(x.en)+'</b>');
+  var sub=x.type==='lesson'?('পাঠ '+esc(String(x.lesson||x.k.split(":")[1]))):esc(x.bn||(x.type==='q'?'সেভ করা প্রশ্ন':''));
+  return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div>'+label+'<span>'+sub+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
  h+='</section></div>';app.innerHTML=h;
  app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=(S.bm||[]).filter(function(x){return x.k!==b.dataset.k});save(S);V.bookmarks()}});
 };

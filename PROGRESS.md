@@ -68,6 +68,12 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Keyboard: tab order is sane and every focused element shows the amber focus ring. One real defect found and fixed: the phone drawer could be opened with the keyboard but not closed with it. Escape now closes it and returns focus to the menu button, the scrim closes it too, and opening it moves focus to the first navigation link.
 - Accessibility sweep across thirteen pages at 390: no button without an accessible name, no image without alt text, exactly one h1 per page, the skip link present everywhere. The one real finding was the login form: its labels were not associated with their inputs, so a screen reader read the fields as unnamed. All three labels now point at their fields.
 
+## Saved content and repeatable practice (dev)
+
+- Saved content now covers lessons as well as vocabulary and questions: a save button on the lesson page (with aria-pressed and a "সেভ করা আছে" state), and the Saved page links a saved lesson straight back to it. Verified at 390: save toggles, survives a reload, the Saved page lists it with the lesson number, and clicking it opens the lesson.
+- Daily practice can be repeated: seven day chips above the first panel (today back to six days ago). Picking a day re-seeds the sentence, topic and listening set for that date and the heading shows the date. Verified: today's sentence and the one from two days ago differ, the active chip follows the choice, no console errors.
+- Both are device-local, like the rest of the saved data, and the Saved page says so.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
