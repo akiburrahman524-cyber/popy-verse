@@ -285,8 +285,10 @@ function bindResult(){
   if(Object.keys(rb).length<4){$("#fin").innerHTML='<div class="note" style="margin-top:12px">চারটি রুব্রিকেই নম্বর দিন।</div>';return}
   var sp=0;for(var k in rb)sp+=rb[k];var li=M.li;if(li==null){li=Math.max(0,Math.min(6,parseInt(($("#liIn")||{}).value,10)||0))}
   var pass=sp>=5&&li>=4;
-  S.mock={pass:pass,sp:sp,li:li,date:new Date().toLocaleDateString("en-GB")};if(pass)S.mockPass=true;save(S);
-  $("#fin").innerHTML='<div class="res '+(pass?'pass':'fail')+'">'+(pass?'🎉 পাস':'এবার হয়নি, আবার চেষ্টা করুন')+' · বলা '+sp+'/8 · শোনা '+li+'/6</div><div class="note">পাস মার্ক (বলা ৫/৮, শোনা ৪/৬) সাময়িক। '+BNAME+'-এর শিক্ষক চূড়ান্ত করবেন। এটি অফিসিয়াল ফল নয়।</div>'+(pass?'<div class="row"><a class="btn sun" href="#/certificate">🏅 সার্টিফিকেট</a></div>':'<div class="row"><a class="btn" href="#/mock">আবার মক দিন</a><a class="btn ghost" href="#/a1">পাঠ দেখুন</a></div>');
+  S.mock={pass:pass,sp:sp,li:li,date:new Date().toLocaleDateString("en-GB")};if(pass)S.mockPass=true;
+  S.mockHist=(S.mockHist||[]).concat([{ts:Date.now(),pass:pass,sp:sp,li:li,role:M.role||"solo"}]).slice(-10);
+  save(S);
+  $("#fin").innerHTML='<p class="muted small" style="margin:0 0 8px">এটি প্র্যাক্টিস পরীক্ষা। এটি অফিসিয়াল IELTS Life Skills পরীক্ষা নয়, কোনো সার্টিফিকেটের সমান নয়।</p><div class="res '+(pass?'pass':'fail')+'">'+(pass?'🎉 পাস':'এবার হয়নি, আবার চেষ্টা করুন')+' · বলা '+sp+'/8 · শোনা '+li+'/6</div><div class="note">পাস মার্ক (বলা ৫/৮, শোনা ৪/৬) সাময়িক। '+BNAME+'-এর শিক্ষক চূড়ান্ত করবেন। এটি অফিসিয়াল ফল নয়।</div>'+(pass?'<div class="row"><a class="btn sun" href="#/certificate">🏅 সার্টিফিকেট</a></div>':'<div class="row"><a class="btn" href="#/mock">আবার মক দিন</a><a class="btn ghost" href="#/a1">পাঠ দেখুন</a></div>');
  };
 }
 V.certificate=function(){
@@ -658,6 +660,8 @@ V.results=function(){
  h+='<div class="stats"><div class="stat"><span class="stat-i">📝</span><b>'+qdoneN+'/'+rows.length+'</b><span>কুইজে পাস</span></div><div class="stat"><span class="stat-i">🎤</span><b>'+sdoneN+'/'+rows.length+'</b><span>বলায় পাস</span></div><div class="stat"><span class="stat-i">🎯</span><b>'+(isNaN(avg)?0:Math.round(avg))+'%</b><span>কুইজ গড়</span></div><div class="stat"><span class="stat-i">✅</span><b>'+(S.mock?(S.mock.pass?"পাস":"ফেল"):"—")+'</b><span>মক পরীক্ষা</span></div></div>';
  h+='<div class="panel"><h3>পাঠভিত্তিক ফলাফল</h3><table class="tbl"><thead><tr><th>পাঠ</th><th>কুইজ সেরা</th><th>বলা সেরা</th><th>অবস্থা</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.id+'. '+esc(r.en)+'</td><td>'+(r.q.best!=null?r.q.best+'%':'—')+'</td><td>'+(r.s.best!=null?r.s.best+'/5':'—')+'</td><td>'+(r.q.pass&&r.s.pass?'<span class="tag done">সম্পূর্ণ</span>':(r.q.pass||r.s.best!=null?'<span class="tag">চলছে</span>':'<span class="tag">শুরু হয়নি</span>'))+'</td></tr>'}).join('')+'</tbody></table></div>';
  h+='<div class="panel"><h3>সাপ্তাহিক কার্যক্রম</h3><div class="chart">'+last7().map(function(d){var mx=Math.max(1,Math.max.apply(null,last7().map(function(x){return x.n})));return '<div class="cbar"><i style="height:'+Math.round(d.n/mx*100)+'%"></i><span>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</span></div>'}).join('')+'</div></div>';
+ var hist=(S.mockHist||[]).slice().reverse();
+ h+='<div class="panel"><h3>মক পরীক্ষার ইতিহাস</h3>'+(hist.length?'<p class="muted small">সর্বশেষ '+hist.length+'টি চেষ্টা, এই ডিভাইসে সেভ করা।</p><table class="tbl"><thead><tr><th>তারিখ</th><th>ভূমিকা</th><th>বলা</th><th>শোনা</th><th>ফল</th></tr></thead><tbody>'+hist.map(function(m){return '<tr><td>'+new Date(m.ts).toLocaleDateString("bn-BD",{day:"numeric",month:"short"})+'</td><td>'+esc(m.role==="examiner"?"পরীক্ষক":m.role==="candidate"?"প্রার্থী":"একা")+'</td><td>'+m.sp+'/8</td><td>'+m.li+'/6</td><td>'+(m.pass?'🟢 পাস':'🔴 ফেল')+'</td></tr>'}).join('')+'</tbody></table>':stateEmpty("এখনো কোনো মক পরীক্ষা দেননি","একবার মক দিলে এখানে ইতিহাস দেখা যাবে।","<a class=\"btn ghost sm\" href=\"#/mock\">মক পরীক্ষা দিন</a>"))+'</div>';
  h+='<div class="note">এই ফলাফল প্র্যাক্টিসের জন্য, অফিসিয়াল IELTS স্কোর নয়।</div></section></div>';app.innerHTML=h;
 };
 
