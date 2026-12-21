@@ -429,3 +429,13 @@ body.app-shell .lhead h1{font-size:clamp(1.4rem,2.4vw,1.9rem)}
 body.app-shell .lhead .em{font-size:5.5rem;opacity:.16}
 body.app-shell .panel{margin:0 0 18px}
 body.app-shell .cert{margin:10px auto}
+
+/* hero band: real Westminster photograph, warm daylight, dark scrim on the left */
+.hero-band{background-image:linear-gradient(100deg,#0B1728 0%,#101D36 34%,rgba(16,29,54,.82) 48%,rgba(16,29,54,.35) 66%,rgba(16,29,54,.12) 82%,rgba(16,29,54,.28) 100%),url(hero-london.jpg);background-size:cover,cover;background-position:center,center right;background-repeat:no-repeat;min-height:196px;padding-right:36%}
+@media(max-width:900px){
+  .hero-band{background-image:linear-gradient(160deg,#0B1728 0%,#101D36 42%,rgba(16,29,54,.72) 62%,rgba(16,29,54,.45) 100%),url(hero-london-phone.jpg);background-position:center,center 30%;padding-right:28px;min-height:0}
+}
+@media(max-width:480px){
+  .hero-band{padding:22px 20px;background-position:center,center 26%}
+  .hb-txt h2{font-size:1.3rem}
+}

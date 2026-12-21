@@ -433,7 +433,7 @@ V.dashboard=function(){
  function ago(ts){if(!ts)return "";var m=Math.round((Date.now()-ts)/60000);if(m<1)return "এইমাত্র";if(m<60)return m+" মিনিট আগে";var h=Math.round(m/60);if(h<24)return h+" ঘণ্টা আগে";return Math.round(h/24)+" দিন আগে"}
  var h='<div class="wrap dashwrap">';
  h+='<div class="hello"><div><h1>স্বাগতম'+(who()?", "+esc(who()):"")+' 👋</h1><p>শিখতে থাকুন, প্র্যাক্টিস করতে থাকুন, লক্ষ্যে পৌঁছান।</p></div><div class="hello-r"><button class="bell" aria-label="নোটিফিকেশন">🔔</button><a class="avatar" href="#/profile" aria-label="প্রোফাইল">'+(((who()||"A")[0])||"A").toUpperCase()+'</a></div></div>';
- h+='<section class="hero-band"><div class="hb-txt"><h2>আপনার IELTS Life Skills যাত্রা এখানেই শুরু</h2><p>শিখুন · প্র্যাক্টিস করুন · এগিয়ে যান</p><div class="row"><a class="btn sun" href="'+(nl?"#/lesson/"+nl.id:"#/mock")+'">শেখা চালিয়ে যান →</a></div></div><div class="hb-art" aria-hidden="true"><span>🇬🇧</span></div></section>';
+ h+='<section class="hero-band"><div class="hb-txt"><h2>আপনার IELTS Life Skills যাত্রা এখানেই শুরু</h2><p>শিখুন · প্র্যাক্টিস করুন · এগিয়ে যান</p><div class="row"><a class="btn sun" href="'+(nl?"#/lesson/"+nl.id:"#/mock")+'">শেখা চালিয়ে যান →</a></div></div></section>';
  h+='<div class="lvtabs" role="tablist"><a class="on" href="#/courses">A1</a><a href="#/a2">A2</a><a href="#/courses">B1</a></div>';
  h+='<div class="dgrid">';
  h+='<div class="panel ringcard">'+ring(pct,120,"")+'<div><b>শেখার অগ্রগতি</b><p class="muted small">'+(pct>=60?"দারুণ এগোচ্ছেন, চালিয়ে যান!":pct>0?"ভালো শুরু! প্রতিদিন একটু করে এগিয়ে যান।":"আজ প্রথম পাঠটি দিয়ে শুরু করুন।")+'</p><a class="link" href="#/results">বিস্তারিত →</a></div></div>';
