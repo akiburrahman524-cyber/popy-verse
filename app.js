@@ -134,7 +134,7 @@ function renderQuiz(l){
   locked=true;var c=0;
   l.quiz.forEach(function(q,i){var qe=box.querySelector('.q[data-i="'+i+'"]');qe.querySelectorAll(".opt").forEach(function(b,j){if(j===q.a)b.classList.add("right");else if(ans[i]===j)b.classList.add("wrong")});if(ans[i]===q.a)c++});
   var pct=Math.round(c/l.quiz.length*100),ok=pct>=PASS,prev=S.lessons[l.id]||{};
-  S.lessons[l.id]={pass:prev.pass||ok,best:Math.max(prev.best||0,pct)};save(S);
+  S.lessons[l.id]={pass:prev.pass||ok,best:Math.max(prev.best||0,pct)};save(S);logAct(1);
   $("#qres").innerHTML='<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ পাস! ':'আরেকবার চেষ্টা করুন। ')+c+'/'+l.quiz.length+' ('+pct+'%) · পাস মার্ক '+PASS+'%</div><button class="btn ghost" id="again">আবার দিন</button> '+(ok&&l.id<10?'<a class="btn" href="#/lesson/'+(l.id+1)+'">পরের পাঠ →</a>':'')+(ok&&l.id===10?'<a class="btn" href="#/mock">মক পরীক্ষা দিন →</a>':'');
   $("#sub").style.display="none";$("#again").onclick=function(){renderQuiz(l)};
  };
@@ -331,7 +331,7 @@ V.login=function(){
   var req=mode==="new"?api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:mailOf(id),password:pw,data:{login_name:id,display_name:($("#lnm")||{}).value||""}})}):api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:mailOf(id),password:pw})});
   req.then(function(j){if(!j.access_token)throw {body:{msg:"email"}};var prev=S;AU=null;setAuth(j);freshS();var keep=prev;
    ["lessons","sp"].forEach(function(k){for(var i in (keep[k]||{}))S[k][i]=keep[k][i]});if(keep.mock)S.mock=keep.mock;
-   return pull().then(function(){sync();location.hash="#/me"})}).catch(function(e){b.disabled=false;b.textContent=mode==="new"?"অ্যাকাউন্ট খুলুন":"লগইন";er.textContent=errBn(e);er.style.display="block"})}
+   return pull().then(function(){sync();location.hash="#/dashboard"})}).catch(function(e){b.disabled=false;b.textContent=mode==="new"?"অ্যাকাউন্ট খুলুন":"লগইন";er.textContent=errBn(e);er.style.display="block"})}
  $("#lgo").onclick=go;app.querySelectorAll("input").forEach(function(i){i.onkeydown=function(e){if(e.key==="Enter")go()}});
 };
 function logout(){var t=AU&&AU.at;AU=null;saveAu();freshS();if(t)api("/auth/v1/logout",{method:"POST"},t).catch(function(){});location.hash="#/"}
@@ -350,7 +350,7 @@ V.speak=function(id){
  setTitle("বলার প্র্যাকটিস: "+l.en);var i=0,res=[],tries=0;
  function head(){return '<div class="wrap"><div class="crumb"><a href="#/a1">A1 কোর্স</a> › <a href="#/lesson/'+id+'">পাঠ '+id+'</a> › বলার প্র্যাকটিস</div>'}
  function draw(){
-  if(i>=Q.length){var ok=res.filter(function(x){return x}).length,pass=ok>=3,prev=S.sp[id]||{};S.sp[id]={pass:prev.pass||pass,best:Math.max(prev.best||0,ok)};save(S);
+  if(i>=Q.length){var ok=res.filter(function(x){return x}).length,pass=ok>=3,prev=S.sp[id]||{};S.sp[id]={pass:prev.pass||pass,best:Math.max(prev.best||0,ok)};save(S);logAct(1);
    app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>'+(pass?'🟢 পাস':'🔴 আরেকবার')+'</h1><div class="res '+(pass?'pass':'fail')+'">'+ok+'/'+Q.length+' সঠিক · পাস করতে কমপক্ষে ৩টি</div><p>'+(pass?'চমৎকার! এই পাঠের বলার প্র্যাকটিস সবুজ হয়ে গেছে।':'কোনো সমস্যা নেই। মডেল উত্তর শুনে আবার চেষ্টা করুন।')+'</p><div class="row"><a class="btn ghost" href="#/speak/'+id+'">আবার দিন</a>'+(done(id)&&id<10?'<a class="btn" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/lesson/'+id+'">পাঠে ফিরুন (কুইজ বাকি থাকলে দিন)</a>')+'</div></section></div>';return}
   var q=Q[i];tries=0;
   app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>🎤 পাঠ '+id+': বলার প্র্যাকটিস</h1><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p style="color:var(--mute)">প্রশ্ন '+(i+1)+'/'+Q.length+'</p>'+
@@ -408,12 +408,148 @@ V.live=function(id){
  document.addEventListener("keydown",window._lk);show();
 };
 
+// ===== redesign pages (brief.txt sections 3-6) =====
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function logAct(n){S.act=S.act||{};var k=todayKey();S.act[k]=(S.act[k]||0)+(n||1);save(S)}
+function last7(){var out=[],d=new Date();for(var i=6;i>=0;i--){var x=new Date(d.getTime()-i*86400000);var k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");out.push({k:k,d:x.getDay(),n:(S.act&&S.act[k])||0})}return out}
+function ring(pct,size,label){
+ var r=(size-14)/2,c=2*Math.PI*r,off=c-(Math.min(100,Math.max(0,pct))/100)*c;
+ return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" aria-hidden="true"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#E3EAF3" stroke-width="10"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#13B8A6"/><stop offset="100%" stop-color="#F5B84B"/></linearGradient></defs></svg><div class="ring-t"><b>'+Math.round(pct)+'%</b><span>'+(label||"")+'</span></div></div>';
+}
+function nextLesson(){for(var i=0;i<L.length;i++){var id=L[i].id;if(!qdone(id)||!sdone(id))return L[i]}return null}
+function quizRows(){return L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{};return {id:l.id,en:l.en,bn:l.bn,q:q,s:s}})}
+function pctAll(){var n=0;L.forEach(function(l){if(qdone(l.id))n+=0.5;if(sdone(l.id))n+=0.5});return Math.round(n/L.length*100)}
+function greeting(){var h=new Date().getHours();if(h<12)return "শুভ সকাল";if(h<17)return "শুভ অপরাহ্ন";return "শুভ সন্ধ্যা"}
+function who(){return (AU&&(AU.dn||AU.login))||""}
+
+V.dashboard=function(){
+ setTitle("ড্যাশবোর্ড");
+ var pct=pctAll(),nl=nextLesson(),week=last7(),max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
+ var doneN=L.filter(function(l){return qdone(l.id)&&sdone(l.id)}).length;
+ var rec=quizRows().filter(function(r){return r.q.best||r.s.best}).slice(-4).reverse();
+ var h='<div class="wrap"><section class="blk dash">';
+ h+='<div class="dash-top"><div><p class="kicker">'+(AU?"স্বাগতম":"ডেমো ভিউ")+'</p><h1>'+greeting()+(who()?", "+esc(who()):"")+'</h1><p class="lead">'+(AU?"আপনার শেখা যেখানে থেমেছে, সেখান থেকেই শুরু করুন।":"লগইন করলে আপনার অগ্রগতি আপনার নামে সেভ থাকবে। নিচে যা দেখছেন তা এই ব্রাউজারের অগ্রগতি।")+'</p></div>'+ring(pct,132,"সম্পূর্ণ")+'</div>';
+ h+='<div class="stats">';
+ h+='<div class="stat"><span class="stat-i">📚</span><b>'+doneN+'/'+L.length+'</b><span>পাঠ সম্পূর্ণ</span></div>';
+ h+='<div class="stat"><span class="stat-i">🎯</span><b>'+(S.lessons?Object.keys(S.lessons).filter(function(k){return S.lessons[k].pass}).length:0)+'</b><span>কুইজে পাস</span></div>';
+ h+='<div class="stat"><span class="stat-i">🔥</span><b>'+(S.streak?S.streak.n:0)+'</b><span>দিনের ধারা</span></div>';
+ h+='<div class="stat"><span class="stat-i">🎤</span><b>'+(S.sp?Object.keys(S.sp).filter(function(k){return S.sp[k].pass}).length:0)+'</b><span>বলা প্র্যাক্টিস</span></div>';
+ h+='</div>';
+ if(nl){h+='<div class="cont"><div class="cont-l"><span class="tag done">পরবর্তী</span><h2>পাঠ '+nl.id+': '+esc(nl.en)+'</h2><p>'+esc(nl.bn)+'</p><div class="row"><a class="btn" href="#/lesson/'+nl.id+'">পাঠ শুরু করুন</a><a class="btn ghost" href="#/speak/'+nl.id+'">বলা প্র্যাক্টিস</a></div></div><div class="cont-r">'+nl.emoji+'</div></div>'}
+ else{h+='<div class="cont"><div class="cont-l"><span class="tag done">সব শেষ</span><h2>১০টি পাঠই সম্পূর্ণ</h2><p>এখন মক পরীক্ষা দিয়ে নিজেকে যাচাই করুন।</p><div class="row"><a class="btn" href="#/mock">মক পরীক্ষা</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div><div class="cont-r">🏆</div></div>'}
+ h+='<div class="cols"><div class="panel"><h3>এই সপ্তাহের প্র্যাক্টিস</h3>';
+ if(week.every(function(d){return d.n===0}))h+='<p class="muted">এখনো এই সপ্তাহে কিছু করা হয়নি। আজ একটি পাঠ বা প্র্যাক্টিস করলে এখানে দেখা যাবে।</p>';
+ h+='<div class="chart" role="img" aria-label="সাত দিনের প্র্যাক্টিস">'+week.map(function(d){return '<div class="cbar"><i style="height:'+Math.round(d.n/max*100)+'%"></i><span>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</span></div>'}).join('')+'</div>';
+ h+='<p class="muted small">মোট এই সপ্তাহে: '+week.reduce(function(a,b){return a+b.n},0)+' কার্যক্রম</p></div>';
+ h+='<div class="panel"><h3>সাম্প্রতিক ফলাফল</h3>'+(rec.length?'<table class="tbl"><tbody>'+rec.map(function(r){return '<tr><td><a href="#/lesson/'+r.id+'">পাঠ '+r.id+'</a></td><td>'+(r.q.best!=null?r.q.best+"%":"—")+'</td><td>'+(r.q.pass?'<span class="tag done">পাস</span>':'<span class="tag red">আবার</span>')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">এখনো কোনো কুইজ দেওয়া হয়নি। প্রথম পাঠ দিয়ে শুরু করুন।</p>')+'<div class="row"><a class="btn ghost sm" href="#/results">সব ফলাফল</a></div></div></div>';
+ h+='<div class="panel"><h3>আজকের জন্য</h3><div class="quick">';
+ h+='<a class="qcard" href="#/practice"><span>⏱️</span><b>৫ মিনিটের প্র্যাক্টিস</b><i>প্রতিদিনের ছোট সেট</i></a>';
+ h+='<a class="qcard" href="#/quiz"><span>📝</span><b>কুইজ সেন্টার</b><i>১০টি পাঠের কুইজ</i></a>';
+ h+='<a class="qcard" href="#/vocab"><span>📖</span><b>শব্দভাণ্ডার</b><i>সব বাক্য এক জায়গায়</i></a>';
+ h+='<a class="qcard" href="#/planner"><span>📅</span><b>স্টাডি প্ল্যানার</b><i>লক্ষ্য ঠিক করুন</i></a>';
+ h+='</div></div>';
+ h+='</section></div>';
+ app.innerHTML=h;
+};
+
+V.courses=function(){
+ setTitle("আমার কোর্স");
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › আমার কোর্স</div><h1>আমার কোর্স</h1><p class="lead">A1 এখন সম্পূর্ণ খোলা। A2 শুধু প্র্যাক্টিস। B1 এখনো তৈরি হচ্ছে।</p>';
+ h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A1</h2><span class="tag done">চালু</span></div><div class="bar" style="margin:8px 0 18px"><i style="width:'+pctAll()+'%"></i></div>';
+ h+='<div class="lgrid">'+L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{},done=q.pass&&s.pass;return '<a class="lcard'+(done?' done':'')+'" href="#/lesson/'+l.id+'"><span class="le">'+l.emoji+'</span><b>পাঠ '+l.id+'</b><span>'+esc(l.en)+'</span><span class="lmeta">'+(q.pass?'✅ কুইজ':'⬜ কুইজ')+' · '+(s.pass?'✅ বলা':'⬜ বলা')+'</span></a>'}).join('')+'</div></div>';
+ h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A2</h2><span class="tag">প্র্যাক্টিস</span></div><p>A2 পরীক্ষা শুধু UK-তে দেওয়া যায়। এখানে পূর্ণ কোর্স নেই, শুধু বাক্য প্র্যাক্টিস।</p><div class="row"><a class="btn ghost" href="#/a2">A2 প্র্যাক্টিস দেখুন</a></div></div>';
+ h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills B1</h2><span class="tag soon">শিগগিরই</span></div><p>B1 কোর্স এখনো লেখা হয়নি। ভুয়া কনটেন্ট না দিয়ে খোলাখুলি বলছি: এটি তৈরি হলে এখানেই আসবে।</p></div>';
+ h+='</section></div>';app.innerHTML=h;
+};
+
+V.quiz=function(){
+ setTitle("কুইজ সেন্টার");
+ var rows=quizRows();
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › কুইজ সেন্টার</div><h1>কুইজ সেন্টার</h1><p class="lead">প্রতিটি পাঠের কুইজ আলাদা। ৭০% পেলে পাঠটি পাস।</p><div class="panel"><table class="tbl"><thead><tr><th>পাঠ</th><th>কুইজ</th><th>সেরা স্কোর</th><th>বলা</th><th></th></tr></thead><tbody>';
+ h+=rows.map(function(r){return '<tr><td><b>'+r.id+'.</b> '+esc(r.en)+'</td><td>'+(r.q.pass?'<span class="tag done">পাস</span>':(r.q.best!=null?'<span class="tag red">আবার দিন</span>':'<span class="tag">শুরু হয়নি</span>'))+'</td><td>'+(r.q.best!=null?r.q.best+'%':'—')+'</td><td>'+(r.s.pass?'<span class="tag done">হয়েছে</span>':'—')+'</td><td><a class="btn sm ghost" href="#/lesson/'+r.id+'">'+(r.q.best!=null?'আবার':'শুরু')+'</a></td></tr>'}).join('');
+ h+='</tbody></table></div><div class="note">স্কোরগুলো এই সাইটের প্র্যাক্টিস স্কোর। IELTS-এর অফিসিয়াল স্কোর নয়।</div></section></div>';app.innerHTML=h;
+};
+
+V.results=function(){
+ setTitle("ফলাফল ও বিশ্লেষণ");
+ var rows=quizRows();
+ var qdoneN=rows.filter(function(r){return r.q.pass}).length,sdoneN=rows.filter(function(r){return r.s.pass}).length;
+ var avg=rows.filter(function(r){return r.q.best!=null}).reduce(function(a,r){return a+r.q.best},0)/Math.max(1,rows.filter(function(r){return r.q.best!=null}).length);
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › ফলাফল</div><h1>ফলাফল ও বিশ্লেষণ</h1>';
+ h+='<div class="stats"><div class="stat"><span class="stat-i">📝</span><b>'+qdoneN+'/'+rows.length+'</b><span>কুইজে পাস</span></div><div class="stat"><span class="stat-i">🎤</span><b>'+sdoneN+'/'+rows.length+'</b><span>বলায় পাস</span></div><div class="stat"><span class="stat-i">📊</span><b>'+(isNaN(avg)?0:Math.round(avg))+'%</b><span>কুইজ গড়</span></div><div class="stat"><span class="stat-i">🧪</span><b>'+(S.mock?(S.mock.pass?"পাস":"ফেল"):"—")+'</b><span>মক পরীক্ষা</span></div></div>';
+ h+='<div class="panel"><h3>পাঠভিত্তিক ফলাফল</h3><table class="tbl"><thead><tr><th>পাঠ</th><th>কুইজ সেরা</th><th>বলা সেরা</th><th>অবস্থা</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.id+'. '+esc(r.en)+'</td><td>'+(r.q.best!=null?r.q.best+'%':'—')+'</td><td>'+(r.s.best!=null?r.s.best+'/5':'—')+'</td><td>'+(r.q.pass&&r.s.pass?'<span class="tag done">সম্পূর্ণ</span>':(r.q.pass||r.s.best!=null?'<span class="tag">চলছে</span>':'<span class="tag">শুরু হয়নি</span>'))+'</td></tr>'}).join('')+'</tbody></table></div>';
+ h+='<div class="panel"><h3>সাপ্তাহিক কার্যক্রম</h3><div class="chart">'+last7().map(function(d){var mx=Math.max(1,Math.max.apply(null,last7().map(function(x){return x.n})));return '<div class="cbar"><i style="height:'+Math.round(d.n/mx*100)+'%"></i><span>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</span></div>'}).join('')+'</div></div>';
+ h+='<div class="note">এই ফলাফল প্র্যাক্টিসের জন্য, অফিসিয়াল IELTS স্কোর নয়।</div></section></div>';app.innerHTML=h;
+};
+
+V.planner=function(){
+ setTitle("স্টাডি প্ল্যানার");
+ var goal=S.goal||{perDay:1,target:10};
+ var week=last7();
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › স্টাডি প্ল্যানার</div><h1>স্টাডি প্ল্যানার</h1><p class="lead">দিনে কতটুকু করবেন ঠিক করুন, তারপর সপ্তাহে কতদিন পেরেছেন দেখুন।</p>';
+ h+='<div class="panel"><label for="pd">দিনে কতটি পাঠ বা প্র্যাক্টিস?</label><select id="pd"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option></select><p class="muted small">লক্ষ্য আপনার ব্রাউজারে সেভ থাকে।</p></div>';
+ h+='<div class="panel"><h3>শেষ ৭ দিন</h3><div class="week">'+week.map(function(d){return '<div class="wday'+(d.n?' on':'')+'"><b>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</b><span>'+(d.n?d.n+" কাজ":"—")+'</span></div>'}).join('')+'</div><p class="muted small">ধারাবাহিক দিন: '+(S.streak?S.streak.n:0)+' 🔥</p></div>';
+ h+='<div class="panel"><h3>পরের ধাপ</h3>'+(nextLesson()?'<p>পরবর্তী পাঠ: <b>'+nextLesson().id+'. '+esc(nextLesson().en)+'</b></p><div class="row"><a class="btn" href="#/lesson/'+nextLesson().id+'">এখনই শুরু</a></div>':'<p>সব পাঠ শেষ। মক পরীক্ষা দিন।</p>')+'</div>';
+ h+='</section></div>';app.innerHTML=h;
+ var sel=$("#pd");if(sel){sel.value=String(goal.perDay||1);sel.onchange=function(){S.goal=S.goal||{};S.goal.perDay=+sel.value;save(S)}};
+};
+
+V.vocab=function(){
+ setTitle("শব্দভাণ্ডার");
+ var all=[];L.forEach(function(l){l.phrases.forEach(function(p,i){all.push({l:l.id,e:p.e,en:p.en,bn:p.bn,k:l.id+"-"+i})})});
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › শব্দভাণ্ডার</div><h1>শব্দভাণ্ডার</h1><p class="lead">১০টি পাঠের সব বাক্য এক জায়গায়। শুনুন, বলুন, দরকার হলে সেভ করুন।</p>';
+ h+='<div class="vsearch"><input type="text" id="vq" placeholder="বাংলা বা ইংরেজিতে খুঁজুন" aria-label="শব্দ খুঁজুন"><span class="muted small" id="vn">'+all.length+' বাক্য</span></div>';
+ h+='<div class="vlist" id="vlist">'+all.map(function(p){var bm=(S.bm||[]).some(function(x){return x.k===p.k});return '<div class="vitem" data-t="'+esc((p.en+" "+p.bn).toLowerCase())+'"><button class="vsay" data-say="'+esc(p.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(p.en)+'</b><span>'+esc(p.bn)+'</span></div><button class="vbm'+(bm?' on':'')+'" data-k="'+p.k+'" data-en="'+esc(p.en)+'" data-bn="'+esc(p.bn)+'" aria-label="সেভ করুন">'+(bm?'★':'☆')+'</button></div>'}).join('')+'</div>';
+ h+='</section></div>';app.innerHTML=h;
+ var q=$("#vq");if(q)q.oninput=function(){var v=q.value.toLowerCase(),n=0;app.querySelectorAll(".vitem").forEach(function(el){var ok=el.dataset.t.indexOf(v)>=0;el.style.display=ok?"":"none";if(ok)n++});$("#vn").textContent=n+" বাক্য"};
+ app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=S.bm||[];var k=b.dataset.k,i=S.bm.findIndex(function(x){return x.k===k});if(i>=0)S.bm.splice(i,1);else S.bm.push({k:k,en:b.dataset.en,bn:b.dataset.bn});save(S);b.classList.toggle("on");b.textContent=b.classList.contains("on")?"★":"☆"}});
+};
+
+V.bookmarks=function(){
+ setTitle("সেভ করা");
+ var bm=S.bm||[];
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › সেভ করা</div><h1>সেভ করা</h1>';
+ if(!bm.length)h+='<div class="panel"><p class="muted">এখনো কিছু সেভ করা হয়নি। শব্দভাণ্ডার থেকে ★ চেপে বাক্য সেভ করুন।</p><div class="row"><a class="btn ghost" href="#/vocab">শব্দভাণ্ডার</a></div></div>';
+ else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(x.en)+'</b><span>'+esc(x.bn)+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
+ h+='</section></div>';app.innerHTML=h;
+ app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=(S.bm||[]).filter(function(x){return x.k!==b.dataset.k});save(S);V.bookmarks()}});
+};
+
+V.profile=function(){
+ setTitle("প্রোফাইল");
+ var dark=document.documentElement.getAttribute("data-theme")==="dark";
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › প্রোফাইল</div><h1>প্রোফাইল</h1>';
+ if(AU){h+='<div class="panel"><div class="prow"><div class="pav">'+((AU.dn||AU.login||"?")[0]||"?").toUpperCase()+'</div><div><b>'+esc(AU.dn||AU.login)+'</b><p class="muted small">লগইন: '+esc(AU.login)+' · স্টুডেন্ট আইডি: '+esc(AU.code||"—")+'</p></div></div><div class="row"><button class="btn ghost sm" id="pf-lo">লগআউট</button><a class="btn ghost sm" href="#/results">আমার ফলাফল</a></div></div>'}
+ else h+='<div class="panel"><p>আপনি লগইন করা নেই। লগইন করলে অগ্রগতি যেকোনো ফোন থেকে দেখা যাবে।</p><div class="row"><a class="btn" href="#/login">লগইন</a><a class="btn ghost" href="#/login/new">নতুন অ্যাকাউন্ট</a></div></div>';
+ h+='<div class="panel"><h3>পছন্দ</h3><div class="set"><span>থিম</span><button class="btn ghost sm" id="pf-theme">'+(dark?"ডার্ক":"লাইট")+'</button></div><div class="set"><span>ভাষা</span><button class="btn ghost sm" id="pf-lang">'+(window.popyLang&&window.popyLang()==="en"?"English":"বাংলা")+'</button></div></div>';
+ h+='<div class="panel"><h3>তথ্য</h3><div class="row"><a class="btn ghost sm" href="#/privacy">গোপনীয়তা</a><a class="btn ghost sm" href="#/about">আমাদের সম্পর্কে</a><a class="btn ghost sm" href="#/help">সাহায্য</a></div></div>';
+ h+='</section></div>';app.innerHTML=h;
+ var lo=$("#pf-lo");if(lo)lo.onclick=logout;
+ var th=$("#pf-theme");if(th)th.onclick=function(){$("#themeBtn").click();V.profile()};
+ var lg=$("#pf-lang");if(lg)lg.onclick=function(){$("#langBtn").click();setTimeout(V.profile,120)};
+};
+
+V.help=function(){
+ setTitle("সাহায্য");
+ var faq=[
+  ["কোর্সের টাকা লাগে?","না। সাইটে সব পাঠ, কুইজ ও মক পরীক্ষা বিনামূল্যে। ভবিষ্যতে লাইভ ক্লাস আলাদা করে দেওয়া হতে পারে, এখন কোনো পেমেন্ট নেই।"],
+  ["লগইন না করলে কী হয়?","অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সেভ হয় এবং অন্য ফোন থেকেও দেখা যায়।"],
+  ["পাস মার্ক কত?","কুইজে ৭০%। পাঠ সম্পূর্ণ হতে কুইজ ও বলা—দুটোই লাগবে।"],
+  ["স্কোর কি অফিসিয়াল?","না। এটি প্র্যাক্টিসের স্কোর। অফিসিয়াল পরীক্ষা IDP বা British Council থেকে দিতে হয়।"],
+  ["মাইক কাজ করছে না কেন?","ব্রাউজারে মাইকের অনুমতি দিতে হবে। Chrome বা iPhone Safari-তে ভালো চলে। মাইক ছাড়াও মডেল উত্তর শুনে প্র্যাক্টিস করা যায়।"],
+  ["পাসওয়ার্ড ভুলে গেছি","এখনো রিসেট করার ব্যবস্থা নেই। নতুন অ্যাকাউন্ট খুলে নিতে হবে। এটি যোগ করা দরকার।"],
+  ["B1 কোর্স কখন?","এখনো লেখা হয়নি। তৈরি হলে কোর্স পেজে দেখা যাবে।"]
+ ];
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › সাহায্য</div><h1>সাহায্য</h1><p class="lead">সাধারণ প্রশ্নের উত্তর।</p><div class="panel faq">'+faq.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>'}).join('')+'</div><div class="note">সরাসরি সহায়তা এখনো চালু হয়নি। জরুরি কিছু হলে সাইটের মালিকের সাথে যোগাযোগ করুন।</div></section></div>';app.innerHTML=h;
+};
+
+
 function route(){
  document.body.classList.remove("livemode");if(window._lk)document.removeEventListener("keydown",window._lk);
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
+ document.querySelectorAll("#nav a,#bottomnav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
  $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);route();
