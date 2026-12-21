@@ -231,11 +231,13 @@ var M=null,tmr=null;
 V.mock=function(){
  setTitle("মক পরীক্ষা");M=null;
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › মক পরীক্ষা</div><section class="blk" style="padding-top:20px"><h1>মক পরীক্ষা (A1)</h1><p style="color:var(--mute);max-width:42em">আসল পরীক্ষার মতো চার ধাপ। দুজনে মিলে করলে সবচেয়ে ভালো: একজন পরীক্ষক, একজন প্রার্থী।</p>';
+ h+='<div class="vslot-wrap">'+videoSlot('mock-a1')+'</div>';
  if(S.mock)h+='<div class="note">আপনার শেষ মক ফল: <b>'+(S.mock.pass?'পাস':'ফেল')+'</b> · বলা '+S.mock.sp+'/8 · শোনা '+S.mock.li+'/6 · '+esc(S.mock.date)+'</div><br>';
  if(nDone()<10)h+='<div class="note">পরামর্শ: আগে ১০টি পাঠ শেষ করুন ('+nDone()+'/10 হয়েছে)। চাইলে এখনই মক দিয়ে দেখতে পারেন।</div><br>';
  h+='<div class="grid"><div class="card"><div class="ic">🧑‍🏫</div><h3>আমি পরীক্ষক</h3><p>স্ক্রিপ্ট ও টাইমার দেখে প্রার্থীকে প্রশ্ন করুন, রুব্রিক অনুযায়ী নম্বর দিন।</p><button class="btn" data-role="ex">পরীক্ষকের ভূমিকা</button></div><div class="card"><div class="ic">🙋‍♀️</div><h3>আমি প্রার্থী</h3><p>পরীক্ষকের সাথে কলে কথা বলুন। শোনার অংশ এখানেই হবে।</p><button class="btn sun" data-role="ca">প্রার্থীর ভূমিকা</button></div><div class="card"><div class="ic">🎧</div><h3>একা প্র্যাক্টিস</h3><p>পার্টনার নেই? একা প্রশ্ন শুনে নিজের উত্তর রেকর্ড করুন, নিজে মিলিয়ে নিন।</p><button class="btn ghost" data-role="solo">একা শুরু করুন</button></div></div>';
  h+='<div class="panel"><h3>দুজনের ভিডিও কল (ঐচ্ছিক, বিনামূল্যে)</h3><p>দুজন একই কোড দিয়ে ঢুকুন। ফ্রি পাবলিক সার্ভার (meet.jit.si), ভিড়ে মান কমতে পারে।</p><input type="text" id="room" placeholder="যেমন: popy-mock-7391" aria-label="রুম কোড"> <button class="btn sm" id="newRoom">নতুন কোড বানান</button></div></section></div>';
  app.innerHTML=h;
+ mountVideoSlots(app);
  $("#newRoom").onclick=function(){$("#room").value="popy-mock-"+Math.floor(1000+Math.random()*9000)};
  app.querySelectorAll("[data-role]").forEach(function(b){b.onclick=function(){startMock(b.dataset.role,($("#room")||{}).value||"")}});
 };

@@ -46,6 +46,15 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Mock exam: the result panel now says plainly that this is a practice exam and not an official IELTS result, and each finished attempt is added to a device-local history (last ten, with role, speaking and listening marks) shown on the Results page with an empty state when there is none.
 - Verified locally at 390: ten topic cards, eleven chips, search narrows to one, chip plus search shows the empty state, saving a question lands on the saved page, three listening explanations render with the quoted sentence. No console errors.
 
+## Video slots (dev, waiting on video ids)
+
+- `videos.js` holds one entry per slot: `lesson-1` to `lesson-10`, `speak-1` to `speak-10`, and `mock-a1`. An entry is `{ id, title, minutes }`; an empty id means the video is still being made.
+- Placement: lesson pages get the slot between the lesson header and the four-step nav (first thing under the title, capped at 760px, 16:9). Speaking practice gets one at the top of the exercise, above the examiner's question. The mock landing page gets one above the three role cards.
+- Deliberately no slot inside listening practice (it is an audio task and a video would compete with the audio), and none in daily practice or the topic bank (short-burst practice). No site tour video; the owner asked for lesson and practice videos.
+- Behaviour: click to load, so nothing is fetched from YouTube until play; poster is the video's own thumbnail with a duration badge; embed by id only, so a public, unlisted or scheduled video all work once it is playable. Without an id the slot says "ভিডিও তৈরি হচ্ছে" with the lesson title and a line telling the student to carry on with the text and audio.
+- Tested at 320, 390, 768 and 1440: aspect ratio 0.56 at every width, zero sideways scroll, the first lesson section always starts below the slot. Click-to-load verified with a temporary id: poster and duration render, play swaps in a youtube-nocookie iframe, lesson text stays. Mock landing slot verified at 320, 390 and 1440 above the three role cards. No console errors.
+- Status: every slot is waiting for a video id. When ids arrive they go into `videos.js`, one line each, and nothing else changes.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
