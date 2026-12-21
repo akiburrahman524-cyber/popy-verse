@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL DEFAULT 'pending', -- pending | paid | failed | canceled
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  paid_at TEXT DEFAULT ''
+  paid_at TEXT DEFAULT '',
+  marked_by TEXT DEFAULT '',      -- admin user id when a transfer was marked paid by hand
+  marked_at TEXT DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);

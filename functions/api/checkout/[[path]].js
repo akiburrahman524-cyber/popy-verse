@@ -3,6 +3,7 @@
 import { json, bad, user, now } from '../../_lib.js';
 import { provider, sign } from '../_payments.js';
 import { store } from '../_store.js';
+import PAYCONFIG from '../_payconfig.js';
 
 const COURSES = {
   'a1-live': { name: 'IELTS Life Skills A1 (লাইভ ক্লাস সহ)', amount: 15000, currency: 'BDT' }
@@ -19,6 +20,7 @@ export async function onRequestPost({ request, env, params }) {
   try {
     if (path === 'create') return await create(request, env);
     if (path === 'callback') return await callback(request, env);
+    if (path === 'mark-paid') return await markPaid(request, env);
     return bad('Not found', 404, 'error');
   } catch (e) {
     console.error('checkout error', e && e.message);
@@ -33,6 +35,9 @@ export async function onRequestGet({ request, env, params }) {
     if (path === 'test') return await testGateway(request, env);
     if (path === 'status') return await status(request, env);
     if (path === 'orders') return await orders(request, env);
+    if (path === 'entitlements') return await entitlements(request, env);
+    if (path === 'instructions') return await instructions(request, env);
+    if (path === 'all-orders') return await allOrders(request, env);
     if (path === 'callback') return await callback(request, env);
     return bad('Not found', 404, 'error');
   } catch (e) {
@@ -67,15 +72,13 @@ async function create(request, env) {
 async function callback(request, env) {
   const p = provider(env);
   const st = store(env);
-  const v = await p.verify(request, env);
+  // read the body once: the provider verifier and the order lookup both need it
+  let body = {};
+  if (request.method === 'POST') { try { body = JSON.parse(await request.text() || '{}'); } catch { body = {}; } }
+  const v = await p.verify(request, env, body);
   if (!v.ok) return json({ ok: false, status: v.status, reason: v.reason || '' }, 400);
   const url = new URL(request.url);
-  const orderIdFromBody = url.searchParams.get('order') || '';
-  // the test provider returns the order in its signature check; sslcommerz returns it in tran_id
-  let id = orderIdFromBody;
-  if (!id) {
-    try { const b = await request.clone().json(); id = String(b.tran_id || b.order || ''); } catch { id = ''; }
-  }
+  const id = String(url.searchParams.get('order') || body.order || body.tran_id || '');
   if (!id) return json({ ok: false, error: 'missing_order' }, 400);
   const order = await st.get(id);
   if (!order) return json({ ok: false, error: 'unknown_order' }, 404);
@@ -140,4 +143,65 @@ document.querySelectorAll('button[data-s]').forEach(function(b){b.onclick=functi
 }});
 </script></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+// One place that grants access, used by both the provider callback and a manual mark-paid.
+async function grant(st, order, ts, actor) {
+  await st.update(order.id, { status: 'paid', updated_at: ts, paid_at: ts, marked_by: actor || '', marked_at: actor ? ts : '' });
+  await st.enroll(order.user_id, order.course, order.id, ts);
+}
+
+async function isAdmin(env, userId) {
+  if (env.ADMIN_IDS && String(env.ADMIN_IDS).split(',').map(s => s.trim()).includes(userId)) return true;
+  if (!env.DB) return false;
+  try {
+    const r = await env.DB.prepare('SELECT role FROM profiles WHERE id = ?').bind(userId).first();
+    return !!(r && r.role === 'admin');
+  } catch { return false; }
+}
+
+// Admin only, checked here on the server. Records who marked it and when.
+async function markPaid(request, env) {
+  const u = await user(request, env);
+  if (!u) return json({ error: 'sign_in_required' }, 401);
+  if (!(await isAdmin(env, u.id))) return json({ error: 'not_allowed' }, 403);
+  let body = {};
+  try { body = await request.json(); } catch { body = {}; }
+  const id = String(body.order_id || '');
+  if (!id) return bad('order_id required', 400, 'error');
+  const st = store(env);
+  const o = await st.get(id);
+  if (!o) return json({ error: 'unknown_order' }, 404);
+  if (o.status === 'paid') return json({ ok: true, order_id: id, status: 'paid', already: true, marked_by: o.marked_by || '' });
+  const ts = now();
+  await grant(st, o, ts, u.id);
+  const after = await st.get(id);
+  return json({ ok: true, order_id: id, status: 'paid', marked_by: after.marked_by, marked_at: after.marked_at, enrolled: true });
+}
+
+async function allOrders(request, env) {
+  const u = await user(request, env);
+  if (!u) return json({ error: 'sign_in_required' }, 401);
+  if (!(await isAdmin(env, u.id))) return json({ error: 'not_allowed' }, 403);
+  const st = store(env);
+  if (st.mode === 'd1') {
+    const r = await env.DB.prepare('SELECT id,user_id,course,amount,status,created_at,paid_at,marked_by FROM orders ORDER BY created_at DESC LIMIT 100').all();
+    return json({ orders: r.results || [], store: st.mode });
+  }
+  return json({ orders: [], store: st.mode, note: 'memory store lists only the signed-in student' });
+}
+
+async function entitlements(request, env) {
+  const u = await user(request, env);
+  if (!u) return json({ courses: [] });
+  const st = store(env);
+  const list = await st.enrollments(u.id);
+  return json({ courses: list.map(e => e.course) });
+}
+
+function instructions(request, env) {
+  let cfg = PAYCONFIG;
+  if (env.PAY_CONFIG) { try { cfg = JSON.parse(env.PAY_CONFIG); } catch { /* keep the file config */ } }
+  const ready = Array.isArray(cfg.channels) && cfg.channels.every(c => c && c.value && c.value !== 'SET-ME');
+  return json({ manual: !!cfg.manual, headline: cfg.headline || '', note: cfg.note || '', channels: cfg.channels || [], support: cfg.support || '', ready });
 }

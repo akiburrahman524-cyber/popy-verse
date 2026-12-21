@@ -291,7 +291,7 @@ V.buy=function(){
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › কোর্স কিনুন</div><section class="blk"><h1>কোর্স কিনুন</h1>';
  h+='<div class="state state-loading"><div class="state-ic" aria-hidden="true">🧪</div><div class="state-tx"><b>এখন টেস্ট মোডে চলছে</b><p>কোনো আসল টাকা কাটা হবে না। কার্ড বা বিকাশ নম্বর চাওয়া হবে না। টেস্ট পেমেন্ট সফল হলে কোর্সটি অ্যাকাউন্টে খুলে যাবে।</p></div></div>';
  h+='<div class="panel"><h2 style="margin-top:0">'+esc(PRICES[0].name)+'</h2><p class="big" style="font-size:1.6rem;font-weight:700;color:var(--navy);margin:0 0 6px">'+esc(PRICES[0].price)+'</p><p class="muted">একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।</p><div class="row"><button class="btn" id="buyBtn">টেস্ট পেমেন্ট শুরু করুন</button><a class="btn ghost" href="#/courses">কোর্স দেখুন</a></div><p class="muted small" id="buyMsg"></p></div>';
- h+='<div id="orderBox"></div></section></div>';
+ h+='<div id="orderBox"></div><div id="payInfo"></div></section></div>';
  app.innerHTML=h;
  var msg=$("#buyMsg");
  function showOrder(){
@@ -315,6 +315,52 @@ V.buy=function(){
   }).catch(function(){b.disabled=false;msg.textContent="ইন্টারনেট সমস্যা। আবার চেষ্টা করুন।"});
  };
  showOrder();
+ function showInstructions(){
+  fetch("/api/checkout/instructions").then(function(r){return r.json()}).then(function(j){
+   var box=document.getElementById("payInfo");if(!box)return;
+   if(!j.ready){box.innerHTML=stateEmpty("পেমেন্টের তথ্য এখনো সেট হয়নি","অ্যাডমিন পেমেন্টের নম্বর যোগ করলেই এখানে দেখা যাবে।","");return}
+   box.innerHTML='<div class="panel"><h3 style="margin-top:0">'+esc(j.headline)+'</h3><p class="muted">'+esc(j.note)+'</p><table>'+j.channels.map(function(c){
+     return '<tr><td>'+esc(c.label)+'</td><td><b>'+esc(c.value)+'</b></td></tr>'}).join('')+'</table>'+(j.support&&j.support!=="SET-ME"?'<p class="muted small">সাহায্য: '+esc(j.support)+'</p>':'')+'</div>';
+  }).catch(function(){});
+ }
+ showInstructions();
+};
+
+
+// Paid course page. Access comes from the server's entitlement list, never from the browser alone.
+V.course=function(id){
+ id=id||"a1-live";setTitle("লাইভ ক্লাস কোর্স");
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › লাইভ ক্লাস কোর্স</div><section class="blk"><h1>IELTS Life Skills A1 · লাইভ ক্লাস</h1><div id="courseBox">'+stateLoading("প্রবেশাধিকার দেখা হচ্ছে…","")+'</div></section></div>';
+ app.innerHTML=h;
+ fetch("/api/checkout/entitlements").then(function(r){return r.json()}).then(function(j){
+  var owned=(j.courses||[]).indexOf(id)>=0;
+  var box=$("#courseBox");
+  if(!owned){
+   box.innerHTML=stateBox("empty","এই কোর্সে এখনো প্রবেশাধিকার নেই","কোর্সটি কিনলে এখানে লাইভ ক্লাসের সময়সূচি ও জয়েন লিংক দেখা যাবে।",'<a class="btn sm" href="#/buy">কোর্স কিনুন</a>');
+   return;
+  }
+  box.innerHTML='<div class="panel"><span class="tag done">প্রবেশাধিকার আছে</span><h3 style="margin-top:10px">আপনার লাইভ ক্লাস</h3><p class="muted">সাপ্তাহিক লাইভ সেশন, রেকর্ডিং ও প্রশ্নের সুযোগ। সময়সূচি চালু হলে এখানেই দেখা যাবে।</p><div class="row"><a class="btn" href="#/session/1">লাইভ সেশনে যান</a><a class="btn ghost" href="#/a1">সব পাঠ দেখুন</a></div></div>';
+ }).catch(function(){$("#courseBox").innerHTML=stateError("প্রবেশাধিকার আনা গেল না","লগইন করা আছে কি না দেখে আবার চেষ্টা করুন।")});
+};
+
+// Admin: mark a bank or bKash transfer as paid. The server checks the role; this page only hides it.
+V.admin=function(){
+ setTitle("অ্যাডমিন");
+ app.innerHTML='<div class="wrap"><section class="blk"><h1>অ্যাডমিন · অর্ডার</h1><div id="admBox">'+stateLoading("অর্ডার আনা হচ্ছে…","")+'</div></section></div>';
+ fetch("/api/checkout/all-orders").then(function(r){return r.json()}).then(function(j){
+  var box=$("#admBox");
+  if(j.error){box.innerHTML=stateError("অর্ডার দেখা যাচ্ছে না","এই পেজ শুধু অ্যাডমিনের জন্য।");return}
+  var list=j.orders||[];
+  if(!list.length){box.innerHTML=stateEmpty("এখনো কোনো অর্ডার নেই","কেউ কিনতে শুরু করলে এখানে দেখা যাবে।");return}
+  box.innerHTML='<div class="panel"><table><tr><th>অর্ডার</th><th>স্টুডেন্ট</th><th>টাকা</th><th>অবস্থা</th><th></th></tr>'+list.map(function(o){
+   return '<tr><td>'+esc(o.id)+'</td><td>'+esc((o.user_id||"").slice(0,8))+'</td><td>৳ '+o.amount+'</td><td>'+esc(o.status)+(o.marked_by?' · '+esc(o.marked_by.slice(0,8)):'')+'</td><td>'+(o.status==="paid"?'<span class="tag done">পরিশোধিত</span>':'<button class="btn sm" data-paid="'+esc(o.id)+'">পরিশোধিত করুন</button>')+'</td></tr>'}).join('')+'</table></div>';
+  box.querySelectorAll("[data-paid]").forEach(function(b){b.onclick=function(){
+   b.disabled=true;b.textContent="সেভ হচ্ছে…";
+   fetch("/api/checkout/mark-paid",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({order_id:b.dataset.paid})})
+    .then(function(r){return r.json()}).then(function(res){ if(res.ok){V.admin()} else {b.disabled=false;b.textContent="হয়নি, আবার চেষ্টা করুন"} })
+    .catch(function(){b.disabled=false;b.textContent="হয়নি, আবার চেষ্টা করুন"});
+  }});
+ }).catch(function(){$("#admBox").innerHTML=stateError("অর্ডার আনা গেল না","ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
 };
 
 // Receipts: only orders that actually exist on the server, never sample rows.
@@ -549,6 +595,7 @@ V.courses=function(){
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › আমার কোর্স</div><h1>আমার কোর্স</h1><p class="lead">A1 এখন সম্পূর্ণ খোলা। A2 শুধু প্র্যাক্টিস। B1 এখনো তৈরি হচ্ছে।</p>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A1</h2><span class="tag done">চালু</span></div><div class="bar" style="margin:8px 0 18px"><i style="width:'+pctAll()+'%"></i></div>';
  h+='<div class="lgrid">'+L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{},done=q.pass&&s.pass;return '<a class="lcard'+(done?' done':'')+'" href="#/lesson/'+l.id+'"><span class="le">'+l.emoji+'</span><b>পাঠ '+l.id+'</b><span>'+esc(l.en)+'</span><span class="lmeta">'+(q.pass?'✅ কুইজ':'⬜ কুইজ')+' · '+(s.pass?'✅ বলা':'⬜ বলা')+'</span></a>'}).join('')+'</div></div>';
+ h+='<div class="panel"><div class="lvl-head"><h2>লাইভ ক্লাস কোর্স</h2><span class="tag">৳ ১৫,০০০</span></div><p class="muted">লাইভ সেশন ও রেকর্ডিংসহ A1 কোর্স।</p><div class="row"><a class="btn ghost sm" href="#/course/a1-live">কোর্স দেখুন</a><a class="btn sm" href="#/buy">কিনুন</a></div></div>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A2</h2><span class="tag">প্র্যাক্টিস</span></div><p>A2 পরীক্ষা শুধু UK-তে দেওয়া যায়। এখানে পূর্ণ কোর্স নেই, শুধু বাক্য প্র্যাক্টিস।</p><div class="row"><a class="btn ghost" href="#/a2">A2 প্র্যাক্টিস দেখুন</a></div></div>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills B1</h2><span class="tag soon">শিগগিরই</span></div><p>B1 কোর্স এখনো লেখা হয়নি। ভুয়া কনটেন্ট না দিয়ে খোলাখুলি বলছি: এটি তৈরি হলে এখানেই আসবে।</p></div>';
  h+='</section></div>';app.innerHTML=h;
@@ -771,7 +818,7 @@ function route(){
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- var SHELL={listen:1,dashboard:1,courses:1,buy:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
+ var SHELL={listen:1,dashboard:1,courses:1,buy:1,course:1,admin:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
  document.body.classList.toggle("app-shell",!!SHELL[name]);
  if(!SHELL[name])document.body.classList.remove("side-open");
  document.querySelectorAll("#nav a,#bottomnav a,#side a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});

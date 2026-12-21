@@ -25,10 +25,10 @@ const test = {
     const sig = await sign(env.AUTH_SECRET || 'dev', order.id + ':test');
     return { redirect_url: '/api/checkout/test?order=' + encodeURIComponent(order.id) + '&sig=' + sig, provider_ref: 'test-' + order.id };
   },
-  async verify(request, env) {
+  async verify(request, env, bodyIn) {
     const url = new URL(request.url);
-    let body = {};
-    if (request.method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
+    let body = bodyIn || {};
+    if (!bodyIn && request.method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
     const orderId = String(body.order || url.searchParams.get('order') || '');
     const status = String(body.status || url.searchParams.get('status') || '');
     const sig = String(body.sig || url.searchParams.get('sig') || '');
@@ -59,9 +59,9 @@ const sslcommerz = {
     if (!j || !j.GatewayPageURL) throw new Error('sslcommerz_no_gateway_url');
     return { redirect_url: j.GatewayPageURL, provider_ref: j.sessionkey || '' };
   },
-  async verify(request, env) {
-    let body = {};
-    try { body = await request.json(); } catch { body = {}; }
+  async verify(request, env, bodyIn) {
+    let body = bodyIn || {};
+    if (!bodyIn) { try { body = await request.json(); } catch { body = {}; } }
     const orderId = String(body.tran_id || '');
     const valId = String(body.val_id || '');
     const status = String(body.status || '');
