@@ -277,11 +277,59 @@ V.me=function(skip){
  h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
  L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
  h+='</table><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'🟢 পাস':'🔴 ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'🔴 এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div>';
- h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>একক: <b>'+esc(c.single)+'</b><br>গ্রুপ: <b>'+esc(c.group)+'</b></p><span class="tag soon">'+esc(c.note)+'</span></div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
+ h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p><b>'+esc(c.price)+'</b></p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
  h+='<div class="note">এই সংস্করণের পাস মার্ক ও প্রশ্ন শিক্ষকের অনুমোদনের অপেক্ষায়।</div>'+(AU?'':'<div class="row"><button class="btn ghost sm" id="reset">অগ্রগতি মুছুন</button></div>')+'</section></div>';
  app.innerHTML=h;
  if(AU){$("#lo").onclick=logout;if(skip!==true)pull().then(function(){if(location.hash==="#/me")V.me(true)}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
 };
+
+// ---- course purchase (test mode) -----------------------------------------------------------
+V.buy=function(){
+ setTitle("কোর্স কিনুন");
+ var q=new URLSearchParams((location.hash.split("?")[1]||""));
+ var orderId=q.get("order")||"";
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › কোর্স কিনুন</div><section class="blk"><h1>কোর্স কিনুন</h1>';
+ h+='<div class="state state-loading"><div class="state-ic" aria-hidden="true">🧪</div><div class="state-tx"><b>এখন টেস্ট মোডে চলছে</b><p>কোনো আসল টাকা কাটা হবে না। কার্ড বা বিকাশ নম্বর চাওয়া হবে না। টেস্ট পেমেন্ট সফল হলে কোর্সটি অ্যাকাউন্টে খুলে যাবে।</p></div></div>';
+ h+='<div class="panel"><h2 style="margin-top:0">'+esc(PRICES[0].name)+'</h2><p class="big" style="font-size:1.6rem;font-weight:700;color:var(--navy);margin:0 0 6px">'+esc(PRICES[0].price)+'</p><p class="muted">একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।</p><div class="row"><button class="btn" id="buyBtn">টেস্ট পেমেন্ট শুরু করুন</button><a class="btn ghost" href="#/courses">কোর্স দেখুন</a></div><p class="muted small" id="buyMsg"></p></div>';
+ h+='<div id="orderBox"></div></section></div>';
+ app.innerHTML=h;
+ var msg=$("#buyMsg");
+ function showOrder(){
+  if(!orderId){return}
+  $("#orderBox").innerHTML=stateLoading("অর্ডারের অবস্থা দেখা হচ্ছে…","এক মুহূর্ত অপেক্ষা করুন।");
+  fetch("/api/checkout/status?order="+encodeURIComponent(orderId)).then(function(r){return r.json()}).then(function(j){
+   if(j.error){$("#orderBox").innerHTML=stateError("অর্ডার পাওয়া যায়নি","লগইন করা আছে কি না দেখে আবার চেষ্টা করুন।");return}
+   var o=j.order,paid=o.status==="paid";
+   $("#orderBox").innerHTML='<div class="panel"><h3 style="margin-top:0">'+(paid?"✅ পেমেন্ট সফল":"⏳ পেমেন্ট সম্পূর্ণ হয়নি")+'</h3>'+
+    '<table><tr><td>অর্ডার</td><td><b>'+esc(o.id)+'</b></td></tr><tr><td>কোর্স</td><td>'+esc(o.course)+'</td></tr><tr><td>পরিমাণ</td><td>৳ '+o.amount+'</td></tr><tr><td>অবস্থা</td><td>'+esc(o.status)+'</td></tr><tr><td>সময়</td><td>'+esc(o.paid_at||o.created_at)+'</td></tr></table>'+
+    (paid?'<p>কোর্সটি আপনার অ্যাকাউন্টে খুলে গেছে। রসিদ ড্যাশবোর্ডে দেখা যাবে।</p><div class="row"><a class="btn" href="#/courses">কোর্সে যান</a></div>':'<p>পেমেন্ট শেষ হয়নি। কোনো টাকা কাটা হয়নি, অ্যাকাউন্টে কিছু বদলায়নি।</p><div class="row"><button class="btn ghost" id="retryPay">আবার চেষ্টা করুন</button></div>')+'</div>';
+   var rp=$("#retryPay");if(rp)rp.onclick=function(){location.hash="#/buy"};
+  }).catch(function(){$("#orderBox").innerHTML=stateError("অর্ডারের অবস্থা আনা গেল না","ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
+ }
+ $("#buyBtn").onclick=function(){
+  var b=this;b.disabled=true;msg.textContent="অর্ডার তৈরি হচ্ছে…";
+  fetch("/api/checkout/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({course:"a1-live"})}).then(function(r){return r.json()}).then(function(j){
+   if(j.error){b.disabled=false;msg.textContent=j.error==="sign_in_required"?"কিনতে আগে লগইন করুন।":"অর্ডার তৈরি করা গেল না।";return}
+   if(j.redirect_url){location.href=j.redirect_url;return}
+   msg.textContent="গেটওয়ে ঠিকানা পাওয়া গেল না।";
+  }).catch(function(){b.disabled=false;msg.textContent="ইন্টারনেট সমস্যা। আবার চেষ্টা করুন।"});
+ };
+ showOrder();
+};
+
+// Receipts: only orders that actually exist on the server, never sample rows.
+function renderReceipts(host){
+ if(!host)return;
+ host.innerHTML=stateLoading("রসিদ আনা হচ্ছে…","");
+ fetch("/api/checkout/orders").then(function(r){return r.json()}).then(function(j){
+  var list=(j&&j.orders)||[];
+  if(!list.length){host.innerHTML=stateEmpty("এখনো কোনো রসিদ নেই","কোর্স কিনলে রসিদ এখানে দেখা যাবে।");return}
+  host.innerHTML='<div class="panel"><h3 style="margin-top:0">রসিদ</h3><table>'+list.map(function(o){
+   return '<tr><td>'+esc(o.id)+'</td><td>৳ '+o.amount+'</td><td>'+esc(o.status)+'</td><td>'+esc((o.paid_at||o.created_at).slice(0,10))+'</td></tr>';
+  }).join('')+'</table></div>';
+ }).catch(function(){host.innerHTML=stateError("রসিদ আনা গেল না","লগইন করা আছে কি না দেখুন।")});
+}
+
 V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>অ্যাকাউন্ট ঐচ্ছিক। খুললে শুধু আপনার আইডি, নাম ও অগ্রগতি জমা হয়। ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চাওয়া হয় না। পাসওয়ার্ড কেউ দেখতে পারে না (এনক্রিপ্টেড হ্যাশ হয়ে থাকে)।</li><li>লগইন না করলে অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সার্ভারে জমা হয় এবং শুধু আপনিই দেখতে পারেন।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
 V.about=function(){setTitle("আমাদের সম্পর্কে");app.innerHTML='<div class="wrap"><section class="blk"><h1>'+BNAME+' সম্পর্কে</h1><div class="panel"><p>'+BNAME+' বাংলাভাষী শিক্ষার্থীদের জন্য সহজ বাংলায় ইংরেজি শেখার বিনামূল্যের প্ল্যাটফর্ম। প্রথম কোর্স: IELTS Life Skills A1।</p><div class="note"><b>বর্তমান অবস্থা:</b> পাঠ, কুইজ, শোনার প্র্যাক্টিস ও মক পরীক্ষা নিজেদের লেখা খসড়া। শিক্ষক এখনো যাচাই করেননি। বাংলা ভয়েস-ওভার ভিডিও পরে যোগ হবে।</div><p>'+BNAME+' অফিসিয়াল IELTS, IDP বা British Council-এর সাথে সম্পর্কিত নয়।</p></div></section></div>'};
 // ===== v2: cloud login, voice practice, live class =====
@@ -713,7 +761,7 @@ function route(){
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- var SHELL={listen:1,dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
+ var SHELL={listen:1,dashboard:1,courses:1,buy:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
  document.body.classList.toggle("app-shell",!!SHELL[name]);
  if(!SHELL[name])document.body.classList.remove("side-open");
  document.querySelectorAll("#nav a,#bottomnav a,#side a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});
