@@ -1,0 +1,17 @@
+// Lesson videos. One entry per slot. An empty id means the video is still being made,
+// and the page says so plainly instead of showing an empty player.
+// When the producer sends ids, paste them here: id only, no URL. Nothing else changes.
+window.VIDEOS = {
+  'lesson-1':  { id: '', title: 'পাঠ ১: Hello and Goodbye', minutes: 0 },
+  'lesson-2':  { id: '', title: 'পাঠ ২: About Me', minutes: 0 },
+  'lesson-3':  { id: '', title: 'পাঠ ৩: Family and Friends', minutes: 0 },
+  'lesson-4':  { id: '', title: 'পাঠ ৪: Numbers, Days and Time', minutes: 0 },
+  'lesson-5':  { id: '', title: 'পাঠ ৫: Shopping', minutes: 0 },
+  'lesson-6':  { id: '', title: 'পাঠ ৬: Food and Drink', minutes: 0 },
+  'lesson-7':  { id: '', title: 'পাঠ ৭: Health', minutes: 0 },
+  'lesson-8':  { id: '', title: 'পাঠ ৮: Home and Address', minutes: 0 },
+  'lesson-9':  { id: '', title: 'পাঠ ৯: Work and Daily Routine', minutes: 0 },
+  'lesson-10': { id: '', title: 'পাঠ ১০: Travel, Weather and Free Time', minutes: 0 },
+  'speak-1':   { id: '', title: 'বলার প্র্যাক্টিস: পরীক্ষক কীভাবে প্রশ্ন করেন', minutes: 0 },
+  'mock-a1':   { id: '', title: 'মক পরীক্ষা: পুরো পরীক্ষার ধারা', minutes: 0 }
+};

@@ -89,6 +89,7 @@ V.lesson=function(id){
  if(!unlocked(id)){setTitle("পাঠ "+id);app.innerHTML='<div class="wrap"><section class="blk" style="max-width:560px;margin:0 auto"><h1>🔒 পাঠ '+id+' তালা দেওয়া</h1><div class="panel"><p>আগের পাঠের কুইজ ও বলার প্র্যাকটিস (সবুজ চিহ্ন) শেষ হলে এটি নিজে খুলবে। চাইলে এখনই আনলক করে অনুশীলন করতে পারেন। তখন সিস্টেম শিক্ষকের মতো আপনাকে প্রশ্ন করবে।</p><div class="row"><button class="btn" id="unl">🔓 আনলক করে শুরু করুন</button><a class="btn ghost" href="#/a1">← কোর্স</a></div></div></section></div>';$("#unl").onclick=function(){S.unl[id]=true;save(S);V.lesson(id)};return}
  setTitle("পাঠ "+id+": "+l.en);
  var h='<div class="lhead" style="background:linear-gradient(120deg,'+l.color+',#14183f)"><span class="em" aria-hidden="true">'+l.emoji+'</span><div class="wrap"><div style="opacity:.85"><a href="#/a1" style="color:#fff">← A1 কোর্স</a> · পাঠ '+id+'/10</div><h1>'+esc(l.en)+'</h1><p class="bn">'+esc(l.bn)+'</p></div></div><div class="wrap">';
+ h+='<div class="wrap"><div class="vslot-wrap">'+videoSlot('lesson-'+id)+'</div></div>';
  h+='<div class="method" id="meth"><span class="on" data-m="1">১ বাংলায় ব্যাখ্যা</span><span data-m="2">২ ইংরেজি প্র্যাক্টিস</span><span data-m="3">৩ বাংলা অনুবাদ</span><span data-m="4">৪ কুইজ</span></div>';
  h+='<div class="row" style="margin:0 0 10px"><button class="btn sun" id="playAll">▶ পুরো পাঠ চালান (অ্যানিমেটেড)</button><a class="btn" href="#/speak/'+id+'">🎤 বলার প্র্যাকটিস (মাইক) '+(sdone(id)?"🟢":"🔴")+'</a> <a class="btn ghost" href="#/live/'+id+'">📽️ লাইভ ক্লাস</a><span id="vnote" class="note" style="display:none"></span></div>';
  h+='<section id="s1"><h2>১. বাংলায় ব্যাখ্যা</h2><div class="expl">'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></section>';
@@ -99,6 +100,7 @@ V.lesson=function(id){
  h+='<section id="s4"><h2>৪. পাঠ-শেষ কুইজ</h2><div class="panel" id="quiz"></div></section>';
  h+='<div class="row" style="justify-content:space-between;margin-bottom:50px">'+(id>1?'<a class="btn ghost" href="#/lesson/'+(id-1)+'">← আগের পাঠ</a>':'<span></span>')+(id<10?'<a class="btn '+(done(id)?'':'ghost')+'" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/mock">মক পরীক্ষায় যান →</a>')+'</div></div>';
  app.innerHTML=h;
+ mountVideoSlots(app);
  app.querySelectorAll(".ph").forEach(function(b){b.addEventListener("click",function(){b.querySelector(".bn").style.display="block"})});
  $("#trBtn").onclick=function(){$("#chat").classList.toggle("tr")};
  app.querySelectorAll(".msg").forEach(function(m){m.classList.add("show")});
@@ -494,10 +496,12 @@ V.speak=function(id){
    app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>'+(pass?'🟢 পাস':'🔴 আরেকবার')+'</h1><div class="res '+(pass?'pass':'fail')+'">'+ok+'/'+Q.length+' সঠিক · পাস করতে কমপক্ষে ৩টি</div><p>'+(pass?'চমৎকার! এই পাঠের বলার প্র্যাকটিস সবুজ হয়ে গেছে।':'কোনো সমস্যা নেই। মডেল উত্তর শুনে আবার চেষ্টা করুন।')+'</p><div class="row"><a class="btn ghost" href="#/speak/'+id+'">আবার দিন</a>'+(done(id)&&id<10?'<a class="btn" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/lesson/'+id+'">পাঠে ফিরুন (কুইজ বাকি থাকলে দিন)</a>')+'</div></section></div>';return}
   var q=Q[i];tries=0;
   app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>🎤 পাঠ '+id+': বলার প্র্যাকটিস</h1><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p style="color:var(--mute)">প্রশ্ন '+(i+1)+'/'+Q.length+'</p>'+
+  '<div class="vslot-wrap">'+videoSlot('speak-'+id)+'</div>'+
   '<div class="panel"><div class="who">🧑‍🏫 পরীক্ষক</div><div class="bigq">'+esc(q.q)+'</div><p class="bn" style="color:var(--mute)">'+esc(q.bn)+'</p><div class="row"><button class="btn ghost sm" id="hear">🔊 প্রশ্ন আবার শুনুন</button></div>'+
   '<div class="micwrap"><button class="mic" id="mic" aria-label="মাইক চাপুন ও ইংরেজিতে উত্তর বলুন">🎤</button><div id="mst" class="note" style="margin-top:10px">মাইক চাপুন, তারপর ইংরেজিতে উত্তর বলুন।</div></div><div class="rec noprint" data-key="speak-'+id+'-'+i+'"></div><div id="out"></div></div></section></div>';
   $("#hear").onclick=function(){playClip("q",q.q)};setTimeout(function(){if(location.hash==="#/speak/"+id)playClip("q",q.q)},300);
   if(window.RecUI)RecUI.mountAll(app);
+  mountVideoSlots(app);
   function after(ok,said,self){res[i]=ok;var last=i===Q.length-1;
    $("#out").innerHTML='<div class="ans"><div class="who">👩 মডেল উত্তর</div><div class="biga">'+esc(q.a)+'</div><button class="btn ghost sm" id="hm">🔊 মডেল উত্তর শুনুন</button></div>'+(said?'<p>আপনি বলেছেন: <i>"'+esc(said)+'"</i></p>':'')+'<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ ঠিক আছে'+(self?' (নিজে মিলিয়েছেন)':''):'আরেকবার চেষ্টা করুন বা মডেল শুনে এগিয়ে যান')+'</div><div class="row">'+(ok?'':'<button class="btn ghost" id="retry">আবার বলুন</button>')+'<button class="btn" id="nx">'+(last?'ফল দেখুন':'পরের প্রশ্ন →')+'</button></div>';
    $("#hm").onclick=function(){playClip("a",q.a)};if(!ok)setTimeout(function(){playClip("a",q.a)},400);
@@ -567,6 +571,32 @@ function resumeLesson(){
 // Shared loading / empty / error blocks so every module speaks the same way.
 
 // Listening explanation: quote the sentence from the recording that answers the question.
+
+// Video slot. Click to load: nothing is fetched from YouTube until the student presses play,
+// so a slow or blocked video can never hold up the lesson text.
+function videoSlot(key, opts){
+ var o=(window.VIDEOS||{})[key]||{};
+ var title=(opts&&opts.title)||o.title||"";
+ var mins=o.minutes||0;
+ if(!o.id){
+  return '<div class="vslot vslot-soon" role="note"><div class="vslot-frame"><div class="vslot-ph"><span class="vslot-ic" aria-hidden="true">🎬</span><b>ভিডিও তৈরি হচ্ছে</b><span class="vslot-sub">'+esc(title)+'</span></div></div><p class="vslot-note">এই পাঠের ভিডিও এখন বানানো হচ্ছে। তৈরি হলে ঠিক এই জায়গাতেই দেখা যাবে। এখন নিচের লেখা ও অডিও দিয়েই পড়া চালিয়ে যান।</p></div>';
+ }
+ var poster='https://i.ytimg.com/vi/'+encodeURIComponent(o.id)+'/hqdefault.jpg';
+ return '<div class="vslot" data-vid="'+esc(o.id)+'"><button class="vslot-frame vslot-play" type="button" aria-label="ভিডিও চালান"><img class="vslot-poster" src="'+poster+'" alt="" loading="lazy" width="480" height="270"><span class="vslot-btn" aria-hidden="true">▶</span>'+(mins?'<span class="vslot-dur">'+mins+' মিনিট</span>':'')+'</button><p class="vslot-note">'+esc(title)+'</p></div>';
+}
+function mountVideoSlots(root){
+ (root||document).querySelectorAll('.vslot[data-vid]').forEach(function(box){
+  var btn=box.querySelector('.vslot-play'); if(!btn||btn.dataset.ready)return; btn.dataset.ready='1';
+  btn.onclick=function(){
+   var id=box.dataset.vid;
+   var wrap=document.createElement('div');
+   wrap.className='vslot-frame';
+   wrap.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0" title="lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
+   btn.replaceWith(wrap);
+  };
+ });
+}
+
 function scriptSentence(say, option){
  var sents=String(say).split(/(?<=[.!?])\s+/);
  var words=String(option||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>2});
