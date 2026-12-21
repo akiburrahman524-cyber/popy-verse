@@ -23,7 +23,8 @@ There are two stores, and they do not hold the same things.
 Consequences, stated plainly:
 - Lesson completion and quiz scores sync to the server only for signed-in students, because `pull()`/`push()` copy `progress` rows. Sign out, clear site data, or switch device without signing in, and the local copy is gone.
 - Saved items, streak, mock-exam result, certificate id and listening position exist only in localStorage. They do not follow the student to another device and they are lost if browser data is cleared. They are not "saved to the account" today.
-- Nothing tells the student when a save failed. `save(S)` swallows its exception, so a full or blocked localStorage looks like success.
+- Nothing told the student when a save failed: `save(S)` swallows its exception, and the code that was meant to show a save status had no element to write into. A status chip now sits in the header when signed in and says "সেভ হয়েছে" or "সেভ হয়নি, ইন্টারনেট দেখুন".
+- Theme and language do follow a signed-in student: they are stored in the same `progress` table as `pref` rows and restored on sign-in. Verified in two separate browser sessions on 22 December 2026: set dark and English in one, signed in fresh in another, both came back.
 - There is no email verification, so an account is only as strong as its password.
 
 This is the honest answer to section 15: accounts and lesson/quiz progress are server-backed; everything else is device-local. Making saved items, streak and mock history server-side is new backend work and needs its own approval before I touch the schema.
@@ -40,7 +41,7 @@ Classification: Working / Partial / Not working / Missing / External.
 | Design system | Partial | `theme.css` covers the new shell; `style.css` still styles older blocks, so spacing and radii drift between pages | Move remaining legacy rules into tokens, delete duplicates | Medium |
 | Typography | Working | Noto Sans Bengali and Inter load from local `fonts/` | None | — |
 | Light/dark | Partial | Dark is an inverted-colour layer over the light design, not a tuned palette. Photos and logo need exclusion rules | Keep the layer for now (owner has not asked for a conversion); fix any page where the inversion looks wrong | Low |
-| Bengali/English switch | Working | Persisted in localStorage only, so it resets on a new device | Persist through the existing `progress` table as a `pref` row, which the code already half-does | Medium |
+| Bengali/English switch | Working | None. The choice is stored locally and also pushed to the existing `progress` table as a `pref` row, then restored on sign-in | Nothing to build; verified across a fresh browser session | - |
 | Loading / empty / error states | Partial | Most pages have no loading state; several list pages have no empty state; API failures show one generic line | Shared component for all three, applied module by module | High |
 
 ### Section 3 — navigation

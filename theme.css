@@ -538,3 +538,8 @@ html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
   .hero-band h2{font-size:1.25rem;margin:0 0 4px}
   .hero-band p{margin:0 0 10px}
 }
+
+/* save status chip: says plainly whether progress reached the server */
+.syncst{font-size:.78rem;color:var(--mute);max-width:130px;line-height:1.2;text-align:right}
+.syncst:empty{display:none}
+@media(max-width:860px){.syncst{display:none}}
