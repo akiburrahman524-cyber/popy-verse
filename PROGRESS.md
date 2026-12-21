@@ -53,7 +53,9 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Deliberately no slot inside listening practice (it is an audio task and a video would compete with the audio), and none in daily practice or the topic bank (short-burst practice). No site tour video; the owner asked for lesson and practice videos.
 - Behaviour: click to load, so nothing is fetched from YouTube until play; poster is the video's own thumbnail with a duration badge; embed by id only, so a public, unlisted or scheduled video all work once it is playable. Without an id the slot says "ভিডিও তৈরি হচ্ছে" with the lesson title and a line telling the student to carry on with the text and audio.
 - Tested at 320, 390, 768 and 1440: aspect ratio 0.56 at every width, zero sideways scroll, the first lesson section always starts below the slot. Click-to-load verified with a temporary id: poster and duration render, play swaps in a youtube-nocookie iframe, lesson text stays. Mock landing slot verified at 320, 390 and 1440 above the three role cards. No console errors.
-- Status: every slot is waiting for a video id. When ids arrive they go into `videos.js`, one line each, and nothing else changes.
+- Status: lesson 1 (waMYG9S7atk) and lesson 2 (i6yN1DUCx80) are wired, both unlisted. Verified locally at 390: poster loads from the video's own thumbnail, pressing play loads a youtube-nocookie iframe with the right id, the lesson text stays underneath, no sideways scroll. Lesson 2 sits behind the lesson-1 quiz lock by design, so its video appears once that lesson is unlocked.
+- Lesson 1 is being remade in a better format; the new id is a one-line change in `videos.js`.
+- Every other slot (lessons 3 to 10, speaking practice 1 to 10, mock landing) is still waiting for an id and says "ভিডিও তৈরি হচ্ছে".
 
 ## Performance and accessibility pass (dev)
 

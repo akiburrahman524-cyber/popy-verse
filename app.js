@@ -584,7 +584,7 @@ function videoSlot(key, opts){
   return '<div class="vslot vslot-soon" role="note"><div class="vslot-frame"><div class="vslot-ph"><span class="vslot-ic" aria-hidden="true">🎬</span><b>ভিডিও তৈরি হচ্ছে</b><span class="vslot-sub">'+esc(title)+'</span></div></div><p class="vslot-note">এই পাঠের ভিডিও এখন বানানো হচ্ছে। তৈরি হলে ঠিক এই জায়গাতেই দেখা যাবে। এখন নিচের লেখা ও অডিও দিয়েই পড়া চালিয়ে যান।</p></div>';
  }
  var poster='https://i.ytimg.com/vi/'+encodeURIComponent(o.id)+'/hqdefault.jpg';
- return '<div class="vslot" data-vid="'+esc(o.id)+'"><button class="vslot-frame vslot-play" type="button" aria-label="ভিডিও চালান"><img class="vslot-poster" src="'+poster+'" alt="" loading="lazy" width="480" height="270"><span class="vslot-btn" aria-hidden="true">▶</span>'+(mins?'<span class="vslot-dur">'+mins+' মিনিট</span>':'')+'</button><p class="vslot-note">'+esc(title)+'</p></div>';
+ return '<div class="vslot" data-vid="'+esc(o.id)+'"><button class="vslot-frame vslot-play" type="button" aria-label="ভিডিও চালান"><img class="vslot-poster" src="'+poster+'" alt="" loading="lazy" onerror="this.classList.add(\'noimg\')" width="480" height="270"><span class="vslot-btn" aria-hidden="true">▶</span>'+(mins?'<span class="vslot-dur">'+mins+' মিনিট</span>':'')+'</button><p class="vslot-note">'+esc(title)+'</p></div>';
 }
 function mountVideoSlots(root){
  (root||document).querySelectorAll('.vslot[data-vid]').forEach(function(box){

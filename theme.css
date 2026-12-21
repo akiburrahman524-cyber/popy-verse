@@ -586,3 +586,5 @@ html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1
 @media(max-width:640px){
   .hero-band{background-image:linear-gradient(160deg,#0B1728 0%,#101D36 42%,rgba(16,29,54,.72) 62%,rgba(16,29,54,.45) 100%),image-set(url(hero-london-phone.webp) type("image/webp"),url(hero-london-phone.jpg) type("image/jpeg"))}
 }
+.vslot-poster.noimg{display:none}
+.vslot-play{background:linear-gradient(135deg,#101D36,#16304F 60%,#0E8F81)}

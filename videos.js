@@ -2,8 +2,8 @@
 // and the page says so plainly instead of showing an empty player.
 // When the producer sends ids, paste them here: id only, no URL. Nothing else changes.
 window.VIDEOS = {
-  'lesson-1':  { id: '', title: 'পাঠ ১: Hello and Goodbye', minutes: 0 },
-  'lesson-2':  { id: '', title: 'পাঠ ২: About Me', minutes: 0 },
+  'lesson-1':  { id: 'waMYG9S7atk', title: 'পাঠ ১: Hello and Goodbye', minutes: 0 },
+  'lesson-2':  { id: 'i6yN1DUCx80', title: 'পাঠ ২: About Me', minutes: 0 },
   'lesson-3':  { id: '', title: 'পাঠ ৩: Family and Friends', minutes: 0 },
   'lesson-4':  { id: '', title: 'পাঠ ৪: Numbers, Days and Time', minutes: 0 },
   'lesson-5':  { id: '', title: 'পাঠ ৫: Shopping', minutes: 0 },
