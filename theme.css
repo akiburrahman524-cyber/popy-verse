@@ -211,3 +211,14 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
   .panel .tbl th,.panel .tbl td{padding:10px 10px}
   .tbl td a{white-space:nowrap}
 }
+
+/* very small phones: keep the header on one line */
+@media(max-width:390px){
+  .top{gap:8px;padding:10px 12px;flex-wrap:nowrap}
+  .brand{font-size:1.02rem;gap:8px}
+  .brand img{width:32px;height:32px}
+  .brand-tag{display:none}
+  #langBtn,#themeBtn{padding:9px 11px;font-size:.82rem;border-radius:10px}
+  #menuBtn{padding:6px 8px;font-size:1.35rem}
+  .wrap{padding:0 14px}
+}
