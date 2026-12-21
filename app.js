@@ -584,7 +584,7 @@ function videoSlot(key, opts){
   return '<div class="vslot vslot-soon" role="note"><div class="vslot-frame"><div class="vslot-ph"><span class="vslot-ic" aria-hidden="true">🎬</span><b>ভিডিও তৈরি হচ্ছে</b><span class="vslot-sub">'+esc(title)+'</span></div></div><p class="vslot-note">এই পাঠের ভিডিও এখন বানানো হচ্ছে। তৈরি হলে ঠিক এই জায়গাতেই দেখা যাবে। এখন নিচের লেখা ও অডিও দিয়েই পড়া চালিয়ে যান।</p></div>';
  }
  var poster='https://i.ytimg.com/vi/'+encodeURIComponent(o.id)+'/hqdefault.jpg';
- return '<div class="vslot" data-vid="'+esc(o.id)+'"><button class="vslot-frame vslot-play" type="button" aria-label="ভিডিও চালান"><img class="vslot-poster" src="'+poster+'" alt="" loading="lazy" onerror="this.classList.add(\'noimg\')" width="480" height="270"><span class="vslot-btn" aria-hidden="true">▶</span>'+(mins?'<span class="vslot-dur">'+mins+' মিনিট</span>':'')+'</button><p class="vslot-note">'+esc(title)+'</p></div>';
+ return '<div class="vslot" data-vid="'+esc(o.id)+'"><button class="vslot-frame vslot-play" type="button" aria-label="ভিডিও চালান"><img class="vslot-poster" src="'+poster+'" alt="" loading="lazy" onerror="this.classList.add(\'noimg\')" width="480" height="270"><span class="vslot-btn" aria-hidden="true">▶</span>'+((o.length||mins)?'<span class="vslot-dur">'+(o.length||(mins+' মিনিট'))+'</span>':'')+'</button><p class="vslot-note">'+esc(title)+'</p></div>';
 }
 function mountVideoSlots(root){
  (root||document).querySelectorAll('.vslot[data-vid]').forEach(function(box){
@@ -911,6 +911,22 @@ var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeo
 window.popyLangChanged=function(){sync()};
 $("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}sync()};
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
-var sb=$("#sideBtn");if(sb)sb.onclick=function(){var o=document.body.classList.toggle("side-open");sb.setAttribute("aria-expanded",o)};
+var sb=$("#sideBtn");
+function closeSide(returnFocus){
+ document.body.classList.remove("side-open");
+ if(sb)sb.setAttribute("aria-expanded","false");
+ if(returnFocus&&sb)sb.focus();
+}
+if(sb)sb.onclick=function(){
+ var o=document.body.classList.toggle("side-open");
+ sb.setAttribute("aria-expanded",o);
+ if(o){var first=document.querySelector("#side .side-nav a");if(first)first.focus()}
+};
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Escape")return;
+ if(document.body.classList.contains("side-open")){e.preventDefault();closeSide(true)}
+});
+var scrim=document.querySelector(".side-scrim");
+if(scrim)scrim.addEventListener("click",function(){closeSide(true)});
 var sc=$("#sideScrim");if(sc)sc.onclick=function(){document.body.classList.remove("side-open");if(sb)sb.setAttribute("aria-expanded","false")};
 })();
