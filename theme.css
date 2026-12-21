@@ -486,3 +486,15 @@ body.livemode{display:block}
 
 /* level tabs reach the 44px tap target */
 .lvtabs a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* shared speaking recorder */
+.recrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+.rectime{font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy);min-width:52px}
+.recstate{font-size:.9rem}
+.rechint{margin:2px 0 8px}
+.rechist{margin-top:10px}
+.rechist-t{font-weight:700;margin:0 0 6px;font-size:.92rem;color:var(--mute)}
+.rectake{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.rectake-d{font-size:.82rem;color:var(--mute);min-width:150px}
+.rectake audio{height:38px;max-width:260px}
+html[data-theme=dark] .rectime{color:#9BE7DD}
