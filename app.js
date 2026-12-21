@@ -160,12 +160,40 @@ V.guide=function(){
 };
 V.topics=function(){
  setTitle("টপিক ব্যাংক");
- var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › টপিক ব্যাংক</div><section class="blk" style="padding-top:20px"><h1>টপিক ব্যাংক</h1><p style="color:var(--mute);max-width:42em">A1 পরীক্ষায় যেসব বিষয় ও প্রশ্নের ধরন আসতে পারে সব এক জায়গায়। প্রশ্ন শুনতে 🔊 চাপুন, তারপর নিজে উত্তর বলুন।</p>';
- h+='<h2>ধাপ ১ক: পরীক্ষকের প্রশ্ন (১০টি বিষয়)</h2><div class="grid">'+TOPIC_BANK.map(function(t){return '<div class="card"><div class="ic">'+t.e+'</div><h3>'+esc(t.t)+'</h3><ul style="padding-left:18px">'+t.qs.map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px" aria-label="শুনুন">🔊</button></li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ var cats=TOPIC_BANK.map(function(t){return t.t.split("·")[0].trim()});
+ var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › টপিক ব্যাংক</div><section class="blk" style="padding-top:20px"><h1>টপিক ব্যাংক</h1><p style="color:var(--mute);max-width:42em">A1 পরীক্ষায় যেসব বিষয় ও প্রশ্নের ধরন আসতে পারে সব এক জায়গায়। প্রশ্ন শুনতে 🔊 চাপুন, সেভ করতে 🔖 চাপুন, তারপর নিজে উত্তর বলুন।</p>';
+ h+='<div class="tsearch"><input type="search" id="tq" placeholder="প্রশ্ন বা বিষয় খুঁজুন…" aria-label="টপিক খুঁজুন"><span id="tn" class="muted small"></span></div>';
+ h+='<div class="tchips" id="tchips"><button class="chip on" data-c="">সব</button>'+cats.map(function(c){return '<button class="chip" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+ h+='<h2>ধাপ ১ক: পরীক্ষকের প্রশ্ন (১০টি বিষয়)</h2><div class="grid" id="tgrid">'+TOPIC_BANK.map(function(t){return '<div class="card tcard" data-cat="'+esc(t.t.split("·")[0].trim())+'" data-t="'+esc((t.t+" "+t.qs.join(" ")).toLowerCase())+'"><div class="ic">'+t.e+'</div><h3>'+esc(t.t)+'</h3><ul style="padding-left:18px">'+t.qs.map(function(q){return '<li>'+esc(q)+' <button class="btn sm ghost" data-say="'+esc(q)+'" style="padding:0 8px" aria-label="শুনুন">🔊</button> <button class="qbm" data-q="'+esc(q)+'" aria-label="প্রশ্ন সেভ করুন">🔖</button></li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ h+='<div id="tnone" hidden>'+stateEmpty("এই খোঁজে কিছু পাওয়া যায়নি","অন্য শব্দ দিয়ে খুঁজুন বা সব চিপে ফিরে যান।")+'</div>';
  h+='<h2 style="margin-top:36px">ধাপ ১খ: পার্টনারকে জিজ্ঞেস করুন</h2><div class="panel"><p>পরীক্ষক বলবেন "Ask your partner about …"। নিচের যেকোনো ধরনের বিষয় আসতে পারে। প্রশ্ন বানানো অভ্যাস করুন।</p><div class="method">'+ASK_PARTNER.map(function(a){return '<span>'+esc(a)+'</span>'}).join('')+'</div><p><b>প্রশ্ন বানানোর ছাঁচ:</b></p><ul><li>Do you … ? (আপনি কি … করেন?)</li><li>Is your … big / small / nice? (আপনার … কি …?)</li><li>What / Where / When / Who / How … ?</li><li>Why do you like it? (কেন পছন্দ করেন?)</li></ul><p>উদাহরণ: বিষয় "neighbours" → <i>Do you have good neighbours? Where do they live? Do you talk to them? What are their names?</i></p></div>';
  h+='<h2>ধাপ ২ক: শোনার ধরন</h2><div class="panel"><p>দুটি ছোট রেকর্ডিং। প্রথমবার সাধারণ প্রশ্ন (কী বিষয়, কোথায়, কে)। দ্বিতীয়বার দুটি তথ্য (সময়, দাম, সংখ্যা, নাম, দিন)।</p><div class="method"><span>⏰ সময়</span><span>💷 দাম</span><span>🔢 সংখ্যা</span><span>📅 দিন</span><span>📍 জায়গা</span><span>👤 কে</span></div><a class="btn" href="#/practice">শোনার প্র্যাক্টিস করুন →</a></div>';
  h+='<h2 style="margin-top:36px">ধাপ ২খ: আলোচনার থিম</h2><div class="grid">'+TALK_THEMES.map(function(t){return '<div class="card"><h3>💬 '+esc(t.t)+'</h3><ul style="padding-left:18px">'+t.qs.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div></section></div>';
  app.innerHTML=h;
+ var q=$("#tq"),chip="";
+ function apply(){
+  var v=(q.value||"").toLowerCase().trim(),n=0;
+  app.querySelectorAll(".tcard").forEach(function(c){
+   var ok=(!chip||c.dataset.cat===chip)&&(!v||c.dataset.t.indexOf(v)>=0);
+   c.style.display=ok?"":"none"; if(ok)n++;
+  });
+  $("#tn").textContent=n+" / "+TOPIC_BANK.length+" বিষয়";
+  $("#tnone").hidden=n>0;
+ }
+ q.oninput=apply;
+ app.querySelectorAll("#tchips .chip").forEach(function(b){b.onclick=function(){
+  app.querySelectorAll("#tchips .chip").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on"); chip=b.dataset.c||""; apply();
+ }});
+ app.querySelectorAll(".qbm").forEach(function(b){b.onclick=function(){
+  S.bm=S.bm||[];
+  var k="q:"+b.dataset.q, i=S.bm.findIndex(function(x){return x.k===k});
+  if(i>=0)S.bm.splice(i,1); else S.bm.push({k:k,en:b.dataset.q,bn:"",type:"q"});
+  save(S); b.classList.toggle("on",i<0); b.textContent=(i<0)?"🔖":"🔖";
+  if(window.sync)sync();
+ }});
+ app.querySelectorAll(".qbm").forEach(function(b){var k="q:"+b.dataset.q;if((S.bm||[]).some(function(x){return x.k===k}))b.classList.add("on")});
+ apply();
 };
 V.practice=function(){
  setTitle("আজকের প্র্যাক্টিস");
@@ -535,6 +563,18 @@ function resumeLesson(){
 }
 
 // Shared loading / empty / error blocks so every module speaks the same way.
+
+// Listening explanation: quote the sentence from the recording that answers the question.
+function scriptSentence(say, option){
+ var sents=String(say).split(/(?<=[.!?])\s+/);
+ var words=String(option||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>2});
+ for(var i=0;i<sents.length;i++){
+  var low=sents[i].toLowerCase();
+  for(var w=0;w<words.length;w++){if(low.indexOf(words[w])>=0)return sents[i].trim()}
+ }
+ return sents[0]?sents[0].trim():String(say);
+}
+
 function stateBox(kind,title,text,action){
  var icon=kind==='loading'?'⏳':kind==='error'?'⚠️':'🗂️';
  return '<div class="state state-'+kind+'"><div class="state-ic" aria-hidden="true">'+icon+'</div><div class="state-tx"><b>'+esc(title)+'</b>'+(text?'<p>'+esc(text)+'</p>':'')+'</div>'+(action||'')+'</div>';
@@ -649,7 +689,7 @@ V.bookmarks=function(){
  var bm=S.bm||[];
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › সেভ করা</div><h1>সেভ করা</h1>';
  if(!bm.length)h+=stateEmpty('এখনো কিছু সেভ করা হয়নি','শব্দভাণ্ডার বা টপিক ব্যাংক থেকে 🔖 বা ★ চেপে সেভ করুন। সেভ করা জিনিস এই ডিভাইসে থাকে।','<a class="btn ghost sm" href="#/vocab">শব্দভাণ্ডার</a>');
- else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(x.en)+'</b><span>'+esc(x.bn)+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
+ else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(x.en)+'</b><span>'+esc(x.bn||(x.type==='q'?'সেভ করা প্রশ্ন':''))+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
  h+='</section></div>';app.innerHTML=h;
  app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=(S.bm||[]).filter(function(x){return x.k!==b.dataset.k});save(S);V.bookmarks()}});
 };
@@ -777,6 +817,7 @@ V.listen=function(){
  var h='<div class="wrap"><div class="crumb"><a href="#/practice">প্র্যাক্টিস</a> › শোনার প্র্যাক্টিস</div><h1>শোনার প্র্যাক্টিস</h1><p class="lead">রেকর্ডিং শুনুন, তারপর প্রশ্নের উত্তর দিন। যতবার দরকার ততবার শুনতে পারবেন।</p>';
  h+='<div class="panel audio"><div class="aud-head"><b>রেকর্ডিং ১</b><span class="muted small" id="audState">চালু হয়নি</span></div><div class="aud-row"><button class="btn sm" id="play1">▶ শুনুন</button><button class="btn ghost sm" id="slow1">ধীরে শুনুন</button><button class="btn ghost sm" id="stop1">থামান</button><div class="bar aud-bar"><i id="audProg" style="width:0%"></i></div></div></div>';
  h+='<div class="panel"><h3>প্রশ্ন</h3><div id="lq"></div><div class="row"><button class="btn" id="lsub">উত্তর জমা দিন</button></div><div id="lres"></div></div>';
+ h+='<div id="lexp"></div>';
  h+='<div class="row"><button class="btn ghost sm" id="lnext">আরেকটি সেট</button><a class="btn ghost sm" href="#/practice">আজকের প্র্যাক্টিস</a></div>';
  h+='</div>';
  app.innerHTML=h;
@@ -806,6 +847,11 @@ V.listen=function(){
    if(ans[i]===q.a)c++;
   });
   var pct=Math.round(c/qs.length*100);
+  var expl=qs.map(function(q,i){
+   var said=scriptSentence(set.r1.say,q.o[q.a]);
+   return '<li><b>'+(i+1)+'. '+esc(q.q)+'</b><br>সঠিক উত্তর: <b>'+esc(q.o[q.a])+'</b>'+(ans[i]===q.a?' <span class="ok">(আপনি ঠিক করেছেন)</span>':'')+'<br><span class="muted">রেকর্ডিংয়ে বলা হয়েছে: “'+esc(said)+'”</span></li>';
+  }).join('');
+  $("#lexp").innerHTML='<div class="panel"><h3 style="margin-top:0">উত্তরের ব্যাখ্যা</h3><ol class="explist">'+expl+'</ol></div>';
   $("#lres").innerHTML='<div class="res '+(pct>=70?"pass":"fail")+'">'+(pct>=70?"✅ ভালো! ":"আবার শুনে চেষ্টা করুন। ")+c+'/'+qs.length+' ('+pct+'%)</div><p class="muted small">সঠিক উত্তরগুলো সবুজ দেখানো হয়েছে। রেকর্ডিং আবার শুনে মিলিয়ে নিন।</p>';
   S.lsIdx=si+1;S.listen={best:Math.max((S.listen&&S.listen.best)||0,pct)};save(S);logAct(1);
  };

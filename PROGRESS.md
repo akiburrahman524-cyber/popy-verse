@@ -39,6 +39,12 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Verified on the dev preview: the gated course page shows the locked state to a visitor without a purchase, and the admin page refuses a non-admin. The purchase page renders at 390 with no sideways scroll.
 - The migration `db/migrations/002_orders.sql` is still unapplied to the real D1; the preview still needs its binding.
 
+## Phase 2/3 pieces that need no decision (dev)
+
+- Topic bank: search box, category chips derived from the ten topics, an honest empty state when a search finds nothing, and a save button on every question. Saved questions appear on the saved page with their speaker button.
+- Listening practice: after submitting, each question now shows the correct option, whether the student got it, and the sentence from the recording that carries the answer, quoted from the script.
+- Verified locally at 390: ten topic cards, eleven chips, search narrows to one, chip plus search shows the empty state, saving a question lands on the saved page, three listening explanations render with the quoted sentence. No console errors.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.

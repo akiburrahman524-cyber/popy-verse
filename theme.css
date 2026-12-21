@@ -547,3 +547,18 @@ html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
 /* save status on the page where the save happened, signed-in students only */
 .saveline{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mute);margin:0 0 10px}
 .saveline:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+
+/* topic bank search, category chips and save buttons */
+.tsearch{display:flex;gap:10px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+.tsearch input{flex:1;min-width:200px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit}
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#33425C;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#06231F}
+.qbm{min-width:36px;min-height:36px;border:0;background:transparent;font-size:1rem;cursor:pointer;opacity:.55}
+.qbm.on{opacity:1}
+html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1B30;border-color:#1E3050;color:#D8E3F2}
+
+/* listening answer explanations */
+.explist{padding-left:20px;margin:8px 0 0}
+.explist li{margin:0 0 12px;line-height:1.6}
+.explist .ok{color:var(--ok);font-weight:700}
