@@ -84,6 +84,7 @@ V.a1=function(){
 };
 var narr=0;
 V.lesson=function(id){
+ id=+id;try{S.last=id;save(S)}catch(e){}
  id=+id;var l=L[id-1];if(!l){location.hash="#/a1";return}
  if(!unlocked(id)){setTitle("পাঠ "+id);app.innerHTML='<div class="wrap"><section class="blk" style="max-width:560px;margin:0 auto"><h1>🔒 পাঠ '+id+' তালা দেওয়া</h1><div class="panel"><p>আগের পাঠের কুইজ ও বলার প্র্যাকটিস (সবুজ চিহ্ন) শেষ হলে এটি নিজে খুলবে। চাইলে এখনই আনলক করে অনুশীলন করতে পারেন। তখন সিস্টেম শিক্ষকের মতো আপনাকে প্রশ্ন করবে।</p><div class="row"><button class="btn" id="unl">🔓 আনলক করে শুরু করুন</button><a class="btn ghost" href="#/a1">← কোর্স</a></div></div></section></div>';$("#unl").onclick=function(){S.unl[id]=true;save(S);V.lesson(id)};return}
  setTitle("পাঠ "+id+": "+l.en);
@@ -93,7 +94,7 @@ V.lesson=function(id){
  h+='<section id="s1"><h2>১. বাংলায় ব্যাখ্যা</h2><div class="expl">'+l.explain.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></section>';
  h+='<section id="s2"><h2>২. ইংরেজি প্র্যাক্টিস</h2><p style="color:var(--mute)">কার্ডে ক্লিক করলে ইংরেজি উচ্চারণ শুনবেন। শুনে নিজে বলুন।</p><div class="pgrid">'+l.phrases.map(function(p){return '<button class="ph" data-say="'+esc(p.en)+'"><span class="e" aria-hidden="true">'+p.e+'</span><span><div class="en">'+esc(p.en)+'</div><div class="bn" style="display:none">'+esc(p.bn)+'</div></span><span class="play" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
  h+='<h3 style="margin-top:28px">কথোপকথন</h3><div class="chat" id="chat">'+l.dialogue.map(function(d){return '<div class="msg '+d.w+'"><div class="av" aria-hidden="true">'+(d.w==="A"?"🧑":"👩")+'</div><div class="t"><div class="en">'+esc(d.en)+' <button class="btn sm ghost" data-say="'+esc(d.en)+'" data-role="'+(d.w==="A"?"q":"a")+'" aria-label="শুনুন" style="padding:2px 10px">🔊</button></div><div class="bn">'+esc(d.bn)+'</div></div></div>'}).join('')+'</div>';
- h+='<div class="rec noprint"><button class="btn ghost sm" id="recBtn">🎙️ নিজের কণ্ঠ রেকর্ড করুন</button><span id="recState" style="color:var(--mute)"></span><audio id="recAudio" controls style="display:none"></audio></div><p style="color:var(--mute);font-size:.9rem">রেকর্ড শুধু আপনার ডিভাইসে থাকে। কোথাও আপলোড হয় না।</p></section>';
+ h+='<div class="rec noprint" data-key="lesson-'+id+'"></div><p style="color:var(--mute);font-size:.9rem">রেকর্ড শুধু আপনার ডিভাইসে থাকে। কোথাও আপলোড হয় না।</p></section>';
  h+='<section id="s3"><h2>৩. বাংলা অনুবাদ</h2><div class="panel" style="padding:8px 26px"><table>'+l.phrases.map(function(p){return '<tr><td style="width:46%"><b>'+p.e+' '+esc(p.en)+'</b></td><td class="bn">'+esc(p.bn)+'</td></tr>'}).join('')+'</table></div><button class="btn ghost sm" id="trBtn">কথোপকথনের বাংলা অর্থ দেখান</button></section>';
  h+='<section id="s4"><h2>৪. পাঠ-শেষ কুইজ</h2><div class="panel" id="quiz"></div></section>';
  h+='<div class="row" style="justify-content:space-between;margin-bottom:50px">'+(id>1?'<a class="btn ghost" href="#/lesson/'+(id-1)+'">← আগের পাঠ</a>':'<span></span>')+(id<10?'<a class="btn '+(done(id)?'':'ghost')+'" href="#/lesson/'+(id+1)+'">পরের পাঠ →</a>':'<a class="btn" href="#/mock">মক পরীক্ষায় যান →</a>')+'</div></div>';
@@ -102,20 +103,10 @@ V.lesson=function(id){
  $("#trBtn").onclick=function(){$("#chat").classList.toggle("tr")};
  app.querySelectorAll(".msg").forEach(function(m){m.classList.add("show")});
  renderQuiz(l);
- bindRec($("#recBtn"),$("#recState"),$("#recAudio"));
+ if(window.RecUI)RecUI.mountAll(app);
  $("#playAll").onclick=function(){playLesson(l)};
  app.querySelectorAll("#meth span").forEach(function(s){s.onclick=function(){var t=$("#s"+s.dataset.m);t&&t.scrollIntoView({behavior:"smooth"})}});
 };
-function bindRec(btn,state,audio){
- var rec,ch=[];
- btn.onclick=function(){
-  if(rec&&rec.state==="recording"){rec.stop();return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){state.textContent="এই ব্রাউজারে রেকর্ডিং চলে না।";return}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ch=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){ch.push(e.data)};
-   rec.onstop=function(){st.getTracks().forEach(function(t){t.stop()});audio.src=URL.createObjectURL(new Blob(ch,{type:rec.mimeType}));audio.style.display="block";btn.textContent="🎙️ আবার রেকর্ড করুন";state.textContent="নিজের কণ্ঠ শুনুন ও উচ্চারণের সাথে মেলান।"};
-   rec.start();btn.textContent="⏹ থামান";state.textContent="রেকর্ড হচ্ছে...";}).catch(function(){state.textContent="মাইক্রোফোনের অনুমতি দেওয়া হয়নি।"});
- };
-}
 function setM(n){app.querySelectorAll("#meth span").forEach(function(s){s.classList.toggle("on",s.dataset.m==String(n))})}
 function playLesson(l){
  var my=++narr,note=$("#vnote"),bn=hasBn();
@@ -242,14 +233,14 @@ function mockStep(){
   }
   if(s===2){h+='<div id="lis"></div>'}
   if(s===3){h+='<h3>থিম: '+esc(m.theme.t)+'</h3>'+(ex?'<p>দুজনকে কথা বলতে দিন। থেমে গেলে এই প্রশ্ন করুন:</p>':'<p>পার্টনারের সাথে এই বিষয়ে কথা বলুন। এই প্রশ্নগুলো সাহায্য করবে:</p>')+'<ul>'+m.theme.qs.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul>'}
-  h+='</div><div class="rec noprint"><button class="btn ghost sm" id="recBtn">🎙️ রেকর্ড করুন</button><span id="recState" style="color:var(--mute)"></span><audio id="recAudio" controls style="display:none"></audio></div><div class="row"><button class="btn" id="next" '+(s===2?'disabled':'')+'>'+(s===3?'ফল দেখুন →':'পরের ধাপ →')+'</button></div>';
+  h+='</div><div class="rec noprint" data-key="mock"></div><div class="row"><button class="btn" id="next" '+(s===2?'disabled':'')+'>'+(s===3?'ফল দেখুন →':'পরের ধাপ →')+'</button></div>';
  } else h+=resultView();
  h+='</section></div>';app.innerHTML=h;
  if(s<4){
   var len=[300,420,240,240][s];$("#tstart").onclick=function(){timer($("#tm"),len)};
   if(s===2)listenTask($("#lis"),m.set,function(c){m.li=c;$("#next").disabled=false});
   $("#next").onclick=function(){clearInterval(tmr);M.step++;mockStep();window.scrollTo(0,0)};
-  bindRec($("#recBtn"),$("#recState"),$("#recAudio"));
+  if(window.RecUI)RecUI.mountAll(app);
  } else bindResult();
 }
 function resultView(){
@@ -370,8 +361,9 @@ V.speak=function(id){
   var q=Q[i];tries=0;
   app.innerHTML=head()+'<section class="blk" style="padding-top:10px"><h1>🎤 পাঠ '+id+': বলার প্র্যাকটিস</h1><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p style="color:var(--mute)">প্রশ্ন '+(i+1)+'/'+Q.length+'</p>'+
   '<div class="panel"><div class="who">🧑‍🏫 পরীক্ষক</div><div class="bigq">'+esc(q.q)+'</div><p class="bn" style="color:var(--mute)">'+esc(q.bn)+'</p><div class="row"><button class="btn ghost sm" id="hear">🔊 প্রশ্ন আবার শুনুন</button></div>'+
-  '<div class="micwrap"><button class="mic" id="mic" aria-label="মাইক চাপুন ও ইংরেজিতে উত্তর বলুন">🎤</button><div id="mst" class="note" style="margin-top:10px">মাইক চাপুন, তারপর ইংরেজিতে উত্তর বলুন।</div></div><div id="out"></div></div></section></div>';
+  '<div class="micwrap"><button class="mic" id="mic" aria-label="মাইক চাপুন ও ইংরেজিতে উত্তর বলুন">🎤</button><div id="mst" class="note" style="margin-top:10px">মাইক চাপুন, তারপর ইংরেজিতে উত্তর বলুন।</div></div><div class="rec noprint" data-key="speak-'+id+'-'+i+'"></div><div id="out"></div></div></section></div>';
   $("#hear").onclick=function(){playClip("q",q.q)};setTimeout(function(){if(location.hash==="#/speak/"+id)playClip("q",q.q)},300);
+  if(window.RecUI)RecUI.mountAll(app);
   function after(ok,said,self){res[i]=ok;var last=i===Q.length-1;
    $("#out").innerHTML='<div class="ans"><div class="who">👩 মডেল উত্তর</div><div class="biga">'+esc(q.a)+'</div><button class="btn ghost sm" id="hm">🔊 মডেল উত্তর শুনুন</button></div>'+(said?'<p>আপনি বলেছেন: <i>"'+esc(said)+'"</i></p>':'')+'<div class="res '+(ok?'pass':'fail')+'">'+(ok?'✅ ঠিক আছে'+(self?' (নিজে মিলিয়েছেন)':''):'আরেকবার চেষ্টা করুন বা মডেল শুনে এগিয়ে যান')+'</div><div class="row">'+(ok?'':'<button class="btn ghost" id="retry">আবার বলুন</button>')+'<button class="btn" id="nx">'+(last?'ফল দেখুন':'পরের প্রশ্ন →')+'</button></div>';
    $("#hm").onclick=function(){playClip("a",q.a)};if(!ok)setTimeout(function(){playClip("a",q.a)},400);
@@ -432,6 +424,11 @@ function ring(pct,size,label){
  return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" aria-hidden="true"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#E3EAF3" stroke-width="10"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#13B8A6"/><stop offset="100%" stop-color="#F5B84B"/></linearGradient></defs></svg><div class="ring-t"><b>'+Math.round(pct)+'%</b><span>'+(label||"")+'</span></div></div>';
 }
 function nextLesson(){for(var i=0;i<L.length;i++){var id=L[i].id;if(!qdone(id)||!sdone(id))return L[i]}return null}
+function resumeLesson(){
+ var last=S.last&&L[L.findIndex(function(l){return l.id===+S.last})];
+ if(last&&(!qdone(last.id)||!sdone(last.id)))return last;
+ return nextLesson();
+}
 function quizRows(){return L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{};return {id:l.id,en:l.en,bn:l.bn,q:q,s:s}})}
 function pctAll(){var n=0;L.forEach(function(l){if(qdone(l.id))n+=0.5;if(sdone(l.id))n+=0.5});return Math.round(n/L.length*100)}
 function greeting(){var h=new Date().getHours();if(h<12)return "শুভ সকাল";if(h<17)return "শুভ অপরাহ্ন";return "শুভ সন্ধ্যা"}

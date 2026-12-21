@@ -498,3 +498,7 @@ body.livemode{display:block}
 .rectake-d{font-size:.82rem;color:var(--mute);min-width:150px}
 .rectake audio{height:38px;max-width:260px}
 html[data-theme=dark] .rectime{color:#9BE7DD}
+
+/* sidebar scrolls when the module list is longer than the viewport */
+.side-nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.side-foot{margin-top:auto}
