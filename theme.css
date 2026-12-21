@@ -543,3 +543,7 @@ html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
 .syncst{font-size:.78rem;color:var(--mute);max-width:130px;line-height:1.2;text-align:right}
 .syncst:empty{display:none}
 @media(max-width:860px){.syncst{display:none}}
+
+/* save status on the page where the save happened, signed-in students only */
+.saveline{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mute);margin:0 0 10px}
+.saveline:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}

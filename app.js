@@ -357,7 +357,17 @@ function items(){var a=[],now=new Date().toISOString(),u=AU.uid;
  if(S.mock)a.push({user_id:u,course:"a1",item:"mock",done:!!S.mock.pass,score:S.mock.sp,total:S.mock.li,updated_at:now});
  return a}
 var pushT=null;function sync(){if(!AU)return;clearTimeout(pushT);pushT=setTimeout(function(){tok().then(function(t){var b=items();if(!b.length)return;return api("/rest/v1/progress?on_conflict=user_id,course,item",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(b)},t)}).then(function(){syncOK=true;setSt()}).catch(function(){syncOK=false;setSt()})},800)}
-var syncOK=null;function setSt(){var e=$("#syncSt");if(e)e.textContent=syncOK===false?"সেভ হয়নি, ইন্টারনেট দেখুন":syncOK?"সেভ হয়েছে":""}
+var syncOK=null;function setSt(){
+ var txt=syncOK===false?"সেভ হয়নি, ইন্টারনেট দেখুন":syncOK?"সেভ হয়েছে":"";
+ document.querySelectorAll("#syncSt").forEach(function(e){e.textContent=txt});
+ // also say it on the page where the save happened, and only for a signed-in student
+ var host=document.getElementById("app");
+ if(!host)return;
+ var line=host.querySelector(".saveline");
+ if(!AU||!txt){if(line)line.remove();return}
+ if(!line){line=document.createElement("div");line.className="saveline";line.setAttribute("role","status");host.prepend(line)}
+ line.textContent=txt;
+}
 function pull(){return tok().then(function(t){return Promise.all([api("/rest/v1/profiles?select=student_code,display_name,role&id=eq."+AU.uid,{},t),api("/rest/v1/progress?select=course,item,done,score,total&user_id=eq."+AU.uid,{},t)])}).then(function(r){
  var p=r[0][0];if(p){AU.code=p.student_code;AU.dn=p.display_name||"";AU.role=p.role;saveAu()}
  r[1].forEach(function(x){var m=x.item.split(":");
