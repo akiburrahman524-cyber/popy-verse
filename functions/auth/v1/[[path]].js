@@ -13,7 +13,8 @@ export async function onRequestPost({ request, env, params }) {
     if (path === 'logout') return await logout(request, env);
     return bad('Not found', 404, 'error');
   } catch (e) {
-    return json({ msg: 'server_error', detail: String(e && e.message || e), hasDB: !!env.DB, hasSecret: !!env.AUTH_SECRET }, 500);
+    console.error('auth error', e && e.message);
+    return json({ msg: 'Something went wrong. Please try again.' }, 500);
   }
 }
 
