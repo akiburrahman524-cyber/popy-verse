@@ -439,3 +439,30 @@ body.app-shell .cert{margin:10px auto}
   .hero-band{padding:22px 20px;background-position:center,center 26%}
   .hb-txt h2{font-size:1.3rem}
 }
+
+/* home page in the new language */
+.home{padding-top:16px}
+.home-hero{padding:44px 36px;min-height:0;background-position:center,center 45%}
+.home-hero h1{color:#fff;font-size:clamp(1.7rem,3.6vw,2.7rem);margin:.1em 0 .3em}
+.home-hero p{color:#C9D8E8;max-width:34em}
+.kicker2{display:inline-block;background:rgba(255,255,255,.14);color:#EAF6F4;border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:.82rem;margin:0 0 8px}
+.btn.ghost.light{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.ghost.light:hover{background:rgba(255,255,255,.12);color:#fff}
+.lvls{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lvl{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lvl .tag{margin-top:auto}
+.lvl.soon{opacity:.92;background:#F7FAFD}
+.topic .tlist{margin:0;padding-left:18px;color:#41506A;font-size:.92rem}
+.topic .tlist li{margin:2px 0}
+.ctaband{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(105deg,#0E1A2E,#14304F 60%,#0E8F81);color:#fff}
+.ctaband h2{color:#fff;margin:0 0 .1em}
+.ctaband .muted{color:#BFD2E4;margin:0}
+@media(max-width:640px){.home-hero{padding:26px 20px}}
+
+/* full-height shell: the footer sits at the viewport bottom on short pages, below content on long ones */
+html,body{min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+body>main{flex:1 0 auto}
+body>footer{margin-top:auto}
+body.livemode{display:block}
+@media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}

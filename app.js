@@ -48,18 +48,33 @@ function emojify(root){
 var V={};
 V.home=function(){
  setTitle("IELTS Life Skills A1 বাংলায়");
- var h=hero();
- h+='<section class="blk"><div class="wrap"><h2>আপনার জন্য কোর্স</h2><p style="color:var(--mute)">প্রথমে IELTS Life Skills A1। বাকিগুলো পরে আসছে।</p><div class="grid">'+
- '<a class="card" href="#/a1"><div class="ic">🎓</div><h3>IELTS Life Skills A1</h3><p>UK স্বামী/স্ত্রী ভিসার জন্য বলা ও শোনার পরীক্ষা। ১০টি পাঠ, কুইজ, মক পরীক্ষা।</p><span class="tag done">চালু · A1</span></a>'+
- '<div class="card"><div class="ic">📚</div><h3>IELTS Life Skills B1</h3><p>স্থায়ী বসবাস ও নাগরিকত্বের জন্য।</p><span class="tag soon">শিগগিরই</span></div>'+
- '<div class="card"><div class="ic">💬</div><h3>ইংরেজি প্র্যাক্টিস</h3><p>প্রতিদিনের ইংরেজি কথাবার্তা।</p><span class="tag soon">শিগগিরই</span></div>'+
- '<div class="card"><div class="ic">💼</div><h3>চাকরির জন্য প্রফেশনাল ইংরেজি</h3><p>ইন্টারভিউ, ইমেইল, কাজের কথা।</p><span class="tag soon">শিগগিরই</span></div>'+
- '<a class="card" href="#/a2"><div class="ic">🇬🇧</div><h3>A2 শুধু প্র্যাক্টিস</h3><p>যারা UK-তে আছেন তাদের জন্য ছোট প্র্যাক্টিস। A2 পরীক্ষা শুধু UK-তে হয়।</p><span class="tag">প্র্যাক্টিস</span></a>'+
- '</div></div></section>';
- h+='<section class="blk" style="background:var(--soft)"><div class="wrap"><h2>প্রতিটি পাঠ যেভাবে শেখানো হয়</h2><br><div class="steps"><div class="step"><h3>বাংলায় ব্যাখ্যা</h3><p>আগে বাংলায় সহজ করে বুঝুন।</p></div><div class="step"><h3>ইংরেজি প্র্যাক্টিস</h3><p>ছবি দেখে, শুনে, নিজে বলে অভ্যাস করুন।</p></div><div class="step"><h3>বাংলা অনুবাদ</h3><p>কথোপকথনের বাংলা অর্থ দেখে নিশ্চিত হোন।</p></div><div class="step"><h3>কুইজ</h3><p>৭০% পেলে পরের পাঠ খুলবে।</p></div><div class="step"><h3>মক পরীক্ষা</h3><p>পরীক্ষক ও প্রার্থী হয়ে আসল পরীক্ষার মতো।</p></div></div></div></section>';
- h+='<section class="blk"><div class="wrap"><div class="note">এটি অফিসিয়াল সাইট নয়। সাইটের সার্টিফিকেট শুধু '+BNAME+'-এর সমাপ্তি সনদ, অফিসিয়াল নয়। আসল পরীক্ষা IDP বা British Council থেকে বুক করুন।</div></div></section>';
+ var h='<div class="wrap home">';
+ h+='<section class="hero-band home-hero"><div class="hb-txt"><p class="kicker2">বিনামূল্যে · সহজ বাংলায়</p><h1>বাংলায় বুঝুন,<br>ইংরেজিতে বলুন</h1><p>IELTS Life Skills A1 পরীক্ষার জন্য ধাপে ধাপে প্রস্তুতি। আগে বাংলায় ব্যাখ্যা, তারপর ইংরেজি প্র্যাক্টিস, শেষে কুইজ।</p><div class="row"><a class="btn sun" href="#/dashboard">শেখা শুরু করুন →</a><a class="btn ghost light" href="#/guide">পরীক্ষার গাইড</a></div></div></section>';
+ h+='<section class="blk"><h2>আপনার লেভেল বেছে নিন</h2><div class="grid lvls">';
+ h+='<a class="card lvl" href="#/a1"><span class="ic">🎓</span><h3>IELTS Life Skills A1</h3><p>UK স্বামী/স্ত্রী ভিসার জন্য বলা ও শোনার পরীক্ষা। ১০টি পাঠ, কুইজ, মক পরীক্ষা।</p><span class="tag done">চালু</span></a>';
+ h+='<a class="card lvl" href="#/a2"><span class="ic">🇬🇧</span><h3>IELTS Life Skills A2</h3><p>শুধু UK-তে দেওয়া যায়। এখানে বাক্য প্র্যাক্টিস আছে, পূর্ণ কোর্স নেই।</p><span class="tag">প্র্যাক্টিস</span></a>';
+ h+='<div class="card lvl soon"><span class="ic">📚</span><h3>IELTS Life Skills B1</h3><p>স্থায়ী বসবাস ও নাগরিকত্বের জন্য। কনটেন্ট এখনো লেখা হচ্ছে।</p><span class="tag soon">শিগগিরই</span></div>';
+ h+='</div></section>';
+ h+='<section class="blk soft"><h2>শুরু করার জন্য পাঠ</h2><div class="grid">'+L.slice(0,3).map(function(l){return '<a class="card" href="#/lesson/'+l.id+'"><span class="ic">'+l.emoji+'</span><h3>পাঠ '+l.id+': '+esc(l.en)+'</h3><p>'+esc(l.bn)+'</p><span class="tag">'+l.phrases.length+' বাক্য · কুইজ</span></a>'}).join('')+'</div><div class="row"><a class="btn ghost" href="#/courses">সব ১০টি পাঠ →</a></div></section>';
+ h+='<section class="blk"><h2>জনপ্রিয় টপিক</h2><p class="muted">পরীক্ষায় যেসব বিষয়ে প্রশ্ন আসে।</p><div class="grid">'+TOPIC_BANK.slice(0,4).map(function(t){return '<div class="card topic"><h3>'+t.e+' '+esc(t.t.split(" · ")[0])+'</h3><p class="muted small">'+esc(t.t.split(" · ")[1]||"")+'</p><ul class="tlist">'+t.qs.slice(0,2).map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div><div class="row"><a class="btn ghost" href="#/topics">সব টপিক →</a></div></section>';
+ h+='<section class="blk soft"><h2>যা যা আছে</h2><div class="grid">';
+ h+='<a class="card" href="#/practice"><span class="ic">🎤</span><h3>বলা প্র্যাক্টিস</h3><p>মাইক দিয়ে বলুন, স্কোর দেখুন, মডেল উত্তর শুনুন।</p></a>';
+ h+='<a class="card" href="#/practice"><span class="ic">🎧</span><h3>শোনার প্র্যাক্টিস</h3><p>ছোট রেকর্ডিং শুনে প্রশ্নের উত্তর দিন।</p></a>';
+ h+='<a class="card" href="#/classroom"><span class="ic">🎥</span><h3>ভিডিও ক্লাসরুম</h3><p>ইউটিউব চ্যানেলের নতুন ভিডিও সাইটেই দেখুন।</p></a>';
+ h+='<a class="card" href="#/session/1"><span class="ic">👥</span><h3>লাইভ প্র্যাক্টিস</h3><p>সাথীর সাথে কথা বলুন, ক্যামেরা চালু করে।</p></a>';
+ h+='<a class="card" href="#/mock"><span class="ic">🧪</span><h3>মক পরীক্ষা</h3><p>আসল পরীক্ষার মতো চার ধাপ, টাইমারসহ।</p></a>';
+ h+='<a class="card" href="#/results"><span class="ic">📈</span><h3>ফলাফল ও অগ্রগতি</h3><p>কী শেষ, কী বাকি, কোথায় দুর্বল—সব এক জায়গায়।</p></a>';
+ h+='</div></section>';
+ h+='<section class="blk"><h2>সাধারণ প্রশ্ন</h2><div class="panel faq">';
+ h+='<details><summary>কোর্সের টাকা লাগে?</summary><p>না। সব পাঠ, কুইজ ও মক পরীক্ষা বিনামূল্যে।</p></details>';
+ h+='<details><summary>স্কোর কি অফিসিয়াল?</summary><p>না। এটি প্র্যাক্টিসের স্কোর। অফিসিয়াল পরীক্ষা IDP বা British Council থেকে দিতে হয়।</p></details>';
+ h+='<details><summary>লগইন না করলে কী হয়?</summary><p>অগ্রগতি শুধু এই ব্রাউজারে থাকে। লগইন করলে যেকোনো ফোন থেকে দেখা যাবে।</p></details>';
+ h+='</div><div class="row"><a class="btn ghost" href="#/help">সব প্রশ্ন →</a></div></section>';
+ h+='<section class="blk"><div class="panel ctaband"><div><h2>আজই শুরু করুন</h2><p class="muted">দিনে ১০ মিনিটে এক পাঠ।</p></div><a class="btn sun" href="#/dashboard">শেখা শুরু করুন →</a></div></section>';
+ h+='</div>';
  app.innerHTML=h;
 };
+
 V.a1=function(){
  setTitle("IELTS Life Skills A1");var n=nDone();
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › A1 কোর্স</div><section class="blk" style="padding-top:20px"><h1>IELTS Life Skills A1</h1><p style="color:var(--mute);max-width:40em">শুধু বলা ও শোনা। বিষয়: ব্যক্তিগত তথ্য, পরিবার, কেনাকাটা, কাজ, স্বাস্থ্য, অবসর, শিক্ষা, যাতায়াত, বাসস্থান, আবহাওয়া।</p><div class="bar" style="max-width:420px"><i style="width:'+(n*10)+'%"></i></div><p><b>'+n+'/10</b> পাঠ শেষ</p><div class="row" style="margin:0 0 24px"><a class="btn ghost sm" href="#/guide">📋 পরীক্ষার গাইড</a><a class="btn ghost sm" href="#/topics">🗂️ টপিক ব্যাংক</a><a class="btn sm" href="#/mock">🎯 মক পরীক্ষা</a></div><div class="grid">';
