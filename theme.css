@@ -231,3 +231,4 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
   .brand-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
   #langBtn,#themeBtn{flex:none}
 }
+.cbar i.zero{background:transparent;border-top:2px dashed #C9D6E6;border-radius:0;min-height:2px}
