@@ -17,6 +17,16 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Tap targets 44px on buttons, breadcrumbs and level tabs.
 - Phase 0 audit: `AUDIT-PHASE0.md`.
 
+## Phase 1 batch (dev branch, not on production)
+
+- Shared speaking recorder (`recorder.js`): start, pause, resume, stop, replay, delete, elapsed timer, and a take history kept in IndexedDB, on lesson pages, the mock exam and speaking practice.
+- Shared loading / empty / error components (`stateBox`, `stateLoading`, `stateEmpty`, `stateError`) used by the video classroom, saved items and other list pages.
+- Sidebar now carries every module the spec lists (dashboard, courses, topic bank, practice, speaking, listening, quiz, mock, classroom, live practice, results, saved, certificate, settings, help) and scrolls; labels match the page titles; two missing emoji icons added.
+- Dashboard "continue learning" resumes the last opened unfinished lesson, not the first unfinished one.
+- Dashboard notification bell now opens a panel built from the student's real state (pending lesson, mock not taken, nothing saved, practice due) instead of doing nothing.
+- Design system: 40 style.css rules that theme.css fully redefined were deleted, so there is one source for those components.
+- Tap targets: small buttons, breadcrumbs and level tabs at 44px.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.

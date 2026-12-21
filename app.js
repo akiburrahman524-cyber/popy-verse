@@ -453,7 +453,8 @@ V.dashboard=function(){
  var rec=L.map(function(l){var q=S.lessons[l.id]||{};return {id:l.id,en:l.en,best:q.best,pass:q.pass,ts:q.ts}}).filter(function(r){return r.best!=null}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,3);
  function ago(ts){if(!ts)return "";var m=Math.round((Date.now()-ts)/60000);if(m<1)return "এইমাত্র";if(m<60)return m+" মিনিট আগে";var h=Math.round(m/60);if(h<24)return h+" ঘণ্টা আগে";return Math.round(h/24)+" দিন আগে"}
  var h='<div class="wrap dashwrap">';
- h+='<div class="hello"><div><h1>স্বাগতম'+(who()?", "+esc(who()):"")+' 👋</h1><p>শিখতে থাকুন, প্র্যাক্টিস করতে থাকুন, লক্ষ্যে পৌঁছান।</p></div><div class="hello-r"><button class="bell" aria-label="নোটিফিকেশন">🔔</button><a class="avatar" href="#/profile" aria-label="প্রোফাইল">'+(((who()||"A")[0])||"A").toUpperCase()+'</a></div></div>';
+ h+='<div class="hello"><div><h1>স্বাগতম'+(who()?", "+esc(who()):"")+' 👋</h1><p>শিখতে থাকুন, প্র্যাক্টিস করতে থাকুন, লক্ষ্যে পৌঁছান।</p></div><div class="hello-r"><button class="bell" id="bellBtn" aria-label="নোটিফিকেশন" aria-expanded="false">🔔</button><a class="avatar" href="#/profile" aria-label="প্রোফাইল">'+(((who()||"A")[0])||"A").toUpperCase()+'</a></div></div>';
+ h+='<div class="bellpanel" id="bellPanel" hidden></div>';
  h+='<section class="hero-band"><div class="hb-txt"><h2>আপনার IELTS Life Skills যাত্রা এখানেই শুরু</h2><p>শিখুন · প্র্যাক্টিস করুন · এগিয়ে যান</p><div class="row"><a class="btn sun" href="'+(nl?"#/lesson/"+nl.id:"#/mock")+'">শেখা চালিয়ে যান →</a></div></div></section>';
  h+='<div class="lvtabs" role="tablist"><a class="on" href="#/courses">A1</a><a href="#/a2">A2</a><a href="#/courses">B1</a></div>';
  h+='<div class="dgrid">';
@@ -469,7 +470,21 @@ V.dashboard=function(){
  h+='<div class="row"><a class="btn ghost sm" href="#/planner">স্টাডি প্ল্যানার</a><a class="btn ghost sm" href="#/vocab">শব্দভাণ্ডার</a><a class="btn ghost sm" href="#/classroom">ভিডিও ক্লাসরুম</a></div>';
  h+='</div>';
  app.innerHTML=h;
+ var bb=$("#bellBtn"),bp=$("#bellPanel");
+ if(bb&&bp){
+  bb.onclick=function(){
+   var items=[];
+   var nx=resumeLesson(); if(nx)items.push({t:"পরের পাঠ বাকি",d:"পাঠ "+nx.id+": "+nx.en,href:"#/lesson/"+nx.id});
+   if(!S.mock)items.push({t:"মক পরীক্ষা দেওয়া হয়নি",d:"একবার মক দিলে ফলাফল এখানেই দেখা যাবে।",href:"#/mock"});
+   if(!(S.bm||[]).length)items.push({t:"শব্দভাণ্ডার থেকে সেভ করুন",d:"★ চেপে বাক্য সেভ করলে এখানে দেখতে পাবেন।",href:"#/vocab"});
+   if(!(S.streak&&S.streak.n))items.push({t:"আজকের প্র্যাক্টিস বাকি",d:"দিনে পাঁচ মিনিট হলেও প্র্যাক্টিস করুন।",href:"#/practice"});
+   bp.innerHTML=items.length?items.map(function(x){return '<a class="bitem" href="'+x.href+'"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></a>'}).join(''):stateEmpty('নতুন কিছু নেই','সব কাজ শেষ। নতুন কিছু এলে এখানে দেখতে পাবেন।');
+   bp.hidden=!bp.hidden;
+   bb.setAttribute("aria-expanded",bp.hidden?"false":"true");
+  };
+ }
 };
+
 
 V.courses=function(){
  setTitle("আমার কোর্স");
@@ -528,7 +543,7 @@ V.bookmarks=function(){
  setTitle("সেভ করা");
  var bm=S.bm||[];
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › সেভ করা</div><h1>সেভ করা</h1>';
- if(!bm.length)h+='<div class="panel"><p class="muted">এখনো কিছু সেভ করা হয়নি। শব্দভাণ্ডার থেকে ★ চেপে বাক্য সেভ করুন।</p><div class="row"><a class="btn ghost" href="#/vocab">শব্দভাণ্ডার</a></div></div>';
+ if(!bm.length)h+=stateEmpty('এখনো কিছু সেভ করা হয়নি','শব্দভাণ্ডার বা টপিক ব্যাংক থেকে 🔖 বা ★ চেপে সেভ করুন। সেভ করা জিনিস এই ডিভাইসে থাকে।','<a class="btn ghost sm" href="#/vocab">শব্দভাণ্ডার</a>');
  else h+='<div class="panel"><div class="vlist">'+bm.map(function(x){return '<div class="vitem"><button class="vsay" data-say="'+esc(x.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(x.en)+'</b><span>'+esc(x.bn)+'</span></div><button class="vbm on" data-k="'+esc(x.k)+'" aria-label="সরান">★</button></div>'}).join('')+'</div></div>';
  h+='</section></div>';app.innerHTML=h;
  app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=(S.bm||[]).filter(function(x){return x.k!==b.dataset.k});save(S);V.bookmarks()}});
@@ -568,7 +583,7 @@ V.classroom=function(){
  setTitle("ভিডিও ক্লাসরুম");
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › ভিডিও ক্লাসরুম</div><h1>ভিডিও ক্লাসরুম</h1><p class="lead">ইউটিউব চ্যানেলের নতুন ভিডিওগুলো এখানেই দেখা যাবে। সাইট ছেড়ে যেতে হবে না।</p>';
  h+='<div class="player-wrap" id="playerWrap" hidden><div class="player" id="player"></div><div class="player-bar"><b id="playerTitle"></b><button class="btn ghost sm" id="playerClose">বন্ধ করুন</button></div></div>';
- h+='<div id="vbody"><p class="muted">ভিডিও তালিকা আনা হচ্ছে…</p></div>';
+ h+='<div id="vbody">'+stateLoading('ভিডিও তালিকা আনা হচ্ছে…','চ্যানেল থেকে সর্বশেষ ভিডিও দেখা হচ্ছে।')+'</div>';
  h+='<div class="row"><a class="btn ghost" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">ইউটিউব চ্যানেলে যান ↗</a></div>';
  h+='</section></div>';
  app.innerHTML=h;
@@ -582,13 +597,13 @@ V.classroom=function(){
  fetch("/api/videos",{headers:{"accept":"application/json"}}).then(function(r){return r.json()}).then(function(j){
   var vids=(j&&j.videos)||[];
   if(!vids.length){
-   body.innerHTML='<div class="panel empty"><div class="empty-ic">🎬</div><h3>এখনো কোনো ভিডিও প্রকাশ হয়নি</h3><p>চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে। এখন চ্যানেলে গিয়ে সাবস্ক্রাইব করে রাখতে পারেন।</p><div class="row"><a class="btn" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেল দেখুন ↗</a></div></div>';
+   body.innerHTML=stateEmpty('এখনো কোনো ভিডিও প্রকাশ হয়নি','চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে।','<a class="btn ghost sm" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেল দেখুন ↗</a>');
    return;
   }
   body.innerHTML='<div class="videos">'+vids.map(function(v,i){return '<button class="vcard" data-i="'+i+'"><span class="vthumb"><img src="'+esc(v.thumb)+'" alt="" loading="lazy" width="480" height="270"><span class="vplay">▶</span></span><b>'+esc(v.title)+'</b><span class="vmeta">'+esc(when(v.published))+'</span></button>'}).join('')+'</div>';
   body.querySelectorAll(".vcard").forEach(function(b){b.onclick=function(){play(vids[+b.dataset.i])}});
  }).catch(function(){
-  body.innerHTML='<div class="panel empty"><div class="empty-ic">📡</div><h3>ভিডিও তালিকা এখন আনা গেল না</h3><p>ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে। চ্যানেলে সরাসরি দেখুন।</p><div class="row"><a class="btn" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেলে যান ↗</a><button class="btn ghost" id="vretry">আবার চেষ্টা</button></div></div>';
+  body.innerHTML=stateError('ভিডিও তালিকা এখন আনা গেল না','ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।','<button class="btn ghost sm" id="vretry">আবার চেষ্টা করুন</button>');
   var r=$("#vretry");if(r)r.onclick=V.classroom;
  });
 };

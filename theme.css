@@ -513,3 +513,12 @@ html[data-theme=dark] .rectime{color:#9BE7DD}
 .state .btn{margin-left:auto}
 html[data-theme=dark] .state{background:#0F1B30;border-color:#1E3050}
 html[data-theme=dark] .state-error{background:#241722;border-color:#5A2A2A}
+
+/* notification panel behind the dashboard bell */
+.bellpanel{position:absolute;right:26px;top:74px;width:min(340px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(16,29,54,.14);padding:8px;z-index:40}
+.hello{position:relative}
+.bitem{display:block;padding:10px 12px;border-radius:12px;text-decoration:none;color:inherit}
+.bitem:hover,.bitem:focus-visible{background:var(--cloud)}
+.bitem b{display:block;font-size:.95rem}
+.bitem span{color:var(--mute);font-size:.86rem}
+html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
