@@ -644,12 +644,55 @@ V.session=function(id){
 };
 
 
+// ===== listening practice: audio player, questions, replay, review =====
+V.listen=function(){
+ setTitle("শোনার প্র্যাক্টিস");
+ var si=(S.lsIdx||0)%LISTEN_SETS.length,set=LISTEN_SETS[si];
+ var h='<div class="wrap"><div class="crumb"><a href="#/practice">প্র্যাক্টিস</a> › শোনার প্র্যাক্টিস</div><h1>শোনার প্র্যাক্টিস</h1><p class="lead">রেকর্ডিং শুনুন, তারপর প্রশ্নের উত্তর দিন। যতবার দরকার ততবার শুনতে পারবেন।</p>';
+ h+='<div class="panel audio"><div class="aud-head"><b>রেকর্ডিং ১</b><span class="muted small" id="audState">চালু হয়নি</span></div><div class="aud-row"><button class="btn sm" id="play1">▶ শুনুন</button><button class="btn ghost sm" id="slow1">ধীরে শুনুন</button><button class="btn ghost sm" id="stop1">থামান</button><div class="bar aud-bar"><i id="audProg" style="width:0%"></i></div></div></div>';
+ h+='<div class="panel"><h3>প্রশ্ন</h3><div id="lq"></div><div class="row"><button class="btn" id="lsub">উত্তর জমা দিন</button></div><div id="lres"></div></div>';
+ h+='<div class="row"><button class="btn ghost sm" id="lnext">আরেকটি সেট</button><a class="btn ghost sm" href="#/practice">আজকের প্র্যাক্টিস</a></div>';
+ h+='</div>';
+ app.innerHTML=h;
+ var qs=[{q:set.r1.gist,o:set.r1.opts,a:set.r1.a}].concat(set.r1.d||[]);
+ var ans={};
+ $("#lq").innerHTML=qs.map(function(q,i){return '<div class="q" data-i="'+i+'"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map(function(o,j){return '<button class="opt" data-i="'+i+'" data-j="'+j+'">'+esc(o)+'</button>'}).join('')+'</div>'}).join('');
+ app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var i=b.dataset.i;app.querySelectorAll('.opt[data-i="'+i+'"]').forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");ans[i]=+b.dataset.j}});
+ function speak(slow){
+  var st=$("#audState");st.textContent=slow?"ধীরে চলছে…":"চলছে…";
+  try{speechSynthesis.cancel()}catch(e){}
+  var u=new SpeechSynthesisUtterance(set.r1.say);u.lang="en-GB";u.rate=slow?0.72:0.95;
+  var bar=$("#audProg");bar.style.width="0%";
+  var t0=Date.now(),dur=set.r1.say.split(/\s+/).length*380;
+  var iv=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/dur*100);bar.style.width=p+"%";if(p>=100){clearInterval(iv);st.textContent="শেষ"}},120);
+  u.onend=function(){clearInterval(iv);bar.style.width="100%";st.textContent="শেষ"};
+  speechSynthesis.speak(u);
+ }
+ $("#play1").onclick=function(){speak(false)};
+ $("#slow1").onclick=function(){speak(true)};
+ $("#stop1").onclick=function(){try{speechSynthesis.cancel()}catch(e){};$("#audState").textContent="থামানো হয়েছে"};
+ $("#lsub").onclick=function(){
+  if(Object.keys(ans).length<qs.length){$("#lres").innerHTML='<div class="note">সব প্রশ্নের উত্তর দিন।</div>';return}
+  var c=0;
+  qs.forEach(function(q,i){
+   var box=app.querySelector('.q[data-i="'+i+'"]');
+   box.querySelectorAll(".opt").forEach(function(b,j){if(j===q.a)b.classList.add("right");else if(ans[i]===j)b.classList.add("wrong")});
+   if(ans[i]===q.a)c++;
+  });
+  var pct=Math.round(c/qs.length*100);
+  $("#lres").innerHTML='<div class="res '+(pct>=70?"pass":"fail")+'">'+(pct>=70?"✅ ভালো! ":"আবার শুনে চেষ্টা করুন। ")+c+'/'+qs.length+' ('+pct+'%)</div><p class="muted small">সঠিক উত্তরগুলো সবুজ দেখানো হয়েছে। রেকর্ডিং আবার শুনে মিলিয়ে নিন।</p>';
+  S.lsIdx=si+1;S.listen={best:Math.max((S.listen&&S.listen.best)||0,pct)};save(S);logAct(1);
+ };
+ $("#lnext").onclick=function(){S.lsIdx=si+1;save(S);V.listen()};
+};
+
+
 function route(){
  document.body.classList.remove("livemode");if(window._lk)document.removeEventListener("keydown",window._lk);
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
  (V[name]||V.home)(p[1]);emojify(document.body);
- var SHELL={dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
+ var SHELL={listen:1,dashboard:1,courses:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
  document.body.classList.toggle("app-shell",!!SHELL[name]);
  if(!SHELL[name])document.body.classList.remove("side-open");
  document.querySelectorAll("#nav a,#bottomnav a,#side a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#/"+name)});

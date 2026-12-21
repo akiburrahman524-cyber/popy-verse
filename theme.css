@@ -466,3 +466,8 @@ body>main{flex:1 0 auto}
 body>footer{margin-top:auto}
 body.livemode{display:block}
 @media(max-width:860px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* listening practice */
+.aud-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.aud-bar{flex:1;min-width:120px;height:8px}
+.aud-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
