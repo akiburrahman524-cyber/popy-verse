@@ -251,3 +251,25 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
 .empty-ic{font-size:2.4rem;margin-bottom:6px}
 .empty h3{margin:.2em 0}
 .empty .row{justify-content:center}
+
+/* ===== motion layer: restrained, under 300ms, never blocks a tap ===== */
+@keyframes a1-fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes a1-fade{from{opacity:0}to{opacity:1}}
+@keyframes a1-pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+#app{animation:a1-fade 180ms ease-out both}
+#app.view-enter{animation:a1-fade-up 220ms cubic-bezier(.22,.61,.36,1) both}
+.card,.panel,.stat,.lcard,.vcard,.qcard,.cont{will-change:transform,opacity}
+.motion-in{animation:a1-fade-up 240ms cubic-bezier(.22,.61,.36,1) both}
+.player-wrap:not([hidden]){animation:a1-pop 200ms ease-out both}
+.bar i,.cbar i{transition:width 420ms cubic-bezier(.22,.61,.36,1),height 420ms cubic-bezier(.22,.61,.36,1)}
+.opt{transition:border-color 140ms,background 140ms,transform 120ms,box-shadow 140ms}
+.opt:active{transform:scale(.995)}
+.btn{transition:transform 140ms,box-shadow 140ms,background 140ms}
+.btn:active{transform:translateY(1px) scale(.995)}
+#nav a,.bottomnav a,.tabs button{transition:background 160ms,color 160ms,transform 160ms}
+.bottomnav a:active{transform:scale(.94)}
+.tl .it,.msg{transition:opacity 220ms,transform 220ms}
+@media(prefers-reduced-motion:reduce){
+  #app,#app.view-enter,.motion-in,.player-wrap:not([hidden]){animation:none!important}
+  .bar i,.cbar i,.opt,.btn,#nav a,.bottomnav a,.tabs button{transition:none!important}
+}
