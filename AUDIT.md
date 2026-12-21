@@ -39,6 +39,8 @@ Repo: https://github.com/akiburrahman524-cyber/popy-verse
 | Motion | route change to first frame: 36 ms normal, 13–15 ms at 6× CPU throttle | animations capped at 240 ms, reduced-motion honoured |
 | Interactions | bookmark save/persist, vocab search, planner goal, FAQ, quiz submit, camera start, mic toggle, Jitsi room load, timer | all pass |
 | Video classroom | feed read from the channel, grid, in-page player, empty and offline states | player verified with a stubbed feed; channel has no public video yet |
+| Full-height shell | 10 routes x 4 viewports (1440x900, 1920x1080, 2560x1440, 390x844) | sidebar spans the viewport on every route that has one; footer never overlaps content (worst case 0px gap); footer clears the phone bottom bar by 10px |
+| Tap targets | 4 routes x 4 widths x light/dark, 32 combinations | buttons and breadcrumbs at least 44px after the fix; only inline text links stay smaller |
 
 ## Known gaps (honest)
 
@@ -51,6 +53,9 @@ Repo: https://github.com/akiburrahman524-cyber/popy-verse
 7. The video classroom shows its empty state until the channel publishes.
 8. Dark mode is still built on an inverted-colour layer for the older pages rather than a full dark token set.
 9. The home page is still the old-style landing; only the app pages have the new shell.
+10. Dark mode is an inverted-colour layer, so photographs and the logo invert back to normal only where a rule excludes them. It is readable everywhere but not a hand-tuned dark palette.
+11. Listening practice audio is the browser's own speech voice, not human recordings.
+12. There is no separate listening progress tracker; the dashboard number still comes from the mock test.
 
 ## Image credit
 
