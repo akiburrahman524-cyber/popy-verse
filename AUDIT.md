@@ -51,11 +51,10 @@ Repo: https://github.com/akiburrahman524-cyber/popy-verse
 5. Lesson, quiz, guide and mock content has not been checked by a teacher; the About page says so.
 6. Live practice needs a second person to join the room; nothing simulates a partner.
 7. The video classroom shows its empty state until the channel publishes.
-8. Dark mode is still built on an inverted-colour layer for the older pages rather than a full dark token set.
-9. The home page is still the old-style landing; only the app pages have the new shell.
-10. Dark mode is an inverted-colour layer, so photographs and the logo invert back to normal only where a rule excludes them. It is readable everywhere but not a hand-tuned dark palette.
-11. Listening practice audio is the browser's own speech voice, not human recordings.
-12. There is no separate listening progress tracker; the dashboard number still comes from the mock test.
+8. The home page is still the old-style landing; only the app pages have the new shell.
+9. Dark mode is an inverted-colour layer, so photographs and the logo invert back to normal only where a rule excludes them. It is readable everywhere but not a hand-tuned dark palette.
+10. Listening practice audio is the browser's own speech voice, not human recordings.
+11. There is no separate listening progress tracker; the dashboard number still comes from the mock test.
 
 ## Image credit
 
