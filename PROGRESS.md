@@ -27,6 +27,15 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Design system: 40 style.css rules that theme.css fully redefined were deleted, so there is one source for those components.
 - Tap targets: small buttons, breadcrumbs and level tabs at 44px.
 
+## Checkout (test mode), built and held
+
+- `functions/api/_payments.js`: one provider interface (`create`, `verify`, `id`) with a working `test` provider and a written but disabled `sslcommerz` adapter that reads its keys from env and refuses to run without them. `PAY_PROVIDER` selects one.
+- `functions/api/checkout/[[path]].js`: `create`, `callback`, `status`, `orders`, and a local test gateway page. Orders are scoped to the signed-in user; a paid callback enrolls the course; a failed or canceled callback leaves the account untouched.
+- `functions/api/_store.js`: order store behind one interface, `memory` for test mode and `d1` for the real tables.
+- `db/migrations/002_orders.sql`: orders and enrollments tables. **Written, not applied. Waiting for approval.**
+- Frontend: `#/buy` purchase page with test-mode banner, order status and receipt; receipts block on the dashboard; `prices.js` now ৳ ১৫,০০০ in Bangla numerals with a purchase link.
+- Verified on the dev preview: bad signature on the test gateway returns 400, unauthenticated create returns 401, the purchase page renders at 390 with no sideways scroll and no console errors. End-to-end purchase cannot run until the preview environment has the D1 binding, because sign-in needs the database.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
