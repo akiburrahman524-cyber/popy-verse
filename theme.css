@@ -65,7 +65,7 @@ a.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color
 .opt.sel{border-color:var(--head);background:#EEF3FA}
 .opt.right{border-color:#0E8F81;background:#E7F8F5}
 .opt.wrong{border-color:#C0392B;background:#FDECEA}
-.bar{height:10px;background:#E6ECF4;border-radius:99px}
+.bar{height:10px;background:var(--line);border-radius:99px}
 .bar i{background:linear-gradient(90deg,var(--teal),var(--amber))}
 .res{border-radius:16px}
 .res.pass{background:#E7F8F5;color:#0A6B60}
@@ -696,3 +696,10 @@ html[data-theme=dark] body.app-shell .top .brand b{color:#fff}
 html[data-theme=dark] .side-scrim{background:rgba(0,0,0,.6)}
 /* dark: the amber "not provided yet" placeholder is unreadable on a dark panel */
 html[data-theme=dark] .notset{color:#F2C879}
+
+/* dark: small surfaces that were drawn light on purpose in the light theme */
+html[data-theme=dark] .tag{background:#1D2C46;color:#CBD9EA}
+html[data-theme=dark] .tag.done{background:#0F3B37;color:#7FE7D8}
+html[data-theme=dark] .tag.soon{background:#3A2C10;color:#F5D08A}
+html[data-theme=dark] .tag.red{background:#3A1A1A;color:#F3B4B4}
+html[data-theme=dark] .note{background:#241E10;border-color:#5A4A22;color:#F2D79A}
