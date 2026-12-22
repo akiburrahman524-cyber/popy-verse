@@ -703,3 +703,25 @@ html[data-theme=dark] .tag.done{background:#0F3B37;color:#7FE7D8}
 html[data-theme=dark] .tag.soon{background:#3A2C10;color:#F5D08A}
 html[data-theme=dark] .tag.red{background:#3A1A1A;color:#F3B4B4}
 html[data-theme=dark] .note{background:#241E10;border-color:#5A4A22;color:#F2D79A}
+
+/* Phones: a four or five column table cannot fit 390px. Each row becomes a
+   card and every cell keeps its column name, so nothing wraps into a
+   two-letter sliver and the action button gets a full-width target. */
+@media(max-width:560px){
+  .tbl.stack thead{display:none}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack td{display:block;width:100%}
+  .tbl.stack tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow-sm)}
+  .tbl.stack tr:last-child{margin-bottom:0}
+  .tbl.stack td{border:0;padding:6px 0;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;font-size:.95rem}
+  .tbl.stack td+td{border-top:1px dashed var(--line)}
+  .tbl.stack td::before{content:attr(data-label);color:var(--mute);font-size:.84rem;flex:none}
+  .tbl.stack td:first-child{display:block;padding:0 0 8px;font-size:1.02rem;line-height:1.45}
+  .tbl.stack td:first-child::before{display:none}
+  .tbl.stack td:last-child{justify-content:stretch;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+  .tbl.stack td:not([data-label])::before{display:none}
+  .panel.tblpanel{background:transparent;border:0;box-shadow:none;padding:0}
+  .panel.tblpanel h3{margin:0 0 10px}
+  .tbl.stack td:last-child .btn{width:100%;justify-content:center;text-align:center}
+}
