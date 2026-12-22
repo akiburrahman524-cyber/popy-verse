@@ -327,7 +327,7 @@ V.me=function(skip){
  var h='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1>';
  if(AU){h+='<div class="panel" style="margin-bottom:18px"><p><b>স্টুডেন্ট আইডি:</b> '+esc(AU.code||"...")+' · <b>লগইন:</b> '+esc(AU.login)+(AU.dn?' · '+esc(AU.dn):'')+'</p><p style="color:var(--mute)"><span id="syncSt"></span> আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।</p><button class="btn ghost sm" id="lo">লগআউট</button></div>'}
  else h+='<div class="note" style="margin-bottom:18px">লগইন করলে অগ্রগতি আপনার নামে সেভ থাকবে ও যেকোনো ফোন থেকে দেখা যাবে। <a href="#/login"><b>লগইন</b></a> · <a href="#/login/new"><b>নতুন অ্যাকাউন্ট</b></a></div>';
- h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
+ h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel" id="meProg"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
  L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
  h+='</table><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'🟢 পাস':'🔴 ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'🔴 এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div>';
  h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>'+(c.id==='a1-live'?a1PriceTag():'<b>'+esc(c.price)+'</b>')+'</p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
@@ -514,6 +514,20 @@ var syncOK=null;function setSt(){
  if(!line){line=document.createElement("div");line.className="saveline";line.setAttribute("role","status");host.prepend(line)}
  line.textContent=txt;
 }
+// the student's own copy is still on screen when a load fails, so say quietly that it may be stale
+var pullFailed=false;
+function setPullNote(failed){
+ pullFailed=!!failed;
+ document.querySelectorAll(".pullnote").forEach(function(e){e.remove()});
+ if(!pullFailed||!AU)return;
+ var host=document.getElementById("meProg")||document.querySelector(".ringcard")||document.querySelector(".stats")||document.querySelector(".dashwrap");
+ if(!host)return;
+ var line=document.createElement("p");
+ line.className="pullnote";
+ line.setAttribute("role","status");
+ line.textContent=T("অগ্রগতি এখন আনা গেল না, তাই যা দেখছেন তা পুরোনো হতে পারে।","Progress could not be loaded just now, so what you see may not be the latest.");
+ host.insertAdjacentElement(host.id==="meProg"?"afterbegin":"afterend",line);
+}
 function pull(){return tok().then(function(t){return Promise.all([api("/rest/v1/profiles?select=student_code,display_name,role&id=eq."+AU.uid,{},t),api("/rest/v1/progress?select=course,item,done,score,total&user_id=eq."+AU.uid,{},t)])}).then(function(r){
  var p=r[0][0];if(p){AU.code=p.student_code;AU.dn=p.display_name||"";AU.role=p.role;saveAu()}
  r[1].forEach(function(x){var m=x.item.split(":");
@@ -522,7 +536,8 @@ function pull(){return tok().then(function(t){return Promise.all([api("/rest/v1/
   else if(x.course==="pref"&&x.item==="theme"){applyTheme(x.done)}
   else if(x.course==="pref"&&x.item==="lang"){if(window.popySetLang)window.popySetLang(x.done?"en":"bn",true)}
   else if(x.item==="mock"&&!S.mock){S.mock={pass:x.done,sp:x.score||0,li:x.total||0,date:""};if(x.done)S.mockPass=true}});
- save(S)})}
+ save(S);setPullNote(false)}).catch(function(e){setPullNote(true);throw e})}
+
 function applyTheme(d){if(d)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("popy_theme",d?"dark":"light")}catch(e){}}
 function freshS(){S={lessons:{},sp:{},unl:{},mock:null,streak:{n:0,d:""},name:""};try{localStorage.setItem("popy",JSON.stringify(S))}catch(e){}}
 V.login=function(){
@@ -995,7 +1010,7 @@ function route(){
  document.body.classList.remove("livemode");if(window._lk)document.removeEventListener("keydown",window._lk);
  narr++;if("speechSynthesis" in window)speechSynthesis.cancel();clearInterval(tmr);
  var p=location.hash.replace(/^#\/?/,"").split("/"),name=p[0]||"home";
- (V[name]||V.home)(p[1]);emojify(document.body);wrapTables();
+ (V[name]||V.home)(p[1]);emojify(document.body);wrapTables();if(pullFailed)setPullNote(true);
  var SHELL={listen:1,dashboard:1,courses:1,buy:1,course:1,admin:1,topics:1,practice:1,results:1,profile:1,help:1,quiz:1,planner:1,vocab:1,bookmarks:1,classroom:1,session:1,lesson:1,guide:1,mock:1,certificate:1,a1:1,a2:1};
  document.body.classList.toggle("app-shell",!!SHELL[name]);
  if(!SHELL[name])document.body.classList.remove("side-open");
