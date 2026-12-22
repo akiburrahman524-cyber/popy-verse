@@ -604,3 +604,18 @@ page shows the price and the offer, a disabled button reading "পেমেন�
 and nothing to pay into: no bKash number, no account name, no steps. Clicking
 the disabled button does nothing. Commits `c8fd984`, `c6af0bb`, `794ef3d`,
 `ba1b916`.
+
+## 22 Dec, 9pm: the first video is live, and the card had a defect
+
+The channel published its first video at 9pm: "A1 Life Skills পরীক্ষা আসলে কী?
+৪ ধাপ, ২০ মিনিট, পাস বা ফেল | UK Spouse Visa", id `fkhMIyKzy8M`. `/api/videos`
+returns it on both the live domain and the preview, the classroom grid shows one
+card with the right title and the Bengali date, and tapping it opens the in-page
+player with the youtube-nocookie embed for that id.
+
+The card itself was broken: `.vthumb img{width:100%;height:100%}` also stretched
+the play badge, so the badge covered the whole thumbnail and a student saw a flat
+blue tile instead of the video's own picture. Scoped the rule to the thumbnail
+image and gave the badge a 56px size. Fixed and verified on the preview at 390
+and 1440; production still shows the old card because production is frozen.
+Commit `3889852`.
