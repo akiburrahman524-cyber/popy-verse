@@ -405,3 +405,11 @@ is a card, the lesson name has the full width, and every other cell keeps its
 column name on the left with its value on the right. The button spans the card.
 At 1440 the tables are unchanged. No sideways scroll at 390 or 1440, and the
 stacked rows measure no contrast failures in either theme. Commit `75d7a5c`.
+
+## 22 Dec: the menu button's tap target
+
+The header is a flex row and the menu button was being squeezed: 42px wide on
+the pages that use the drawer and 35px on the speaking page, both against the
+44px the rest of the site holds to. It now keeps 44x44. Measured on the live
+preview at 320, 360 and 390 on four routes: one menu button per page, 44x44,
+no sideways scroll. Commit `05e791c`.
