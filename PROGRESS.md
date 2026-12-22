@@ -429,3 +429,28 @@ Otherwise the dashboard holds up: at 390 and 1440 in both themes there is no
 sideways scroll, no text under 4.5:1 (3:1 large), and every control is at least
 44px tall. All figures come from the student's own stored progress; a fresh
 visitor sees zeros and the "start here" panels, not sample scores.
+
+## 22 Dec: what a student sees with the network cut
+
+Every route below was loaded at 390 with all calls to `/api/`, `/rest/` and
+`/auth/` aborted, so each page had to render its own failure.
+
+Already right: the video classroom, the admin order list and the payment
+details each show a named error in the site's own state box with a working
+"try again", not a blank panel. The login form and the signed-out dashboard and
+progress pages need no network at all and render normally.
+
+One defect, fixed. On the buy page the price only comes from the payment call.
+When that call failed the page fell back to the list price and offered an
+enabled "create order · ৳১৫,০০০" button while the rest of the site was
+advertising the ৳১০,০০০ launch offer, so a student with a bad connection could
+read the offer as finished. The price line now says the price could not be
+loaded, the order button is disabled without an amount, and pressing "try
+again" restores the struck ৳১৫,০০০ and the ৳১০,০০০ offer and re-enables the
+button. Checked on the live preview by failing the call, then allowing it.
+Commit `3d707b1`.
+
+Still open, not fixed: a signed-in student whose progress load fails sees the
+copy already on the device with no notice that it may be stale; the save chip
+only reports failed saves, not failed loads. That needs a decision about how
+loud the notice should be, so it is written down rather than guessed at.
