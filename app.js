@@ -410,7 +410,12 @@ V.buy=function(){
    var after=t.after?esc(String(t.after).replace("{support}",sup||(t.notset||""))):"";
    var h='<div class="panel paypanel"><h3 style="margin-top:0">'+esc(t.title||T("টাকা পাঠানোর নিয়ম","How to send the money"))+'</h3>';
    if(!j.ready)h+='<div class="paywarn">'+T("পেমেন্টের তথ্য এখনো সম্পূর্ণ নয়, তাই এখন টাকা পাঠাবেন না। বাকি তথ্য যোগ হলেই এই পাতায় দেখা যাবে।","The payment details are not complete yet, so please do not send money now. They will appear here once they are added.")+'</div>';
-   if(!j.ready){box.innerHTML=h+'</div>';return}
+   if(!j.ready){
+    box.innerHTML=h+'</div>';
+    var bb0=document.getElementById("buyBtn");
+    if(bb0){bb0.disabled=true;bb0.textContent=T("পেমেন্ট এখনো চালু হয়নি","Payment is not open yet")}
+    return;
+   }
    h+='<p class="muted">'+esc(t.lead||"")+'</p><dl class="paydet">';
    h+=row(labels.amount||T("পরিমাণ","Amount"),'<b class="payamt">'+amt+'</b>');
    h+=row(labels.number||T("বিকাশ নম্বর","bKash number"),num?('<b>'+esc(num)+'</b> <button class="btn ghost sm paycopy" type="button">'+esc(t.copy||T("নম্বর কপি করুন","Copy number"))+'</button>'):'');
