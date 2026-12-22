@@ -382,3 +382,26 @@ language button's pattern: "Dark" in light mode, "Light" in dark mode, with a
 localised aria-label and title that says which way it switches. Checked at 320,
 360 and 390 in both themes and both languages: one menu button, no sideways
 scroll, label correct after a reload and after a language switch.
+
+## 22 Dec: the lesson page, first pass
+
+The recorder prints its own line under the buttons ("রেকর্ডিং শুধু আপনার
+ডিভাইসে থাকে, কোথাও আপলোড হয় না।"), and the lesson page printed a second,
+differently worded line right under it, so a student read the same reassurance
+twice in a row. The lesson page's copy is gone; the recorder keeps its own, so
+every page that mounts a recorder now shows one line. Commit `ff9f5db`.
+
+Measured on the live preview at 390 and 1440, light and dark: the lesson page
+has no sideways scroll, no text below 4.5:1 (3:1 large), and every button is at
+least 44px tall. The only controls under 44px are inline text links in the
+breadcrumb and the photo credit, which are exempt.
+
+## 22 Dec: the quiz and results tables on a phone
+
+At 390px the quiz centre squeezed five columns into 342px: lesson names broke
+over three and four lines, the "শুরু" button split into two, and the score
+columns showed a dash in a sliver. Under 560px both tables now stack: each row
+is a card, the lesson name has the full width, and every other cell keeps its
+column name on the left with its value on the right. The button spans the card.
+At 1440 the tables are unchanged. No sideways scroll at 390 or 1440, and the
+stacked rows measure no contrast failures in either theme. Commit `75d7a5c`.
