@@ -171,6 +171,27 @@ rule and lost four of its five columns.
 - Checked at 320, 390 and 1440: no clipped tables on results, no page-level
   sideways scroll anywhere.
 
+## Broken CSS block and tap targets (22 Dec, 12:00)
+
+While measuring tap targets I found that a block of style.css had been mangled,
+by my own style-dedupe commit (c7bddae). The brand lockup rules and the whole
+640px header media query were cut into fragments: a lost comment opener, a rule
+with "land{" where the media query should start, "#menuBght:26px}", and a stray
+"ma". Braces still balanced, so nothing complained, but the parser skipped ahead
+and swallowed the rules that followed, including the one that gives footer links
+a 44px tap height. Restored the block from the last good commit (a3f5b7b).
+
+Measured on a local server at 390 before and after: footer links were 19px tall
+and are now 44px. The phone header rules are back too.
+
+Also raised to 44px: the vocabulary listen and save buttons (42), the topic
+bank question save button (36), the category chips (40) and the dashboard week
+select (35). The "বিস্তারিত" style links were 19px and are now 44.
+
+Left as they are, deliberately: the two external links inside the exam-guide
+paragraph and the credits links in the footer's small print are inline links in
+running text, which is the one case the 44px rule does not cover.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

@@ -11,7 +11,7 @@ body{margin:0;font-family:"NS","NSB",system-ui,sans-serif;color:var(--ink);backg
 :lang(bn),.bn{font-family:"NSB","NS",sans-serif}
 h1,h2,h3{line-height:1.25;margin:0 0 .5em}
 h1,h2{font-family:"NSF","NSB",serif;letter-spacing:-.01em} h2{font-size:clamp(1.5rem,3vw,2.1rem)} h3{font-size:1.15rem;font-family:"NS","NSB"}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:99}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;z-index:99}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:10px 20px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:1.25rem;font-family:"NS"}
@@ -130,16 +130,19 @@ html[data-theme=dark] img,html[data-theme=dark] iframe,html[data-theme=dark] aud
 .wv-bar{height:8px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin:26px 0 12px}.wv-bar i{display:block;height:100%;background:var(--sun);transition:width .5s}
 .wv-ctl{display:flex;justify-content:space-between;align-items:center}
 @keyframes wvpop{}@keyframes wvfade{}
-#langBtn{font-size:.95rem;font-weight:700}with small secondary tagline underneath */
+#langBtn{font-size:.95rem;font-weight:700}
+/* brand lockup: name with small secondary tagline underneath */
 .brand{flex:0 0 auto}
 .brand-txt{display:flex;flex-direction:column;line-height:1.12;min-width:0}
 .brand b{white-space:nowrap}
-.brand-tag{font-size:.72rem;font-weight:600;color:var(--mute);land{font-size:1rem;gap:8px}
+.brand-tag{font-size:.72rem;font-weight:600;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
+@media(max-width:640px){
+  .top{flex-wrap:wrap;gap:8px 8px;padding:8px 12px}
+  .brand{font-size:1rem;gap:8px}
   .brand img{width:30px;height:30px}
   .brand-tag{font-size:.6rem}
-  #langBtn,#themeBtn{maborder-radius:9px}
-  #menuBght:26px}
-  #langBtn,#themeBtn{font-size:.78rem;padding:5px 8px}
+  #langBtn,#themeBtn{margin-left:0;font-size:.82rem;padding:6px 10px;border-radius:9px}
+  #menuBtn{font-size:1.35rem;padding:4px 6px}
 }
 /* Life Skills (popyverse): footer links 19px, header buttons 38px.
    Append to the end of style.css. */
