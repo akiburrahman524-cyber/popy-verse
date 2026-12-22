@@ -373,3 +373,12 @@ explanation 1.23:1, the "not provided yet" placeholder 2.9:1. After: no failure
 below 4.5:1 (3:1 large) in dark, and none in light across five routes.
 
 Separately, ordinary links were 3.99:1 on white in the light theme; now 5.81:1.
+
+## 22 Dec: theme control
+
+The theme button read "Dark" in both themes, so in dark mode it named the state
+rather than the action and gave no clue what a tap would do. It now follows the
+language button's pattern: "Dark" in light mode, "Light" in dark mode, with a
+localised aria-label and title that says which way it switches. Checked at 320,
+360 and 390 in both themes and both languages: one menu button, no sideways
+scroll, label correct after a reload and after a language switch.
