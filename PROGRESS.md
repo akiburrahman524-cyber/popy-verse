@@ -94,6 +94,10 @@ Translating those is content work that needs the owner's or a teacher's eye, not
 
 The dictionary itself already says its English lines are drafts for teacher review, and these are no different.
 
+## Dashboard layout bug (found while checking English)
+
+The weekly activity note was inside the chart's flex container, so it was laid out as a squeezed column beside the bars: one word per line in English, three cramped lines in Bengali. The chart block now closes before the note. Verified at 1440 in both languages: the note is full width under the chart, and the second row of cards (Today's goal, Speaking, Listening, Next live practice) is fully visible at 1440x900 instead of being pushed below the fold.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
