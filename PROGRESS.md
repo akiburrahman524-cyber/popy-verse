@@ -353,3 +353,23 @@ The owner's screenshot review found two defects in the offer card.
    is opened (lesson, quiz, mock, buy, admin and the rest of the skip list).
    Measured at 390 and 1440: band starts at the header's bottom edge, nothing
    else renders over it, no sideways scroll, CTA 44px, close 30-32px.
+
+## 22 Dec: the badge, and dark mode rebuilt
+
+The offer badge drew its text at a fixed size in a 96-unit square; the Bengali
+font pushed the number to the tile edge and dropped the caption below the tile.
+Both lines are now pinned inside the tile and the caption is "ছাড়".
+
+Dark mode was not a dark theme: the page, photographs included, went through a
+colour-inversion filter, so the hero photo turned into daylight, amber turned
+brown, and light surfaces stayed light under pale text. It is now a token
+palette with no filter: page #0B1526, cards #0F1B30, borders #243552, text
+#D9E4F1, headings #EDF3FA, secondary #A3B4CB, links #5BD9C9.
+
+`contrast-audit.mjs` walks every visible text node on 17 routes at 390 and 1440
+and compares it with its real background. Before: the home heading 1.07:1, the
+phone-width header brand 1.01:1, card body 2.46:1, lesson list 2.12:1, lesson
+explanation 1.23:1, the "not provided yet" placeholder 2.9:1. After: no failure
+below 4.5:1 (3:1 large) in dark, and none in light across five routes.
+
+Separately, ordinary links were 3.99:1 on white in the light theme; now 5.81:1.
