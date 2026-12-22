@@ -629,7 +629,9 @@ function weekChart(week,emptyText,mini,emptyEN){
  var max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
  var total=week.reduce(function(a,b){return a+b.n},0);
  var lab=week.map(function(d){return dname(d.d)+" "+d.n}).join(", ");
- var h='<div class="chart weekchart"><div class="cbars" role="img" aria-label="'+T("সাত দিনের কার্যক্রম: ","Activity over seven days: ")+lab+'">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.max(6,Math.round(d.n/max*100)):0)+'%" title="'+dname(d.d)+': '+d.n+'"></i></div>'}).join('')+'</div><div class="cdays" aria-hidden="true">'+week.map(function(d){return '<span'+(mini?' class="mini" title="'+dname(d.d)+'"':'')+'>'+dname(d.d,mini)+'</span>'}).join('')+'</div></div>';
+ // an empty week draws no plot: a 96px band with seven dashed baselines says nothing
+ var plot=total?'<div class="cbars" role="img" aria-label="'+T("সাত দিনের কার্যক্রম: ","Activity over seven days: ")+lab+'">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.max(6,Math.round(d.n/max*100)):0)+'%" title="'+dname(d.d)+': '+d.n+'"></i></div>'}).join('')+'</div>':'';
+ var h='<div class="chart weekchart'+(total?'':' noact')+'">'+plot+'<div class="cdays'+(total?'':' noact')+'"'+(total?' aria-hidden="true"':'')+'>'+week.map(function(d){return '<span'+(mini?' class="mini" title="'+dname(d.d)+'"':'')+'>'+dname(d.d,mini)+'</span>'}).join('')+'</div></div>';
  h+=total?'<p class="muted small">'+T("মোট: ","Total: ")+total+T(" কার্যক্রম"," activities")+'</p>':'<p class="muted small">'+esc(isEN()?(emptyEN||"No activity yet."):(emptyText||"কোনো কার্যক্রম নেই।"))+'</p>';
  return h;
 }

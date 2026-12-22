@@ -729,3 +729,7 @@ html[data-theme=dark] .note{background:#241E10;border-color:#5A4A22;color:#F2D79
 /* the two menu buttons were squeezed by the header flex row: 42px and 35px
    wide, under the 44px tap target the rest of the site holds to */
 #menuBtn,#sideBtn{flex:0 0 auto;min-width:44px;min-height:44px;justify-content:center;text-align:center}
+
+/* an empty week: no plot band, the day row sits straight under the heading */
+.chart.weekchart.noact{margin:4px 0 2px}
+.weekchart .cdays.noact{margin-bottom:2px}
