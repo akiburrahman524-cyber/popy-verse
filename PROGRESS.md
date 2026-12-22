@@ -503,3 +503,13 @@ receipts now follow the language, the default retry button does too, and the
 receipts message says "check your connection" for a network failure and keeps
 the login wording only for a 401/403. Verified at 390 in both languages with
 `/api` and the database cut. Commit `bc586d2`.
+
+## 22 Dec: tap targets at 44, and a 320 sweep
+
+Every route was checked at 320 for sideways scroll: 29 routes, none overflows.
+A tap-target pass at 390 found two real misses: the help FAQ rows were 36px
+tall, and the lesson links inside the progress table were 22px tall. The FAQ
+rows are now 44px with a teal chevron that turns when the answer opens, and the
+lesson links got a 44px tap area without moving the rows. What is left is
+inline text links (the back link above a lesson, the two links in the guide)
+and the keyboard-only skip link, which are fine to leave. Commit `tap44`.
