@@ -694,3 +694,5 @@ body.app-shell .promo{margin-left:250px}
 html[data-theme=dark] body.app-shell .top{background:rgba(11,21,38,.96);border-bottom:1px solid var(--line)}
 html[data-theme=dark] body.app-shell .top .brand b{color:#fff}
 html[data-theme=dark] .side-scrim{background:rgba(0,0,0,.6)}
+/* dark: the amber "not provided yet" placeholder is unreadable on a dark panel */
+html[data-theme=dark] .notset{color:#F2C879}
