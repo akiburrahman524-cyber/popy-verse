@@ -1001,6 +1001,7 @@ try{new MutationObserver(wrapTables).observe(document.getElementById("app"),{chi
 var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
 window.popyLangChanged=function(){
  sync();
+ try{themeLabel()}catch(e){}
  // Redraw the page you are on so the switch is complete in both directions.
  // Interactive views (a lesson in progress, a quiz, the mock, the recorder) are
  // left alone: redrawing them would throw away work in progress.
@@ -1008,7 +1009,18 @@ window.popyLangChanged=function(){
  var SAFE={home:1,dashboard:1,courses:1,a1:1,a2:1,guide:1,topics:1,practice:1,results:1,planner:1,vocab:1,bookmarks:1,certificate:1,classroom:1,buy:1,course:1,admin:1,profile:1,help:1,privacy:1,about:1,login:1};
  if(SAFE[name]){try{route()}catch(e){}}
 };
-$("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}sync()};
+function themeLabel(){
+ // the button says what pressing it does, like the language button does
+ var b=$("#themeBtn");if(!b)return;
+ var dark=document.documentElement.getAttribute("data-theme")==="dark";
+ var en=!!(window.popyLang&&window.popyLang()==="en");
+ b.textContent=dark?"Light":"Dark";
+ var lbl=dark?(en?"Switch to light mode":"লাইট মোডে যান"):(en?"Switch to dark mode":"ডার্ক মোডে যান");
+ b.setAttribute("aria-label",lbl);b.title=lbl;
+}
+window.popyThemeLabel=themeLabel;
+$("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}themeLabel();sync()};
+themeLabel();
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 var sb=$("#sideBtn");
 function closeSide(returnFocus){
