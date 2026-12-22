@@ -570,3 +570,19 @@ with 8/8 and 6/6 stores pass true, a run with 0/8 stores pass false, and both
 carry the line that this is practice, not the official test, and that the
 teacher decides the final result. Each attempt adds one row to the history.
 Script: `engine-mock.mjs`.
+
+## 22 Dec: cutover plan, and the certificate gate
+
+`CUTOVER.md` is in the repository: the gates only the owner can clear, the
+pre-flight scripts to run on the preview, the database steps with their export
+and rollback, the merge, the smoke test list in the order to do it, and the
+rollback route at each step. It also names the thing nobody has checked yet:
+which D1 database the dev preview is bound to. If it is the production one, the
+QA accounts and rows from today are in production data and have to be cleaned
+before the merge.
+
+Certificate, checked at 390: an unfinished student gets no certificate and a
+sentence saying what is missing (lessons done and mock passed); a finished
+student gets the certificate with its ID and the line that it is a completion
+certificate from this site and not an official IELTS, UKVI, IDP or British
+Council document. Script: `certcheck.mjs`.
