@@ -502,4 +502,4 @@ loading states on the video classroom, the admin orders page and the dashboard
 receipts now follow the language, the default retry button does too, and the
 receipts message says "check your connection" for a network failure and keeps
 the login wording only for a 401/403. Verified at 390 in both languages with
-`/api` and the database cut. Commit `states-lang`.
+`/api` and the database cut. Commit `bc586d2`.
