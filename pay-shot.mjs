@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const B='https://dev.a1ieltslifeskills.pages.dev';
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const ctx=await br.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:390,height:1200});
+await p.evaluateOnNewDocument(()=>localStorage.setItem('popy_welcome_seen','1'));
+await p.goto(B+'/#/buy',{waitUntil:'domcontentloaded',timeout:30000});
+await new Promise(x=>setTimeout(x,3000));
+const el=await p.$('.paypanel');
+await el.screenshot({path:'/tmp/PAY-390.png'});
+console.log(JSON.stringify(await p.evaluate(()=>{const r=document.querySelector('.paypanel').getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)}})));
+await br.close();

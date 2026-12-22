@@ -334,3 +334,22 @@ console errors. So the button is not merely enabled, it works.
 ## Rules in force
 
 Never fabricate progress, scores or certificates. No paid service. No framework migration. Do not present A2 or B1 as complete. Keep the IELTS no-affiliation line visible.
+
+## 22 Dec, later: header duplicate and the offer card
+
+The owner's screenshot review found two defects in the offer card.
+
+1. Two hamburger buttons in the header at phone width. `#sideBtn` (opens the
+   app drawer) was shown at every width up to 1024px, while `#menuBtn` (the
+   nav dropdown) appears up to 860px, so both drew on the home page. `#sideBtn`
+   now only shows where the drawer actually exists (`body.app-shell`), which is
+   the same set of pages that already hide `#menuBtn`. Measured: exactly one
+   hamburger on 10 routes at 390px (menuBtn on home, sideBtn on app pages) and
+   none at 1440 where the nav is visible.
+
+2. The floating card covered the level cards' text. It is no longer a floating
+   card: it is a strip in the page flow directly under the header, so nothing
+   can sit underneath it. It also leaves the page when a route it must not cover
+   is opened (lesson, quiz, mock, buy, admin and the rest of the skip list).
+   Measured at 390 and 1440: band starts at the header's bottom edge, nothing
+   else renders over it, no sideways scroll, CTA 44px, close 30-32px.

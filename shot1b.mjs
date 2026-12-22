@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const B='https://dev.a1ieltslifeskills.pages.dev';
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const ctx=await br.createBrowserContext(); const p=await ctx.newPage();
+await p.setViewport({width:390,height:2350,deviceScaleFactor:1});
+await p.evaluateOnNewDocument(()=>localStorage.setItem('popy_welcome_seen','1'));
+await p.goto(B+'/#/buy',{waitUntil:'domcontentloaded',timeout:30000});
+await new Promise(x=>setTimeout(x,3200));
+console.log('h',await p.evaluate(()=>document.documentElement.scrollHeight));
+await p.screenshot({path:'/downloads/student-buy-390.png'});
+await br.close();
