@@ -74,6 +74,11 @@ Last updated: 22 December 2026, 04:35 (+08).
 - Daily practice can be repeated: seven day chips above the first panel (today back to six days ago). Picking a day re-seeds the sentence, topic and listening set for that date and the heading shows the date. Verified: today's sentence and the one from two days ago differ, the active chip follows the choice, no console errors.
 - Both are device-local, like the rest of the saved data, and the Saved page says so.
 
+## Regression sweep on the preview (22 Dec, 08:23)
+
+- 31 routes at 390 and 1440, 62 checks: zero issues. Every route renders exactly one h1 with real content, zero sideways scroll, zero JavaScript errors, zero console errors (other than expected resource 404s on the preview, which has no database).
+- Speaking recorder re-checked on the preview after the lesson page changes: mounts, records, pauses ("চালিয়ে যান"), stops, saves one take, and the new save-lesson button is present beside it.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
