@@ -106,7 +106,7 @@ async function status(request, env) {
   const o = await st.get(id);
   if (!o || o.user_id !== u.id) return json({ error: 'not_found' }, 404);
   const en = await st.enrollments(u.id);
-  return json({ order: { id: o.id, course: o.course, amount: o.amount, currency: o.currency, status: o.status, created_at: o.created_at, paid_at: o.paid_at }, enrolled: en.some(e => e.course === o.course), store: st.mode });
+  return json({ order: { id: o.id, course: o.course, amount: o.amount, base_amount: o.base_amount, discount_amount: o.discount_amount, currency: o.currency, status: o.status, created_at: o.created_at, paid_at: o.paid_at }, enrolled: en.some(e => e.course === o.course), store: st.mode });
 }
 
 async function orders(request, env) {
@@ -114,7 +114,7 @@ async function orders(request, env) {
   if (!u) return json({ error: 'sign_in_required' }, 401);
   const st = store(env);
   const list = await st.listForUser(u.id);
-  return json({ orders: list.map(o => ({ id: o.id, course: o.course, amount: o.amount, currency: o.currency, status: o.status, created_at: o.created_at, paid_at: o.paid_at })), store: st.mode });
+  return json({ orders: list.map(o => ({ id: o.id, course: o.course, amount: o.amount, base_amount: o.base_amount, discount_amount: o.discount_amount, currency: o.currency, status: o.status, created_at: o.created_at, paid_at: o.paid_at })), store: st.mode });
 }
 
 // A local stand-in for the provider's hosted page. Test money only.
@@ -189,7 +189,7 @@ async function allOrders(request, env) {
   if (!(await isAdmin(env, u.id))) return json({ error: 'not_allowed' }, 403);
   const st = store(env);
   if (st.mode === 'd1') {
-    const r = await env.DB.prepare('SELECT id,user_id,course,amount,status,created_at,paid_at,marked_by FROM orders ORDER BY created_at DESC LIMIT 100').all();
+    const r = await env.DB.prepare('SELECT id,user_id,course,amount,base_amount,discount_amount,status,created_at,paid_at,marked_by,marked_at FROM orders ORDER BY created_at DESC LIMIT 100').all();
     return json({ orders: r.results || [], store: st.mode });
   }
   return json({ orders: [], store: st.mode, note: 'memory store lists only the signed-in student' });

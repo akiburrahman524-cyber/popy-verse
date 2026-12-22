@@ -1,0 +1,21 @@
+import { spawn } from 'node:child_process';
+import puppeteer from 'puppeteer-core';
+const B='http://127.0.0.1:8817';
+const srv=spawn('npx',['--yes','wrangler@3.114.0','pages','dev','.','--port','8817','--ip','127.0.0.1','--d1','DB','--binding','AUTH_SECRET=devsecret123','--binding','PAY_PROVIDER=manual','--binding','PAY_STORE=d1','--binding','PAY_CONFIG={"number":"+880 1700 000000"}','--persist-to','/tmp/wrstate3'],{cwd:process.cwd(),stdio:'ignore'});
+for(let i=0;i<45;i++){try{if((await fetch(B+'/')).status===200)break}catch{}await new Promise(r=>setTimeout(r,1000))}
+const post=(p,b,h={})=>fetch(B+p,{method:'POST',headers:{'content-type':'application/json',...h},body:JSON.stringify(b)});
+const S=await (await post('/auth/v1/signup',{email:`fu${Date.now()}@example.com`,password:'TestPass123',data:{login_name:'fui',display_name:'Fui'}})).json();
+const AU={uid:S.user.id,at:S.access_token,rt:S.refresh_token,exp:Date.now()+3000*1000,login:'fui',dn:'Fui',code:'A1LS-FUI',role:'student'};
+const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const p=await br.newPage(); await p.setViewport({width:390,height:900});
+const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,80))});
+await p.evaluateOnNewDocument((au)=>{localStorage.setItem('popy_welcome_seen','1');localStorage.setItem('popy_auth',JSON.stringify(au))},AU);
+await p.goto(B+'/#/buy',{waitUntil:'domcontentloaded',timeout:30000});
+await new Promise(x=>setTimeout(x,2000));
+console.log('1 button:',await p.evaluate(()=>{const b=document.querySelector('#buyBtn');return {text:b.textContent,disabled:b.disabled}}));
+await p.click('#buyBtn'); await new Promise(x=>setTimeout(x,2500));
+const st=await p.evaluate(()=>({hash:location.hash,order:(document.querySelector('.payrow:nth-child(6) dd')||{}).textContent,status:(document.querySelector('#orderBox')||{}).innerText}));
+console.log('2 after click:',JSON.stringify(st));
+await p.screenshot({path:'/tmp/FU-buy.png'});
+console.log('errs',errs.length?JSON.stringify(errs):'none');
+await br.close(); srv.kill(); process.exit(0);

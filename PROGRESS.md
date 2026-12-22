@@ -280,6 +280,27 @@ quiz or the mock test, and it remembers being closed. Verified: shown at 390 and
 1440, absent on #/buy and #/lesson/1, gone after closing and absent on reload and
 on a later page in the same browser.
 
+## Checkout calls were missing their sign-in token (22 Dec, 13:33)
+
+The purchase page, the order status box and the receipts were calling the API
+without the student's token, so every one of them came back 401. The button said
+"অর্ডার তৈরি করুন" and nothing happened; the status box said the order could not
+be found; the receipts function existed but was never even placed on a page,
+while the payment page promised the receipt would appear on the dashboard.
+
+- All three now go through the same authenticated call the rest of the app uses.
+- Receipts are on the dashboard for signed-in students, and stay hidden when there
+  is nothing to show.
+- Receipt and admin rows show the amount charged and, when there was one, the
+  discount behind it, so a transfer can be checked against what was due.
+- Order statuses read as words, not database values: অপেক্ষায় / পরিশোধিত /
+  বাতিল / হয়নি, and Pending / Paid / Canceled / Failed in English.
+
+Verified in a browser on a local server with a real session: the button is
+enabled, clicking it creates the order and moves to #/buy?order=ORD-…, and the
+dashboard then shows the receipt row "৳ ১০,০০০ / ছাড় ৳ ৫,০০০ / অপেক্ষায়".
+Zero console errors.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.
