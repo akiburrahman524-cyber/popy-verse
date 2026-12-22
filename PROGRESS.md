@@ -473,3 +473,13 @@ Separately, on the same panel the save chip and the sentence after it ran
 together in English ("Not saved, check your internetYour progress is saved…")
 because the translation pass rewrites that text node. The chip now has its own
 line. Commit `f034078`.
+
+## 22 Dec: one save chip, not three
+
+The save state was being said in up to three places at once: the header chip
+(desktop only), a page-level line at the top of the page, and a copy inside the
+student card on "আমার অগ্রগতি". On a phone that read as the same sentence
+twice on one screen. The page-level line is now the only owner: the card keeps
+its sentence about the account and drops the chip, and the header chip is gone.
+Verified with the save failing at 390 and 1440 in both themes and languages:
+one line, no repeats. Commit `1e2f2a4`.
