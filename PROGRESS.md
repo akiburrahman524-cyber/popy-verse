@@ -596,3 +596,11 @@ yet" where the account they were paying should be named. `ready` now needs all
 five details, the order endpoint refuses with `payment_not_open` otherwise, and
 the page hides the payment steps and disables the button while anything is
 missing. Before: `ready:true` with three `SET-ME` fields on the dev preview.
+
+Verified on the live dev preview: `/api/checkout/instructions` now returns
+`ready:false` (before: `ready:true` with three `SET-ME` fields), and the buy
+page shows the price and the offer, a disabled button reading "পেমেন্ট এখনো
+চালু হয়নি", the reason in the same amber-free style as the rest of the page,
+and nothing to pay into: no bKash number, no account name, no steps. Clicking
+the disabled button does nothing. Commits `c8fd984`, `c6af0bb`, `794ef3d`,
+`ba1b916`.
