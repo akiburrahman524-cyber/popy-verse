@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core';
 const B=process.argv[2]||'http://127.0.0.1:8825';
-const routes=['/','/dashboard','/courses','/topics','/practice','/quiz','/results','/mock','/certificate','/me','/buy','/planner','/vocab','/bookmarks','/profile','/help','/classroom','/a2','/lesson/1','/guide','/login','/live/1'];
+const routes=(process.argv[3]?process.argv[3].split(','):['/','/dashboard','/courses','/topics','/practice','/quiz','/results','/mock','/certificate','/me','/buy','/planner','/vocab','/bookmarks','/profile','/help','/classroom','/a2','/lesson/1','/guide','/login','/live/1']);
 const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
 const out={};
 for(const r of routes){
