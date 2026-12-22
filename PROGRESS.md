@@ -491,4 +491,4 @@ Typing a word that matches nothing left a blank page under the search box with
 Bengali only. The count and placeholder now follow the language, and a
 no-match line says "এই শব্দে কিছু পাওয়া গেল না। অন্য শব্দে খুঁজুন।" / "Nothing
 matched that word. Try another." It disappears again as soon as something
-matches. Verified at 390 in both languages. Commit `vocab-empty`.
+matches. Verified at 390 in both languages. Commit `5b51a6a`.
