@@ -586,3 +586,13 @@ sentence saying what is missing (lessons done and mock passed); a finished
 student gets the certificate with its ID and the line that it is a completion
 certificate from this site and not an official IELTS, UKVI, IDP or British
 Council document. Script: `certcheck.mjs`.
+
+## 22 Dec: the buy page refuses to take money into a placeholder
+
+The payment endpoint said `ready: true` whenever a bKash number was set, and the
+number was set while the institution name, address and support number were still
+`SET-ME`. A student could have created an order and been shown "not provided
+yet" where the account they were paying should be named. `ready` now needs all
+five details, the order endpoint refuses with `payment_not_open` otherwise, and
+the page hides the payment steps and disables the button while anything is
+missing. Before: `ready:true` with three `SET-ME` fields on the dev preview.

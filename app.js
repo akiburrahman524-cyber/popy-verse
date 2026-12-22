@@ -383,7 +383,7 @@ V.buy=function(){
  if(buyBtn)buyBtn.onclick=function(){
   var b=this;b.disabled=true;msg.textContent=T("অর্ডার তৈরি হচ্ছে…","Creating the order…");
   tok().then(function(t){return api("/api/checkout/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({course:"a1-live"})},t)}).then(function(j){
-   if(j.error){b.disabled=false;msg.textContent=j.error==="sign_in_required"?T("কিনতে আগে লগইন করুন।","Sign in first to buy."):T("অর্ডার তৈরি করা গেল না।","The order could not be created.");return}
+   if(j.error){b.disabled=false;msg.textContent=j.error==="sign_in_required"?T("কিনতে আগে লগইন করুন।","Sign in first to buy."):j.error==="payment_not_open"?T("পেমেন্ট এখনো চালু হয়নি, তাই অর্ডার নেওয়া যাচ্ছে না।","Payment is not open yet, so no order can be placed."):T("অর্ডার তৈরি করা গেল না।","The order could not be created.");return}
    if(j.redirect_url){location.href=j.redirect_url;return}
    if(j.order_id){location.hash="#/buy?order="+encodeURIComponent(j.order_id);return}
    b.disabled=false;msg.textContent=T("অর্ডার নম্বর পাওয়া গেল না।","No order number came back.");
@@ -419,7 +419,7 @@ V.buy=function(){
    h+=row(labels.order||T("অর্ডার নম্বর","Order number"),orderId?('<b>'+esc(orderId)+'</b>'):('<span class="muted small">'+esc(t.noorder||"")+'</span>'));
    if(sup)h+=row(labels.support||T("সাহায্য","Help"),esc(sup));
    h+='</dl>';
-   if(steps.length)h+='<ol class="paysteps">'+steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>';
+   if(steps.length&&j.ready)h+='<ol class="paysteps">'+steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>';
    if(after)h+='<p class="muted small">'+after+'</p>';
    h+='</div>';
    box.innerHTML=h;

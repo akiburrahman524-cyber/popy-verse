@@ -56,6 +56,10 @@ async function create(request, env) {
   const course = String(body.course || 'a1-live');
   const c = COURSES[course];
   if (!c) return bad('Unknown course', 400, 'error');
+  let payCfg = PAYCONFIG;
+  if (env.PAY_CONFIG) { try { payCfg = { ...PAYCONFIG, ...JSON.parse(env.PAY_CONFIG) }; } catch { /* keep the file config */ } }
+  if (!payReady(payCfg)) return json({ error: 'payment_not_open' }, 409);
+
   const price = priceAt(Date.now(), env);
 
   const p = provider(env);
@@ -203,14 +207,24 @@ async function entitlements(request, env) {
   return json({ courses: list.map(e => e.course) });
 }
 
+// An order may only be taken when every detail a student has to see before sending money is
+// filled in. A placeholder left as SET-ME would put a student in front of an account they
+// cannot identify, so it counts as not ready.
+function payReady(cfg) {
+  if (!cfg) return false;
+  const need = ['number', 'account_name', 'institution_name', 'institution_address', 'support'];
+  return need.every(k => {
+    const v = String(cfg[k] || '').trim();
+    return v && v.toUpperCase() !== 'SET-ME';
+  });
+}
+
 function instructions(request, env) {
   let cfg = PAYCONFIG;
   // An environment override is a patch on top of the file, not a replacement: setting only the
   // number must not wipe the instruction text or the names.
   if (env.PAY_CONFIG) { try { cfg = { ...PAYCONFIG, ...JSON.parse(env.PAY_CONFIG) }; } catch { /* keep the file config */ } }
   const p = priceAt(Date.now(), env);
-  // ready means: there is a bKash number to send to. Names and address may still be
-  // unset; the page shows those as "not provided yet" rather than leaving a gap.
-  const ready = !!(cfg && cfg.number && cfg.number !== 'SET-ME');
+  const ready = payReady(cfg);
   return json({ ...cfg, price: p, ready });
 }

@@ -19,9 +19,9 @@ Each gate blocks the step named beside it. None of these is an assumption.
 
 | Gate | Blocks | Why |
 | --- | --- | --- |
-| Institution name and address for the payment block | Step 5 | `functions/api/_payconfig.js` still has `SET-ME` for `institution_name` and `institution_address`. The page shows "not provided yet" to the student, which is honest but not launchable: a student sending money has to see who they are paying. |
+| Institution name and address for the payment block | Step 5 | `functions/api/_payconfig.js` still has `SET-ME` for `institution_name` and `institution_address`. Until they are filled the buy page refuses to create an order at all (see below), so a student cannot pay into a placeholder. |
 | Go-ahead on the orders migration | Step 4 | `002_orders.sql` creates the `orders` table. Without it the buy page cannot record an order. |
-| Support number | Step 5 | `support` is `SET-ME`. A student whose payment is not confirmed has nowhere to call. |
+| Support number | Step 5 | `support` is `SET-ME`, and it counts toward the same refusal: no support number, no orders. |
 | Teacher's review of the English | Step 6 | The site says the lessons are draft and unreviewed. Launching with that line is allowed, but the owner should decide knowingly. |
 | The 19 video ids | not blocking | The classroom and the lesson video slots fall back to "video coming" and say so. Content, not a blocker. |
 
@@ -30,51 +30,69 @@ Each gate blocks the step named beside it. None of these is an assumption.
 Must all be true before touching production. Every one of these has a script in
 the repository root.
 
-1. `node overflow320.mjs https://dev.a1ieltslifeskills.pages.dev bn` — 29 routes,
+1. `node overflow320.mjs https://dev.a1ieltslifeskills.pages.dev bn`: 29 routes,
    no sideways scroll.
-2. `node tap44.mjs https://dev.a1ieltslifeskills.pages.dev` — nothing below 44px
+2. `node tap44.mjs https://dev.a1ieltslifeskills.pages.dev`: nothing below 44px
    except the keyboard-only skip link and inline text links.
 3. `node contrast-audit.mjs https://dev.a1ieltslifeskills.pages.dev light` and
-   again with `dark` — no solid-background failures. Text over the hero and the
+   again with `dark`: no solid-background failures. Text over the hero and the
    offer band still needs an eye, because the checker cannot measure a photo.
-4. `node states-sweep.mjs https://dev.a1ieltslifeskills.pages.dev` — with the
+4. `node states-sweep.mjs https://dev.a1ieltslifeskills.pages.dev`: with the
    network cut, every page that fetches shows an error state in the reader's
    language, never a stuck spinner.
 5. `node engine-quiz.mjs`, `engine-speak.mjs`, `engine-listen.mjs`,
-   `engine-mock.mjs` against the preview — the four engines still score only
+   `engine-mock.mjs` against the preview: the four engines still score only
    what was earned.
-6. `node foot-max.mjs https://dev.a1ieltslifeskills.pages.dev` — the last line of
+6. `node foot-max.mjs https://dev.a1ieltslifeskills.pages.dev`: the last line of
    every page clears the fixed bottom bar.
 
 **Stop here if any of them fails.** Nothing below is reversible-cheap once the
 merge lands.
 
-## 3. Before the merge: know what the dev preview is writing to
+## 3. Clean the test data out of the database the live site uses, unconditionally
 
-The preview was meant to get its own D1 database. That was deferred, so the
-preview's D1 binding is whatever the Pages project has configured, and I cannot
-see that from the repository. **Check it in the Cloudflare dashboard before the
-merge.** Two cases:
+Do this before the merge, whatever the preview's binding turns out to be. If the
+preview is bound to a separate database, this step costs nothing and the counts
+prove it. If it is bound to the production database, then every QA account, test
+progress row and test order from today is in production data and this step is
+what removes it. Do not skip it and do not wait to check the binding first.
 
-- Binding points at a separate preview database: good, nothing to clean up.
-- Binding points at the production database: every test account, test order and
-  test progress row written during QA is in production data. Then, before step 5,
-  delete the test rows (users whose login starts `test`, orders with
-  `provider_ref = ''` created by those users, progress rows for those user ids)
-  and record what was deleted.
+1. Export first, before anything is deleted:
+   `npx wrangler d1 export a1ieltslifeskills --remote --output backup-YYYY-MM-DD.sql`
+   Keep that file; it is the only way back.
+2. Count what is there, in the database the deployed site uses:
+   `npx wrangler d1 execute a1ieltslifeskills --remote --command "select count(*) from users"`
+   and the same for `profiles`, `progress`, `orders` and `enrollments` (the last
+   two only if the migration has already run). Record the numbers in the table
+   below.
+3. List the candidates, and read them before deleting anything:
+   `select id, login_name, created_at from users order by created_at desc limit 50;`
+   `select user_id, course, item, updated_at from progress order by updated_at desc limit 50;`
+   `select id, user_id, amount, status, created_at from orders order by created_at desc limit 50;`
+4. Delete only what is a test artefact: accounts created by the QA runs (login
+   `teststudent` and anything else that is clearly not a student), their
+   `profiles` and `progress` rows, and any order created by those accounts.
+   Delete by the ids read in step 3, never by a pattern you have not looked at.
+   A real student's row is never deleted to tidy up.
+5. Count again with the same queries and record the after numbers.
 
-Also confirm the production `AUTH_SECRET` is a real secret set in the Pages
-project, not the placeholder string in `wrangler.toml`
-(`local-dev-secret-please-change-0123456789`). A token minted with the
-placeholder must not work on the live site.
+| Table | Before | After | Deleted |
+| --- | --- | --- | --- |
+| users | | | |
+| profiles | | | |
+| progress | | | |
+| orders | | | |
+| enrollments | | | |
+
+**Rollback:** the export from step 1 of this section restores everything.
 
 ## 4. Database
 
-**Must be true:** owner's go-ahead (gate 2), a fresh export taken.
+**Must be true:** the owner's go-ahead (gate 2), and the export from section 3 taken.
 
-1. Export the production D1 database and keep the file:
-   `npx wrangler d1 export a1ieltslifeskills --remote --output backup-YYYY-MM-DD.sql`
-2. Record row counts for every table that exists — `users`, `profiles`,
+1. The export taken in section 3 is the backup; do not take a second one after
+   the cleanup, or the only copy of the deleted rows is gone.
+2. Record row counts for every table that exists: `users`, `profiles`,
    `progress`, and `orders` / `enrollments` if an earlier attempt created them:
    `npx wrangler d1 execute a1ieltslifeskills --remote --command "select count(*) from users"`,
    and the same for each other table.
@@ -84,7 +102,7 @@ placeholder must not work on the live site.
    both return 0, and `pragma table_info(orders)` lists the columns in the file.
    The migration creates two tables, `orders` and `enrollments`.
 
-**Rollback:** `drop table enrollments; drop table orders;` — both are new and
+**Rollback:** `drop table enrollments; drop table orders;`. Both are new and
 empty, so nothing else depends on them. If anything else went wrong, restore
 from the export in step 1.
 
@@ -94,8 +112,13 @@ from the export in step 1.
 answered.
 
 1. Fill `institution_name`, `institution_address`, `support` in
-   `functions/api/_payconfig.js` on `dev`, commit, push, and confirm the buy page
-   shows them on the preview.
+   `functions/api/_payconfig.js` on `dev`, commit, push, and confirm on the
+   preview that `/api/checkout/instructions` returns `ready: true` and that the
+   buy page shows the details with an enabled order button. While any of the five
+   details is `SET-ME` the endpoint returns `ready: false`, the page hides the
+   payment steps and disables the button, and the order endpoint refuses with
+   `payment_not_open`. This is deliberate: a student must never be shown a
+   payment instruction with a placeholder where the account name should be.
 2. Merge `dev` into `main` with one merge commit. Do not rebase: the merge commit
    is the rollback point.
    `git checkout main && git merge --no-ff dev && git push origin main`
@@ -124,7 +147,7 @@ answered.
 ## 6. After the merge
 
 - `dev` stays the working branch. Production is never used for testing.
-- The first real payment: watch it end to end — order created, money sent,
+- The first real payment: watch it end to end, order created, money sent,
   admin marks it paid, the student's course opens. That is the one flow no test
   on the preview can prove, because it involves a real transfer.
 - Keep the production D1 export from step 1 until a week of live use has passed.
