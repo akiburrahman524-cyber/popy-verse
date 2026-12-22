@@ -102,6 +102,13 @@ The weekly activity note was inside the chart's flex container, so it was laid o
 
 Earlier I reported that I could not drive the mock exam to its result screen. That gap is closed. Driven on the preview at 390: solo role chosen, four phases stepped through (the listening phase needs every answer plus "উত্তর দেখুন" before it will advance, which is why my first attempts stalled), and the result panel rendered. The result panel leads with the practice-not-official line before the score, and the attempt was written to the device history. The Results page then showed that attempt as one row with the date, role, speaking and listening marks and the fail state. Zero console errors.
 
+## Certificate print and ID (22 Dec)
+
+- The certificate carried the old POPY Verse prefix: every id began "PV-A1-". That is a brand leak from the rename, and it is now "A1LS-" plus the student code or a random suffix.
+- Printing the certificate also printed the site's header and phone bottom bar, because only the intro heading was marked not-for-print. A print stylesheet now hides the header, sidebar, bottom bar, footer, save line and video slots, and sets A4 with a 12mm margin.
+- Verified by rendering the PDF from the print media type: exactly one A4 page, no site chrome, the certificate fills the page, the id reads A1LS-M3HNKX, and the affiliation disclaimer is on the certificate itself.
+- Eligibility is still decided in the browser. Moving it to the server is in the audit as a High item and needs the same schema approval as the rest.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.

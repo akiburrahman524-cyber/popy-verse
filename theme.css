@@ -588,3 +588,13 @@ html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1
 }
 .vslot-poster.noimg{display:none}
 .vslot-play{background:linear-gradient(135deg,#101D36,#16304F 60%,#0E8F81)}
+
+/* printing: the certificate prints alone, no site chrome, on one page */
+@media print{
+  .top,.side,.bottomnav,.side-scrim,footer,.saveline,#bellPanel,.bellpanel,.vslot-wrap,.rec,.row.noprint{display:none!important}
+  body{background:#fff!important}
+  .wrap{max-width:none!important;padding:0!important}
+  .blk{padding:0!important;margin:0!important}
+  .cert,.cert *{box-shadow:none!important}
+  @page{size:A4 portrait;margin:12mm}
+}
