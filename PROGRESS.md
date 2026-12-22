@@ -153,6 +153,24 @@ Verified at 390 and 1440 on a local server with a seeded week of activity: bars
 scroll, zero console errors. Planner checked at 320. Then re-checked on the
 preview deployment.
 
+## Result and quiz tables on a phone (22 Dec, 11:39)
+
+The results table showed only its first column at 320. The cause was an older
+phone rule that set `display:block` on the table itself so it could scroll: with
+the table no longer laid out as a table, every column after the first was pushed
+out of view and the numbers were unreachable. The quiz centre table had the same
+rule and lost four of its five columns.
+
+- Tables are now wrapped in a scroll container when the page renders, and a
+  table that still does not fit scrolls inside its panel instead of the page
+  scrolling sideways.
+- The phone rule no longer changes the table's display and no longer forces
+  every cell onto one line, so text wraps and the results table fits at 320:
+  all four columns visible, no sideways scroll. The quiz table is 380px of
+  content in 262px, so it scrolls, which is the honest option for five columns.
+- Checked at 320, 390 and 1440: no clipped tables on results, no page-level
+  sideways scroll anywhere.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

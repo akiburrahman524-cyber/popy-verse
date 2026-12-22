@@ -207,10 +207,12 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
 }
 @media(max-width:400px){.stats{grid-template-columns:repeat(2,1fr);gap:10px}.stat b{font-size:1.35rem}}
 
-/* tables stay inside their panel on phones: the panel scrolls, the page never does */
+/* tables stay inside their panel on phones: the wrapper scrolls, the page never does.
+   display:block on the table itself used to hide every column after the first,
+   because the rows stopped being laid out as a table. */
 @media(max-width:700px){
-  .panel .tbl,.panel table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
-  .panel .tbl th,.panel .tbl td{padding:10px 10px}
+  .panel .tbl th,.panel .tbl td{padding:10px 8px}
+  .panel .tbl{font-size:.88rem}
   .tbl td a{white-space:nowrap}
 }
 
@@ -609,3 +611,6 @@ html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1
 @media(max-width:430px){
   .week{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* wide tables: swipe inside the panel rather than losing columns off the edge */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
+.tblwrap table{min-width:100%}
