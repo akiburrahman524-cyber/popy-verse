@@ -79,6 +79,21 @@ Last updated: 22 December 2026, 04:35 (+08).
 - 31 routes at 390 and 1440, 62 checks: zero issues. Every route renders exactly one h1 with real content, zero sideways scroll, zero JavaScript errors, zero console errors (other than expected resource 404s on the preview, which has no database).
 - Speaking recorder re-checked on the preview after the lesson page changes: mounts, records, pauses ("চালিয়ে যান"), stops, saves one take, and the new save-lesson button is present beside it.
 
+## English coverage (dev, 22 Dec)
+
+The English switch was translating only part of the interface: on the pages built this week, English mode still showed 30 to 57 per cent Bengali. I measured the Bengali character share of the visible text on every page in English mode, then added 175 dictionary entries for the missing interface strings.
+
+Before and after, Bengali share of visible text in English mode:
+- dashboard 57% to 0, classroom 40% to 0, results 41% to 0, help 40% to 0, quiz 37% to 0, bookmarks 32% to 0, profile 29% to 0, certificate 15% to 0, listening 25% to 0, buy 44% to 11, home 40% to 4.
+
+What is left is content, not interface, and it is deliberate:
+- Lesson pages keep their Bengali explanations (that is the teaching method) and the mock exam keeps its Bengali examiner prompts.
+- The purchase page's payment instructions come from `functions/api/_payconfig.js`, which the owner fills in.
+- The footer's affiliation disclaimer is written in both languages by design.
+Translating those is content work that needs the owner's or a teacher's eye, not string substitution.
+
+The dictionary itself already says its English lines are drafts for teacher review, and these are no different.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
