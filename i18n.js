@@ -8,6 +8,8 @@ var BNM=(window.BRAND&&window.BRAND.name)||"A1 IELTS Life Skills";
 var BNE=BNM.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function bx(s){return String(s).split("@@B@@").join(BNM)}
 (function(){var t={},k;for(k in D)t[bx(k)]=bx(D[k]);D=t;t={};for(k in F)t[bx(k)]=bx(F[k]);F=t})();
+var X={"মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানার পাশে 🔒 চেপে মাইক চালু করুন, তারপর আবার চেষ্টা করুন।":"Microphone permission was not given. Tap the lock icon next to the address bar, allow the mic, then try again.","এই ব্রাউজারে রেকর্ডিং চলে না। ক্রোম বা সাফারির নতুন সংস্করণ ব্যবহার করুন।":"Recording does not work in this browser. Use a recent version of Chrome or Safari.","কোনো মাইক্রোফোন পাওয়া যায়নি। হেডফোন বা অন্য মাইক লাগিয়ে দেখুন।":"No microphone was found. Try plugging in headphones or another mic.","মাইক চালু করা যায়নি। অনুমতি ও ডিভাইস দেখে আবার চেষ্টা করুন।":"The microphone could not be started. Check the permission and the device, then try again.","রেকর্ডিং শুধু আপনার ডিভাইসে থাকে, কোথাও আপলোড হয় না।":"Recordings stay on your device. Nothing is uploaded anywhere.","এখনো কোনো রেকর্ডিং নেই। উপরের বোতাম চেপে শুরু করুন।":"No recordings yet. Press the button above to start.","কিছু রেকর্ড হয়নি, আবার চেষ্টা করুন।":"Nothing was recorded. Try again.","সেভ হয়েছে। শুনে মিলিয়ে নিন।":"Saved. Listen back and compare.","রেকর্ড হচ্ছে...":"Recording...","বিরতিতে আছে...":"Paused...","🎙️ রেকর্ড করুন":"🎙️ Record","▶ চালিয়ে যান":"▶ Resume","শেষ রেকর্ডিং":"Latest recording","টি রেকর্ডিং":" recordings","শেষ ":"Last ","⏸ বিরতি":"⏸ Pause","⏹ থামান":"⏹ Stop","🗑 মুছুন":"🗑 Delete","পাঠ সেভ করুন":"Save lesson"};
+for(var xk in X){if(F[xk]===undefined)F[xk]=X[xk]}
 var RC={};(function(){for(var k in F){var n=dg(k);if(n!==k&&F[n]===undefined)F[n]=F[k]}})();var FK=Object.keys(F).sort(function(a,b){return b.length-a.length});
 var KEY="popy_lang",lang="bn";try{lang=localStorage.getItem(KEY)==="en"?"en":"bn"}catch(e){}
 var BN=/[\u0980-\u09FF]/,orig=new WeakMap(),setv=new WeakMap(),busy=false;
@@ -76,7 +78,7 @@ window.popyLang=function(){return lang};
 window.popySetLang=function(l,quiet){lang=l==="en"?"en":"bn";try{localStorage.setItem(KEY,lang)}catch(e){}
  all();if(!quiet&&window.popyLangChanged)window.popyLangChanged(lang)};
 window.popyT=function(s){return lang==="en"?tr(s):s};
-function init(){var b=document.getElementById("langBtn");if(b)b.onclick=function(){window.popySetLang(lang==="en"?"bn":"en")};all()}
+function init(){var b=document.getElementById("langBtn");if(b)b.onclick=function(){window.popySetLang(lang==="en"?"bn":"en")};all();if(lang==="en"&&window.popyLangChanged)window.popyLangChanged(lang)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.addEventListener("hashchange",function(){setTimeout(all,50)});
 })();

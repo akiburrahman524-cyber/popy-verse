@@ -579,13 +579,17 @@ function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMont
 function logAct(n){S.act=S.act||{};var k=todayKey();S.act[k]=(S.act[k]||0)+(n||1);save(S)}
 function last7(off){off=off||0;var out=[],d=new Date();for(var i=6;i>=0;i--){var x=new Date(d.getTime()-(i+off*7)*86400000);var k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");out.push({k:k,d:x.getDay(),n:(S.act&&S.act[k])||0})}return out}
 var WKD=["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"],MKD=["র","সো","ম","বু","বৃ","শু","শ"];
+var WKD_EN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MKD_EN=["S","M","T","W","T","F","S"];
+function isEN(){try{if(window.popyLang)return window.popyLang()==="en";return localStorage.getItem("popy_lang")==="en"}catch(e){return false}}
+function T(bn,en){return isEN()?en:bn}
+function dname(d,mini){return isEN()?(mini?MKD_EN[d]:WKD_EN[d]):(mini?MKD[d]:WKD[d])}
 // one weekly chart for every page: bars on top, day labels in their own row underneath
-function weekChart(week,emptyText,mini){
+function weekChart(week,emptyText,mini,emptyEN){
  var max=Math.max(1,Math.max.apply(null,week.map(function(d){return d.n})));
  var total=week.reduce(function(a,b){return a+b.n},0);
- var lab=week.map(function(d){return WKD[d.d]+" "+d.n}).join(", ");
- var h='<div class="chart weekchart"><div class="cbars" role="img" aria-label="সাত দিনের কার্যক্রম: '+lab+'">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.max(6,Math.round(d.n/max*100)):0)+'%" title="'+WKD[d.d]+': '+d.n+'"></i></div>'}).join('')+'</div><div class="cdays" aria-hidden="true">'+week.map(function(d){return '<span'+(mini?' class="mini" title="'+WKD[d.d]+'"':'')+'>'+(mini?MKD[d.d]:WKD[d.d])+'</span>'}).join('')+'</div></div>';
- h+=total?'<p class="muted small">মোট: '+total+' কার্যক্রম</p>':'<p class="muted small">'+esc(emptyText||"কোনো কার্যক্রম নেই।")+'</p>';
+ var lab=week.map(function(d){return dname(d.d)+" "+d.n}).join(", ");
+ var h='<div class="chart weekchart"><div class="cbars" role="img" aria-label="'+T("সাত দিনের কার্যক্রম: ","Activity over seven days: ")+lab+'">'+week.map(function(d){return '<div class="cbar"><i class="'+(d.n?"":"zero")+'" style="height:'+(d.n?Math.max(6,Math.round(d.n/max*100)):0)+'%" title="'+dname(d.d)+': '+d.n+'"></i></div>'}).join('')+'</div><div class="cdays" aria-hidden="true">'+week.map(function(d){return '<span'+(mini?' class="mini" title="'+dname(d.d)+'"':'')+'>'+dname(d.d,mini)+'</span>'}).join('')+'</div></div>';
+ h+=total?'<p class="muted small">'+T("মোট: ","Total: ")+total+T(" কার্যক্রম"," activities")+'</p>':'<p class="muted small">'+esc(isEN()?(emptyEN||"No activity yet."):(emptyText||"কোনো কার্যক্রম নেই।"))+'</p>';
  return h;
 }
 function ring(pct,size,label){
@@ -652,6 +656,7 @@ function who(){return (AU&&(AU.dn||AU.login))||""}
 
 var wkOff=0;
 function wkEmpty(){return wkOff?"গত সপ্তাহে কোনো কার্যক্রম নেই।":"আপনি আজ একটি পাঠ, কুইজ বা প্র্যাক্টিস শেষ করলে এখানে প্রথম বার দেখা যাবে।"}
+function wkEmptyEN(){return wkOff?"No activity last week.":"Finish a lesson, quiz or practice today and it will show up here."}
 V.dashboard=function(){
  setTitle("ড্যাশবোর্ড");
  wkOff=0;
@@ -669,7 +674,7 @@ V.dashboard=function(){
  h+='<div class="lvtabs" role="tablist"><a class="on" href="#/courses">A1</a><a href="#/a2">A2</a><a href="#/courses">B1</a></div>';
  h+='<div class="dgrid">';
  h+='<div class="panel ringcard">'+ring(pct,120,"")+'<div><b>শেখার অগ্রগতি</b><p class="muted small">'+(pct>=60?"দারুণ এগোচ্ছেন, চালিয়ে যান!":pct>0?"ভালো শুরু! প্রতিদিন একটু করে এগিয়ে যান।":"আজ প্রথম পাঠটি দিয়ে শুরু করুন।")+'</p><a class="link" href="#/results">বিস্তারিত →</a></div></div>';
- h+='<div class="panel chartcard"><div class="pc-head"><b>সাপ্তাহিক কার্যক্রম</b><select id="wkSel" aria-label="সপ্তাহ"><option value="0">এই সপ্তাহ</option><option value="1">গত সপ্তাহ</option></select></div><div id="wkBody">'+weekChart(week,wkEmpty(),1)+'</div></div>';
+ h+='<div class="panel chartcard"><div class="pc-head"><b>সাপ্তাহিক কার্যক্রম</b><select id="wkSel" aria-label="সপ্তাহ"><option value="0">'+T("এই সপ্তাহ","This week")+'</option><option value="1">'+T("গত সপ্তাহ","Last week")+'</option></select></div><div id="wkBody">'+weekChart(week,wkEmpty(),1,wkEmptyEN())+'</div></div>';
  h+='<div class="panel contcard">'+(nl?'<b>শেখা চালিয়ে যান</b><p class="muted small">পাঠ '+nl.id+'</p><h3>'+esc(nl.en)+'</h3><p class="muted small">'+esc(nl.bn)+'</p><a class="btn sm" href="#/lesson/'+nl.id+'">আবার শুরু →</a>':'<b>শেখা চালিয়ে যান</b><h3>সব পাঠ শেষ!</h3><p class="muted small">মক পরীক্ষা দিয়ে নিজেকে যাচাই করুন।</p><a class="btn sm" href="#/mock">মক পরীক্ষা →</a>')+'</div>';
  h+='<div class="panel rescard"><div class="pc-head"><b>সাম্প্রতিক কুইজ ফলাফল</b></div>'+(rec.length?'<ul class="rlist">'+rec.map(function(r){return '<li><span class="tick">✓</span><div><b>পাঠ '+r.id+'</b><small>'+esc(r.en)+'</small></div><span class="pct">'+r.best+'%</span><small class="ago">'+ago(r.ts)+'</small></li>'}).join('')+'</ul>':'<p class="muted small">এখনো কোনো কুইজ দেওয়া হয়নি। প্রথম পাঠ দিয়ে শুরু করুন।</p>')+'<a class="link" href="#/results">সব ফলাফল →</a></div>';
  h+='<div class="panel minicard"><div class="mc-h"><span>🎯</span><b>আজকের লক্ষ্য</b></div><p>একটি কুইজ শেষ করুন</p><div class="bar"><i style="width:'+Math.min(100,Math.round(todayN/Math.max(1,goalN)*100))+'%"></i></div><p class="muted small">'+Math.min(todayN,goalN)+' / '+goalN+'</p></div>';
@@ -681,7 +686,7 @@ V.dashboard=function(){
  h+='</div>';
  app.innerHTML=h;
  var wsel=$("#wkSel");
- if(wsel){wsel.value=String(wkOff);wsel.onchange=function(){wkOff=+wsel.value;var wb=$("#wkBody");if(wb)wb.innerHTML=weekChart(last7(wkOff),wkEmpty(),1)}}
+ if(wsel){wsel.value=String(wkOff);wsel.onchange=function(){wkOff=+wsel.value;var wb=$("#wkBody");if(wb)wb.innerHTML=weekChart(last7(wkOff),wkEmpty(),1,wkEmptyEN())}}
  var bb=$("#bellBtn"),bp=$("#bellPanel");
  if(bb&&bp){
   bb.onclick=function(){
@@ -725,20 +730,21 @@ V.results=function(){
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › ফলাফল</div><h1>ফলাফল ও বিশ্লেষণ</h1>';
  h+='<div class="stats"><div class="stat"><span class="stat-i">📝</span><b>'+qdoneN+'/'+rows.length+'</b><span>কুইজে পাস</span></div><div class="stat"><span class="stat-i">🎤</span><b>'+sdoneN+'/'+rows.length+'</b><span>বলায় পাস</span></div><div class="stat"><span class="stat-i">🎯</span><b>'+(isNaN(avg)?0:Math.round(avg))+'%</b><span>কুইজ গড়</span></div><div class="stat"><span class="stat-i">✅</span><b>'+(S.mock?(S.mock.pass?"পাস":"ফেল"):"—")+'</b><span>মক পরীক্ষা</span></div></div>';
  h+='<div class="panel"><h3>পাঠভিত্তিক ফলাফল</h3><table class="tbl"><thead><tr><th>পাঠ</th><th>কুইজ সেরা</th><th>বলা সেরা</th><th>অবস্থা</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r.id+'. '+esc(r.en)+'</td><td>'+(r.q.best!=null?r.q.best+'%':'—')+'</td><td>'+(r.s.best!=null?r.s.best+'/5':'—')+'</td><td>'+(r.q.pass&&r.s.pass?'<span class="tag done">সম্পূর্ণ</span>':(r.q.pass||r.s.best!=null?'<span class="tag">চলছে</span>':'<span class="tag">শুরু হয়নি</span>'))+'</td></tr>'}).join('')+'</tbody></table></div>';
- h+='<div class="panel"><h3>সাপ্তাহিক কার্যক্রম</h3>'+weekChart(last7(0),"এই সপ্তাহে কোনো কার্যক্রম নেই। একটি কুইজ বা প্র্যাক্টিস শেষ করলে এখানে দেখা যাবে।")+'</div>';
+ h+='<div class="panel"><h3>সাপ্তাহিক কার্যক্রম</h3>'+weekChart(last7(0),"এই সপ্তাহে কোনো কার্যক্রম নেই। একটি কুইজ বা প্র্যাক্টিস শেষ করলে এখানে দেখা যাবে।",0,"No activity this week. Finish a quiz or a practice session and it will show here.")+'</div>';
  var hist=(S.mockHist||[]).slice().reverse();
  h+='<div class="panel"><h3>মক পরীক্ষার ইতিহাস</h3>'+(hist.length?'<p class="muted small">সর্বশেষ '+hist.length+'টি চেষ্টা, এই ডিভাইসে সেভ করা।</p><table class="tbl"><thead><tr><th>তারিখ</th><th>ভূমিকা</th><th>বলা</th><th>শোনা</th><th>ফল</th></tr></thead><tbody>'+hist.map(function(m){return '<tr><td>'+new Date(m.ts).toLocaleDateString("bn-BD",{day:"numeric",month:"short"})+'</td><td>'+esc(m.role==="examiner"?"পরীক্ষক":m.role==="candidate"?"প্রার্থী":"একা")+'</td><td>'+m.sp+'/8</td><td>'+m.li+'/6</td><td>'+(m.pass?'🟢 পাস':'🔴 ফেল')+'</td></tr>'}).join('')+'</tbody></table>':stateEmpty("এখনো কোনো মক পরীক্ষা দেননি","একবার মক দিলে এখানে ইতিহাস দেখা যাবে।","<a class=\"btn ghost sm\" href=\"#/mock\">মক পরীক্ষা দিন</a>"))+'</div>';
  h+='<div class="note">এই ফলাফল প্র্যাক্টিসের জন্য, অফিসিয়াল IELTS স্কোর নয়।</div></section></div>';app.innerHTML=h;
 };
 
 V.planner=function(){
- setTitle("স্টাডি প্ল্যানার");
+ setTitle(T("স্টাডি প্ল্যানার","Study planner"));
  var goal=S.goal||{perDay:1,target:10};
  var week=last7();
- var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › স্টাডি প্ল্যানার</div><h1>স্টাডি প্ল্যানার</h1><p class="lead">দিনে কতটুকু করবেন ঠিক করুন, তারপর সপ্তাহে কতদিন পেরেছেন দেখুন।</p>';
- h+='<div class="panel"><label for="pd">দিনে কতটি পাঠ বা প্র্যাক্টিস?</label><select id="pd"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option></select><p class="muted small">লক্ষ্য আপনার ব্রাউজারে সেভ থাকে।</p></div>';
- h+='<div class="panel"><h3>শেষ ৭ দিন</h3><div class="week">'+week.map(function(d){return '<div class="wday'+(d.n?' on':'')+'"><b>'+["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][d.d]+'</b><span>'+(d.n?d.n+" কাজ":"—")+'</span></div>'}).join('')+'</div><p class="muted small">ধারাবাহিক দিন: '+(S.streak?S.streak.n:0)+' 🔥</p></div>';
- h+='<div class="panel"><h3>পরের ধাপ</h3>'+(nextLesson()?'<p>পরবর্তী পাঠ: <b>'+nextLesson().id+'. '+esc(nextLesson().en)+'</b></p><div class="row"><a class="btn" href="#/lesson/'+nextLesson().id+'">এখনই শুরু</a></div>':'<p>সব পাঠ শেষ। মক পরীক্ষা দিন।</p>')+'</div>';
+ var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">'+T("হোম","Home")+'</a> › '+T("স্টাডি প্ল্যানার","Study planner")+'</div><h1>'+T("স্টাডি প্ল্যানার","Study planner")+'</h1><p class="lead">'+T("দিনে কতটুকু করবেন ঠিক করুন, তারপর সপ্তাহে কতদিন পেরেছেন দেখুন।","Set how much you will do each day, then see how many days you managed this week.")+'</p>';
+ h+='<div class="panel"><label for="pd">'+T("দিনে কতটি পাঠ বা প্র্যাক্টিস?","How many lessons or practice sessions a day?")+'</label><select id="pd"><option value="1">'+T("১টি","1 a day")+'</option><option value="2">'+T("২টি","2 a day")+'</option><option value="3">'+T("৩টি","3 a day")+'</option></select><p class="muted small">'+T("লক্ষ্য আপনার ব্রাউজারে সেভ থাকে।","Your goal is saved in this browser.")+'</p></div>';
+ h+='<div class="panel"><h3>'+T("শেষ ৭ দিন","Last 7 days")+'</h3><div class="week">'+week.map(function(d){return '<div class="wday'+(d.n?' on':'')+'"><b>'+dname(d.d)+'</b><span>'+(d.n?d.n+T(" কাজ"," done"):"—")+'</span></div>'}).join('')+'</div><p class="muted small">'+T("ধারাবাহিক দিন: ","Streak: ")+(S.streak?S.streak.n:0)+' 🔥</p></div>';
+ var nx=nextLesson();
+ h+='<div class="panel"><h3>'+T("পরের ধাপ","Next step")+'</h3>'+(nx?'<p>'+T("পরবর্তী পাঠ: ","Next lesson: ")+'<b>'+nx.id+'. '+esc(nx.en)+'</b></p><div class="row"><a class="btn" href="#/lesson/'+nx.id+'">'+T("এখনই শুরু","Start now")+'</a></div>':'<p>'+T("সব পাঠ শেষ। মক পরীক্ষা দিন।","All lessons done. Take the mock test.")+'</p>')+'</div>';
  h+='</section></div>';app.innerHTML=h;
  var sel=$("#pd");if(sel){sel.value=String(goal.perDay||1);sel.onchange=function(){S.goal=S.goal||{};S.goal.perDay=+sel.value;save(S)}};
 };
@@ -948,7 +954,15 @@ function route(){
 window.addEventListener("hashchange",route);route();
 try{new MutationObserver(wrapTables).observe(document.getElementById("app"),{childList:true,subtree:true})}catch(e){}
 var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
-window.popyLangChanged=function(){sync()};
+window.popyLangChanged=function(){
+ sync();
+ // Redraw the page you are on so the switch is complete in both directions.
+ // Interactive views (a lesson in progress, a quiz, the mock, the recorder) are
+ // left alone: redrawing them would throw away work in progress.
+ var name=(location.hash.replace(/^#\/?/,"").split("/")[0]||"home");
+ var SAFE={home:1,dashboard:1,courses:1,a1:1,a2:1,guide:1,topics:1,practice:1,results:1,planner:1,vocab:1,bookmarks:1,certificate:1,classroom:1,buy:1,course:1,admin:1,profile:1,help:1,privacy:1,about:1,login:1};
+ if(SAFE[name]){try{route()}catch(e){}}
+};
 $("#themeBtn").onclick=function(){var d=document.documentElement.getAttribute("data-theme")==="dark";if(d)document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme","dark");try{localStorage.setItem("popy_theme",d?"light":"dark")}catch(e){}sync()};
 $("#menuBtn").onclick=function(){var o=$("#nav").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 var sb=$("#sideBtn");

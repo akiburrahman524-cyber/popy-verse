@@ -192,6 +192,35 @@ Left as they are, deliberately: the two external links inside the exam-guide
 paragraph and the credits links in the footer's small print are inline links in
 running text, which is the one case the 44px rule does not cover.
 
+## English mode: no more half-translated lines (22 Dec, 12:34)
+
+English mode was translating words inside Bengali sentences, which read as bugs:
+"দিনে কতটি Lesson বা প্র্যাক্টিস?", "পরের Phase", "Lesson সেভ করুন", "এখনো কোনো
+Recording নেই। উপরের বোতাম চেপে শুরু করুন।". The dictionary only knew single
+words, so a sentence became a mix of both languages.
+
+- The planner page is now written in the current language instead of being
+  translated afterwards: breadcrumb, lead, the per-day select, the goal hint,
+  the last-seven-days panel, the streak line and the next-step panel.
+- The weekly chart builds its day names, its screen-reader label and its total
+  line in the current language too, so English mode no longer says
+  "মোট: 10 কার্যক্রম" or lists Bengali weekday names.
+- Added full-sentence English for every recorder string: permission denied,
+  no microphone, unsupported browser, "Recordings stay on your device", the
+  empty history line, saved, recording, paused, and the Record / Pause / Stop
+  buttons. Added "পাঠ সেভ করুন" as "Save lesson".
+- Switching language now redraws the page you are on, in both directions, for
+  static pages. Interactive views (a lesson being played, a quiz, the mock, the
+  recorder) are left alone on purpose so work in progress is not thrown away;
+  their text still switches in place.
+- A page rendered before the language layer was ready used to keep Bengali in
+  English mode; the language check now reads the saved choice directly.
+
+Measured on a local server at 390: planner, results, lesson and dashboard in
+English now contain zero Bengali characters in the page text, and in Bengali
+mode nothing English leaked in. The lesson recorder toggles Bangla to English
+and back in place. Zero console errors.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.
