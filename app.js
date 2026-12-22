@@ -325,7 +325,7 @@ V.certificate=function(){
 V.me=function(skip){
  setTitle("আমার অগ্রগতি");var n=nDone();
  var h='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1>';
- if(AU){h+='<div class="panel" style="margin-bottom:18px"><p><b>স্টুডেন্ট আইডি:</b> '+esc(AU.code||"...")+' · <b>লগইন:</b> '+esc(AU.login)+(AU.dn?' · '+esc(AU.dn):'')+'</p><p style="color:var(--mute)"><span id="syncSt"></span> আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।</p><button class="btn ghost sm" id="lo">লগআউট</button></div>'}
+ if(AU){h+='<div class="panel" style="margin-bottom:18px"><p><b>স্টুডেন্ট আইডি:</b> '+esc(AU.code||"...")+' · <b>লগইন:</b> '+esc(AU.login)+(AU.dn?' · '+esc(AU.dn):'')+'</p><div class="syncrow" id="syncRow"><span id="syncSt"></span></div><p style="color:var(--mute)">আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।</p><button class="btn ghost sm" id="lo">লগআউট</button></div>'}
  else h+='<div class="note" style="margin-bottom:18px">লগইন করলে অগ্রগতি আপনার নামে সেভ থাকবে ও যেকোনো ফোন থেকে দেখা যাবে। <a href="#/login"><b>লগইন</b></a> · <a href="#/login/new"><b>নতুন অ্যাকাউন্ট</b></a></div>';
  h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel" id="meProg"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
  L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
@@ -506,6 +506,7 @@ var pushT=null;function sync(){if(!AU)return;clearTimeout(pushT);pushT=setTimeou
 var syncOK=null;function setSt(){
  var txt=syncOK===false?"সেভ হয়নি, ইন্টারনেট দেখুন":syncOK?"সেভ হয়েছে":"";
  document.querySelectorAll("#syncSt").forEach(function(e){e.textContent=txt});
+ var row=document.getElementById("syncRow");if(row)row.style.display=txt?"block":"none";
  // also say it on the page where the save happened, and only for a signed-in student
  var host=document.getElementById("app");
  if(!host)return;

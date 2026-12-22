@@ -737,3 +737,6 @@ html[data-theme=dark] .note{background:#241E10;border-color:#5A4A22;color:#F2D79
 /* a failed progress load: the same quiet line as the save chip, with an amber dot, under the progress card */
 .pullnote{display:flex;align-items:flex-start;gap:7px;font-size:.84rem;color:var(--mute);margin:8px 0 0;line-height:1.5}
 .pullnote:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-top:7px}
+
+/* the save chip gets its own line on the progress page, so the sentence after it cannot run into it */
+.syncrow{color:var(--mute);font-size:.88rem;margin:0 0 2px;display:none}
