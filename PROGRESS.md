@@ -535,3 +535,20 @@ buy link; with it on the block renders as before. Commit `f66fde4`.
 
 The paid block on the courses page is a separate thing and was not part of this
 decision; it is flagged to main.
+
+## 22 Dec: the quiz and speaking engines, checked end to end
+
+Quiz engine, scripted at 390: five correct answers give "পাস! 5/5 (100%)", the
+score is stored as pass:true best:100, and it survives a reload. Five wrong
+answers give "আরেকবার চেষ্টা করুন। 0/5 (0%)" and store pass:false best:0, so a
+fail never overwrites a pass and a pass is never invented. Submitting with an
+answer missing is refused with "সবগুলো প্রশ্নের উত্তর দিন।" and stores nothing.
+Lesson 2 stays locked behind lesson 1 until the unlock button is pressed, and
+then opens with its quiz.
+
+Speaking engine without speech recognition (a desktop Firefox or a browser with
+the mic blocked): the page says so, the mic button is hidden, and the
+"আমি বলেছি, মডেল দেখান" path shows the model answer while saying in the open
+that the answer is not counted. The result is 0/5, the lesson keeps its red
+speaking mark and My Progress stays 0/10. No score is invented. Scripts:
+`engine-quiz.mjs`, `engine-speak.mjs`.
