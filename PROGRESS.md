@@ -301,6 +301,23 @@ enabled, clicking it creates the order and moves to #/buy?order=ORD-…, and the
 dashboard then shows the receipt row "৳ ১০,০০০ / ছাড় ৳ ৫,০০০ / অপেক্ষায়".
 Zero console errors.
 
+## Payment details set (22 Dec, 13:41)
+
+- bKash number: +880 1886-101708, the international form, as printed in the video
+  end frames and on the Facebook page. The owner confirmed it and confirmed bKash
+  is registered on it.
+- Account name: Tahmina Hasan Popy, exactly as he gave it. A student sending bKash
+  sees the receiver's name in their own app before confirming, so the page has to
+  match it; if bKash displays it differently that is bKash's display, not ours.
+- Institution name, address and support number stay unset and show as "not
+  provided yet".
+
+Proven on a local server with the file config alone (no environment override):
+the page shows ৳ ১০,০০০ with ৳ ১৫,০০০ struck, the offer line and end date, the
+number, the account name, five steps and an enabled button. Clicking that button
+returned 200 from /api/checkout/create and moved to #/buy?order=ORD-… with no
+console errors. So the button is not merely enabled, it works.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

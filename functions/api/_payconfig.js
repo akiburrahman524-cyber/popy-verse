@@ -10,8 +10,8 @@ export default {
   manual: true,
   channel: 'bkash',
   amount_bdt: 15000,
-  number: 'SET-ME',               // confirmed by the owner before any student is told to send money
-  account_name: 'MD AKIBUR RAHMAN', // the name the bKash account is registered to
+  number: '+880 1886-101708',     // confirmed by the owner; international form, as printed in the videos and on the Facebook page
+  account_name: 'Tahmina Hasan Popy', // the name the bKash account is registered to, exactly as the owner gave it
   institution_name: 'SET-ME',    // the name students should see they are paying
   institution_address: 'SET-ME', // the address students should see
   support: 'SET-ME',             // a number students can call if a payment is not confirmed
