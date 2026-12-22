@@ -552,3 +552,21 @@ the mic blocked): the page says so, the mic button is hidden, and the
 that the answer is not counted. The result is 0/5, the lesson keeps its red
 speaking mark and My Progress stays 0/10. No score is invented. Scripts:
 `engine-quiz.mjs`, `engine-speak.mjs`.
+
+## 22 Dec: the listening engine and the mock test, checked
+
+Listening: a full correct run gives "ভালো! 3/3 (100%)" and stores best 100; it
+does not touch any lesson mark. Each explanation quotes the line from the
+recording, and every quote was checked to be a real substring of that
+recording's script, so the review cannot invent what the audio says. A partial
+submit is refused and stores nothing; a wrong run gives 0/3 and, because the
+stored best is a maximum, it cannot overwrite a better earlier score. "আরেকটি
+সেট" moves to the next set.
+
+Mock test, solo role, walked end to end: the listening step has to be answered
+before the next step unlocks; the four rubric questions score 0-2 each (speaking
+out of 8) and listening out of 6; pass needs speaking 5 and listening 4. A run
+with 8/8 and 6/6 stores pass true, a run with 0/8 stores pass false, and both
+carry the line that this is practice, not the official test, and that the
+teacher decides the final result. Each attempt adds one row to the history.
+Script: `engine-mock.mjs`.
