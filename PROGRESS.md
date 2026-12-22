@@ -483,3 +483,12 @@ twice on one screen. The page-level line is now the only owner: the card keeps
 its sentence about the account and drops the chip, and the header chip is gone.
 Verified with the save failing at 390 and 1440 in both themes and languages:
 one line, no repeats. Commit `9538a0a`.
+
+## 22 Dec: vocabulary search with no match
+
+Typing a word that matches nothing left a blank page under the search box with
+"0 বাক্য" in Bengali even for an English reader, and the placeholder was
+Bengali only. The count and placeholder now follow the language, and a
+no-match line says "এই শব্দে কিছু পাওয়া গেল না। অন্য শব্দে খুঁজুন।" / "Nothing
+matched that word. Try another." It disappears again as soon as something
+matches. Verified at 390 in both languages. Commit `vocab-empty`.

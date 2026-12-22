@@ -814,14 +814,16 @@ V.planner=function(){
  var sel=$("#pd");if(sel){sel.value=String(goal.perDay||1);sel.onchange=function(){S.goal=S.goal||{};S.goal.perDay=+sel.value;save(S)}};
 };
 
+function vCount(n){return T(n+" বাক্য",n+(n===1?" phrase":" phrases"))}
 V.vocab=function(){
  setTitle("শব্দভাণ্ডার");
  var all=[];L.forEach(function(l){l.phrases.forEach(function(p,i){all.push({l:l.id,e:p.e,en:p.en,bn:p.bn,k:l.id+"-"+i})})});
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › শব্দভাণ্ডার</div><h1>শব্দভাণ্ডার</h1><p class="lead">১০টি পাঠের সব বাক্য এক জায়গায়। শুনুন, বলুন, দরকার হলে সেভ করুন।</p>';
- h+='<div class="vsearch"><input type="text" id="vq" placeholder="বাংলা বা ইংরেজিতে খুঁজুন" aria-label="শব্দ খুঁজুন"><span class="muted small" id="vn">'+all.length+' বাক্য</span></div>';
+ h+='<div class="vsearch"><input type="text" id="vq" placeholder="'+T("বাংলা বা ইংরেজিতে খুঁজুন","Search in Bengali or English")+'" aria-label="'+T("শব্দ খুঁজুন","Search phrases")+'"><span class="muted small" id="vn" role="status" aria-live="polite">'+vCount(all.length)+'</span></div>';
  h+='<div class="vlist" id="vlist">'+all.map(function(p){var bm=(S.bm||[]).some(function(x){return x.k===p.k});return '<div class="vitem" data-t="'+esc((p.en+" "+p.bn).toLowerCase())+'"><button class="vsay" data-say="'+esc(p.en)+'" aria-label="শুনুন">🔊</button><div><b>'+esc(p.en)+'</b><span>'+esc(p.bn)+'</span></div><button class="vbm'+(bm?' on':'')+'" data-k="'+p.k+'" data-en="'+esc(p.en)+'" data-bn="'+esc(p.bn)+'" aria-label="সেভ করুন">'+(bm?'★':'☆')+'</button></div>'}).join('')+'</div>';
+ h+='<p class="muted" id="vempty" hidden>'+T("এই শব্দে কিছু পাওয়া গেল না। অন্য শব্দে খুঁজুন।","Nothing matched that word. Try another.")+'</p>';
  h+='</section></div>';app.innerHTML=h;
- var q=$("#vq");if(q)q.oninput=function(){var v=q.value.toLowerCase(),n=0;app.querySelectorAll(".vitem").forEach(function(el){var ok=el.dataset.t.indexOf(v)>=0;el.style.display=ok?"":"none";if(ok)n++});$("#vn").textContent=n+" বাক্য"};
+ var q=$("#vq");if(q)q.oninput=function(){var v=q.value.toLowerCase(),n=0;app.querySelectorAll(".vitem").forEach(function(el){var ok=el.dataset.t.indexOf(v)>=0;el.style.display=ok?"":"none";if(ok)n++});$("#vn").textContent=vCount(n);var em=$("#vempty");if(em)em.hidden=n>0};
  app.querySelectorAll(".vbm").forEach(function(b){b.onclick=function(){S.bm=S.bm||[];var k=b.dataset.k,i=S.bm.findIndex(function(x){return x.k===k});if(i>=0)S.bm.splice(i,1);else S.bm.push({k:k,en:b.dataset.en,bn:b.dataset.bn});save(S);b.classList.toggle("on");b.textContent=b.classList.contains("on")?"★":"☆"}});
 };
 
