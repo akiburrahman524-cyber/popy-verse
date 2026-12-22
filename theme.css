@@ -13,7 +13,7 @@
 body{background:var(--cloud);color:var(--text);font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{color:var(--head);letter-spacing:-.015em}
 h1{font-weight:700}h2{font-weight:700}
-a{color:#0E8F81}a:hover{color:#0B7266}
+a{color:#0B7266}a:hover{color:#085F55}
 /* header */
 .top{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,29,54,.04);padding:12px 22px}
 .brand{font-weight:700;color:var(--head)}
@@ -356,7 +356,7 @@ body.side-open .side-scrim{display:block;position:fixed;inset:0;background:rgba(
 .ringcard{display:flex;gap:16px;align-items:center}
 .ringcard b{color:var(--head)}
 .ringcard p{margin:.2em 0 .4em}
-.link{color:#0E8F81;font-weight:600;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;min-height:44px}
+.link{color:#0B7266;font-weight:600;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;min-height:44px}
 .link:hover{text-decoration:underline}
 .pc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .pc-head b{color:var(--head)}
@@ -368,10 +368,10 @@ body.side-open .side-scrim{display:block;position:fixed;inset:0;background:rgba(
 .contcard .btn{margin-top:auto;align-self:flex-start}
 .rescard .rlist{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
 .rlist li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center}
-.rlist .tick{width:20px;height:20px;border-radius:50%;background:#E7F8F5;color:#0E8F81;display:grid;place-items:center;font-size:.75rem;font-weight:700}
+.rlist .tick{width:20px;height:20px;border-radius:50%;background:#E7F8F5;color:#0B7266;display:grid;place-items:center;font-size:.75rem;font-weight:700}
 .rlist b{font-size:.9rem;color:var(--head);display:block;line-height:1.2}
 .rlist small{color:var(--mute);font-size:.78rem}
-.rlist .pct{font-weight:700;color:#0E8F81;font-size:.9rem}
+.rlist .pct{font-weight:700;color:#0B7266;font-size:.9rem}
 .rlist .ago{grid-column:2/4;color:#8494A8}
 .minicard .mc-h{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .minicard .mc-h b{color:var(--head);font-size:.95rem}
