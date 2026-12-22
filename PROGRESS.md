@@ -492,3 +492,14 @@ Bengali only. The count and placeholder now follow the language, and a
 no-match line says "এই শব্দে কিছু পাওয়া গেল না। অন্য শব্দে খুঁজুন।" / "Nothing
 matched that word. Try another." It disappears again as soon as something
 matches. Verified at 390 in both languages. Commit `5b51a6a`.
+
+## 22 Dec: error states in English, and the right reason
+
+With the network cut, four pages showed Bengali error text to a reader using
+the English site, and the dashboard receipts told them to check whether they
+were logged in when the real problem was the connection. The error, empty and
+loading states on the video classroom, the admin orders page and the dashboard
+receipts now follow the language, the default retry button does too, and the
+receipts message says "check your connection" for a network failure and keeps
+the login wording only for a 401/403. Verified at 390 in both languages with
+`/api` and the database cut. Commit `states-lang`.

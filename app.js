@@ -443,12 +443,12 @@ V.buy=function(){
 // Admin: mark a bank or bKash transfer as paid. The server checks the role; this page only hides it.
 V.admin=function(){
  setTitle("অ্যাডমিন");
- app.innerHTML='<div class="wrap"><section class="blk"><h1>অ্যাডমিন · অর্ডার</h1><div id="admBox">'+stateLoading("অর্ডার আনা হচ্ছে…","")+'</div></section></div>';
+ app.innerHTML='<div class="wrap"><section class="blk"><h1>'+T("অ্যাডমিন · অর্ডার","Admin · Orders")+'</h1><div id="admBox">'+stateLoading(T("অর্ডার আনা হচ্ছে…","Loading orders…"),"")+'</div></section></div>';
  fetch("/api/checkout/all-orders").then(function(r){return r.json()}).then(function(j){
   var box=$("#admBox");
-  if(j.error){box.innerHTML=stateError("অর্ডার দেখা যাচ্ছে না","এই পেজ শুধু অ্যাডমিনের জন্য।");return}
+  if(j.error){box.innerHTML=stateError(T("অর্ডার দেখা যাচ্ছে না","Orders are not visible"),T("এই পেজ শুধু অ্যাডমিনের জন্য।","This page is for the admin only."));return}
   var list=j.orders||[];
-  if(!list.length){box.innerHTML=stateEmpty("এখনো কোনো অর্ডার নেই","কেউ কিনতে শুরু করলে এখানে দেখা যাবে।");return}
+  if(!list.length){box.innerHTML=stateEmpty(T("এখনো কোনো অর্ডার নেই","No orders yet"),T("কেউ কিনতে শুরু করলে এখানে দেখা যাবে।","Orders will appear here once someone starts buying."));return}
   box.innerHTML='<div class="panel"><table><tr><th>অর্ডার</th><th>স্টুডেন্ট</th><th>টাকা</th><th>অবস্থা</th><th></th></tr>'+list.map(function(o){
    var dis=(o.discount_amount>0)?'<br><small class="muted">'+T("ছাড়","discount")+' '+money(o.discount_amount)+'</small>':'';
    return '<tr><td>'+esc(o.id)+'</td><td>'+esc((o.user_id||"").slice(0,8))+'</td><td>'+money(o.amount)+dis+'</td><td>'+esc(orderStatus(o.status))+(o.marked_by?' · '+esc(o.marked_by.slice(0,8)):'')+'</td><td>'+(o.status==="paid"?'<span class="tag done">পরিশোধিত</span>':'<button class="btn sm" data-paid="'+esc(o.id)+'">পরিশোধিত করুন</button>')+'</td></tr>'}).join('')+'</table></div>';
@@ -458,22 +458,22 @@ V.admin=function(){
     .then(function(r){return r.json()}).then(function(res){ if(res.ok){V.admin()} else {b.disabled=false;b.textContent="হয়নি, আবার চেষ্টা করুন"} })
     .catch(function(){b.disabled=false;b.textContent="হয়নি, আবার চেষ্টা করুন"});
   }});
- }).catch(function(){$("#admBox").innerHTML=stateError("অর্ডার আনা গেল না","ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
+ }).catch(function(){$("#admBox").innerHTML=stateError(T("অর্ডার আনা গেল না","Could not load the orders"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."))});
 };
 
 // Receipts: only orders that actually exist on the server, never sample rows.
 function orderStatus(s){return s==="paid"?T("পরিশোধিত","Paid"):s==="pending"?T("অপেক্ষায়","Pending"):s==="canceled"?T("বাতিল","Canceled"):s==="failed"?T("হয়নি","Failed"):s}
 function renderReceipts(host,quiet){
  if(!host)return;
- host.innerHTML=stateLoading("রসিদ আনা হচ্ছে…","");
+ host.innerHTML=stateLoading(T("রসিদ আনা হচ্ছে…","Loading your receipts…"),"");
  tok().then(function(t){return api("/api/checkout/orders",{},t)}).then(function(j){
   var list=(j&&j.orders)||[];
   if(!list.length){host.innerHTML=quiet?"":stateEmpty(T("এখনো কোনো রসিদ নেই","No receipts yet"),T("কোর্স কিনলে রসিদ এখানে দেখা যাবে।","Receipts appear here once you buy the course."));return}
-  host.innerHTML='<div class="panel"><h3 style="margin-top:0">রসিদ</h3><table>'+list.map(function(o){
+  host.innerHTML='<div class="panel"><h3 style="margin-top:0">'+T("রসিদ","Receipts")+'</h3><table>'+list.map(function(o){
    var dis=(o.discount_amount>0)?'<br><small class="muted">'+T("ছাড়","discount")+' '+money(o.discount_amount)+'</small>':'';
    return '<tr><td>'+esc(o.id)+'</td><td>'+money(o.amount)+dis+'</td><td>'+esc(orderStatus(o.status))+'</td><td>'+esc((o.paid_at||o.created_at).slice(0,10))+'</td></tr>';
   }).join('')+'</table></div>';
- }).catch(function(){host.innerHTML=stateError("রসিদ আনা গেল না","লগইন করা আছে কি না দেখুন।")});
+ }).catch(function(e){var auth=!!(e&&e.status&&(e.status===401||e.status===403));host.innerHTML=auth?stateError(T("রসিদ আনা গেল না","Could not load your receipts"),T("লগইন করা আছে কি না দেখুন।","Check that you are logged in.")):stateError(T("রসিদ আনা গেল না","Could not load your receipts"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."))});
 }
 
 V.privacy=function(){setTitle("গোপনীয়তা");app.innerHTML='<div class="wrap"><section class="blk"><h1>গোপনীয়তা</h1><div class="panel"><ul><li>অ্যাকাউন্ট ঐচ্ছিক। খুললে শুধু আপনার আইডি, নাম ও অগ্রগতি জমা হয়। ফোন নম্বর, ঠিকানা বা পাসপোর্ট তথ্য চাওয়া হয় না। পাসওয়ার্ড কেউ দেখতে পারে না (এনক্রিপ্টেড হ্যাশ হয়ে থাকে)।</li><li>লগইন না করলে অগ্রগতি শুধু আপনার ব্রাউজারে থাকে। লগইন করলে তা আপনার অ্যাকাউন্টে সার্ভারে জমা হয় এবং শুধু আপনিই দেখতে পারেন।</li><li>নিজের কণ্ঠের রেকর্ডিং শুধু আপনার ডিভাইসে থাকে। আপলোড হয় না।</li><li>মক পরীক্ষায় ভিডিও কল চালু করলে meet.jit.si (তৃতীয় পক্ষ) আপনার ক্যামেরা/মাইক ব্যবহার করবে। এটি ঐচ্ছিক।</li><li>শোনার অডিও আপনার ব্রাউজারের নিজস্ব ভয়েস দিয়ে বাজে।</li></ul></div></section></div>'};
@@ -711,7 +711,7 @@ function stateBox(kind,title,text,action){
 }
 function stateLoading(title,text){return stateBox('loading',title||'লোড হচ্ছে…',text||'এক মুহূর্ত অপেক্ষা করুন।')}
 function stateEmpty(title,text,action){return stateBox('empty',title||'এখনো কিছু নেই',text||'',action)}
-function stateError(title,text,action){return stateBox('error',title||'কিছু একটা ভুল হয়েছে',text||'ইন্টারনেট দেখে আবার চেষ্টা করুন।',action||'<button class="btn ghost sm" onclick="location.reload()">আবার চেষ্টা করুন</button>')}
+function stateError(title,text,action){return stateBox('error',title||T('কিছু একটা ভুল হয়েছে','Something went wrong'),text||T('ইন্টারনেট দেখে আবার চেষ্টা করুন।','Check your connection and try again.'),action||('<button class="btn ghost sm" onclick="location.reload()">'+T("আবার চেষ্টা করুন","Try again")+'</button>'))}
 function quizRows(){return L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{};return {id:l.id,en:l.en,bn:l.bn,q:q,s:s}})}
 function pctAll(){var n=0;L.forEach(function(l){if(qdone(l.id))n+=0.5;if(sdone(l.id))n+=0.5});return Math.round(n/L.length*100)}
 function greeting(){var h=new Date().getHours();if(h<12)return "শুভ সকাল";if(h<17)return "শুভ অপরাহ্ন";return "শুভ সন্ধ্যা"}
@@ -874,7 +874,7 @@ V.classroom=function(){
  setTitle("ভিডিও ক্লাসরুম");
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › ভিডিও ক্লাসরুম</div><h1>ভিডিও ক্লাসরুম</h1><p class="lead">ইউটিউব চ্যানেলের নতুন ভিডিওগুলো এখানেই দেখা যাবে। সাইট ছেড়ে যেতে হবে না।</p>';
  h+='<div class="player-wrap" id="playerWrap" hidden><div class="player" id="player"></div><div class="player-bar"><b id="playerTitle"></b><button class="btn ghost sm" id="playerClose">বন্ধ করুন</button></div></div>';
- h+='<div id="vbody">'+stateLoading('ভিডিও তালিকা আনা হচ্ছে…','চ্যানেল থেকে সর্বশেষ ভিডিও দেখা হচ্ছে।')+'</div>';
+ h+='<div id="vbody">'+stateLoading(T('ভিডিও তালিকা আনা হচ্ছে…','Loading the video list…'),T('চ্যানেল থেকে সর্বশেষ ভিডিও দেখা হচ্ছে।','Fetching the latest videos from the channel.'))+'</div>';
  h+='<div class="row"><a class="btn ghost" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">ইউটিউব চ্যানেলে যান ↗</a></div>';
  h+='</section></div>';
  app.innerHTML=h;
@@ -888,13 +888,13 @@ V.classroom=function(){
  fetch("/api/videos",{headers:{"accept":"application/json"}}).then(function(r){return r.json()}).then(function(j){
   var vids=(j&&j.videos)||[];
   if(!vids.length){
-   body.innerHTML=stateEmpty('এখনো কোনো ভিডিও প্রকাশ হয়নি','চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে।','<a class="btn ghost sm" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেল দেখুন ↗</a>');
+   body.innerHTML=stateEmpty(T('এখনো কোনো ভিডিও প্রকাশ হয়নি','No videos published yet'),T('চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে।','As soon as the first video goes up on the channel it will appear here by itself.'),'<a class="btn ghost sm" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">'+T("চ্যানেল দেখুন ↗","Open the channel ↗")+'</a>');
    return;
   }
   body.innerHTML='<div class="videos">'+vids.map(function(v,i){return '<button class="vcard" data-i="'+i+'"><span class="vthumb"><img src="'+esc(v.thumb)+'" alt="" loading="lazy" width="480" height="270"><span class="vplay">▶</span></span><b>'+esc(v.title)+'</b><span class="vmeta">'+esc(when(v.published))+'</span></button>'}).join('')+'</div>';
   body.querySelectorAll(".vcard").forEach(function(b){b.onclick=function(){play(vids[+b.dataset.i])}});
  }).catch(function(){
-  body.innerHTML=stateError('ভিডিও তালিকা এখন আনা গেল না','ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।','<button class="btn ghost sm" id="vretry">আবার চেষ্টা করুন</button>');
+  body.innerHTML=stateError(T('ভিডিও তালিকা এখন আনা গেল না','Could not load the video list'),T('ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।','The connection or the YouTube feed may be having trouble.'),'<button class="btn ghost sm" id="vretry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
   var r=$("#vretry");if(r)r.onclick=V.classroom;
  });
 };
