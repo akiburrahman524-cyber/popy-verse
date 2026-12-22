@@ -24,16 +24,19 @@
     try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'bn-BD', o); } catch (e) { return ''; }
   }
 
-  // the artwork: a small original badge, not a photo and not a borrowed mark
+  // the artwork: a small original badge, not a photo and not a borrowed mark.
+  // textLength pins each line inside the tile, so a font fallback cannot push it out.
   function art(small) {
+    var n = en() ? '5,000' : '৫,০০০';
+    var cap = en() ? 'OFF' : 'ছাড়';
     return '<svg class="promo-art" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">' +
       '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16304F"/><stop offset="1" stop-color="#101D36"/></linearGradient></defs>' +
       '<rect x="0" y="0" width="96" height="96" rx="18" fill="url(#pg)"/>' +
-      '<circle cx="76" cy="20" r="26" fill="#13B8A6" opacity=".22"/>' +
-      '<path d="M0 74c18-10 34 6 52-2s28-16 44-8v32H0z" fill="#13B8A6" opacity=".28"/>' +
-      '<path d="M14 26l3.2 7.4L25 36l-7.8 2.6L14 46l-3.2-7.4L3 36l7.8-2.6z" fill="#F5B84B"/>' +
-      '<text x="48" y="' + (small ? '56' : '62') + '" text-anchor="middle" font-family="\'Noto Sans Bengali\',system-ui,sans-serif" font-size="' + (small ? '34' : '26') + '" font-weight="700" fill="#F5B84B">' + (en() ? '5,000' : '৫,০০০') + '</text>' +
-      (small ? '' : '<text x="48" y="80" text-anchor="middle" font-family="\'Noto Sans Bengali\',system-ui,sans-serif" font-size="13" font-weight="600" fill="#DCE7F3">' + (en() ? 'OFF' : 'টাকা ছাড়') + '</text>') +
+      '<circle cx="78" cy="18" r="24" fill="#13B8A6" opacity=".22"/>' +
+      '<path d="M0 78c18-9 34 5 52-2s28-14 44-7v27H0z" fill="#13B8A6" opacity=".30"/>' +
+      '<path d="M12 12l2.6 6 6.4 2.1-6.4 2.1L12 28l-2.6-5.8L3 20.1l6.4-2.1z" fill="#F5B84B"/>' +
+      '<text x="48" y="' + (small ? 60 : 54) + '" text-anchor="middle" textLength="62" lengthAdjust="spacingAndGlyphs" font-family="\'Noto Sans Bengali\',system-ui,sans-serif" font-size="' + (small ? 30 : 26) + '" font-weight="700" fill="#F5B84B">' + n + '</text>' +
+      (small ? '' : '<text x="48" y="80" text-anchor="middle" textLength="34" lengthAdjust="spacingAndGlyphs" font-family="\'Noto Sans Bengali\',system-ui,sans-serif" font-size="14" font-weight="600" fill="#DCE7F3">' + cap + '</text>') +
       '</svg>';
   }
 
