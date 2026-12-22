@@ -482,4 +482,4 @@ student card on "আমার অগ্রগতি". On a phone that read as th
 twice on one screen. The page-level line is now the only owner: the card keeps
 its sentence about the account and drops the chip, and the header chip is gone.
 Verified with the save failing at 390 and 1440 in both themes and languages:
-one line, no repeats. Commit `1e2f2a4`.
+one line, no repeats. Commit `9538a0a`.
