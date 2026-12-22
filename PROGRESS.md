@@ -109,6 +109,15 @@ Earlier I reported that I could not drive the mock exam to its result screen. Th
 - Verified by rendering the PDF from the print media type: exactly one A4 page, no site chrome, the certificate fills the page, the id reads A1LS-M3HNKX, and the affiliation disclaimer is on the certificate itself.
 - Eligibility is still decided in the browser. Moving it to the server is in the audit as a High item and needs the same schema approval as the rest.
 
+## Functional test batch on the preview (22 Dec, 10:56)
+
+- Quiz: five questions answered and submitted on lesson 1; result "3/5 (60%), pass mark 70%", and the lesson entry was written to progress.
+- Vocabulary search: typing "water" narrowed the list to one sentence and the counter updated.
+- Study planner: the per-day select has three options; choosing 3 saved `goal.perDay = 3`.
+- Mock exam examiner role: starts and reaches the phase screen.
+- Speaking practice with speech recognition forced off (the browser has none): the page says so plainly, offers "আমি বলেছি, মডেল দেখান", and after pressing it shows the model answer while stating that a self-declared answer is not counted in the score. That is the honest behaviour we want, verified rather than assumed.
+- Zero console errors across the batch.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.
