@@ -98,6 +98,10 @@ The dictionary itself already says its English lines are drafts for teacher revi
 
 The weekly activity note was inside the chart's flex container, so it was laid out as a squeezed column beside the bars: one word per line in English, three cramped lines in Bengali. The chart block now closes before the note. Verified at 1440 in both languages: the note is full width under the chart, and the second row of cards (Today's goal, Speaking, Listening, Next live practice) is fully visible at 1440x900 instead of being pushed below the fold.
 
+## Mock exam verified end to end (22 Dec)
+
+Earlier I reported that I could not drive the mock exam to its result screen. That gap is closed. Driven on the preview at 390: solo role chosen, four phases stepped through (the listening phase needs every answer plus "উত্তর দেখুন" before it will advance, which is why my first attempts stalled), and the result panel rendered. The result panel leads with the practice-not-official line before the score, and the attempt was written to the device history. The Results page then showed that attempt as one row with the date, role, speaking and listening marks and the fail state. Zero console errors.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
