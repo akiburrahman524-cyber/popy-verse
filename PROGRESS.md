@@ -413,3 +413,19 @@ the pages that use the drawer and 35px on the speaking page, both against the
 44px the rest of the site holds to. It now keeps 44x44. Measured on the live
 preview at 320, 360 and 390 on four routes: one menu button per page, 44x44,
 no sideways scroll. Commit `05e791c`.
+
+## 22 Dec: the dashboard
+
+The weekly activity chart reserved a 96px plot even when the week had no
+activity, so a new student saw a blank band with seven dashed baselines above
+the "nothing yet" line. An empty week now draws no plot: the heading, the seven
+day labels and the message, in one compact card. A week with activity draws the
+bars as before (checked with seeded activity at 390 and 1440).
+
+The fix first used a class called `empty`, which collided with the existing
+`.empty` state box and gave the chart 34px of padding; it is `noact` now.
+
+Otherwise the dashboard holds up: at 390 and 1440 in both themes there is no
+sideways scroll, no text under 4.5:1 (3:1 large), and every control is at least
+44px tall. All figures come from the student's own stored progress; a fresh
+visitor sees zeros and the "start here" panels, not sample scores.
