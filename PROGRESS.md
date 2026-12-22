@@ -111,7 +111,7 @@ Earlier I reported that I could not drive the mock exam to its result screen. Th
 
 ## Next, in the owner's order
 
-1. Make the preview environment functional (D1 binding + AUTH_SECRET for preview). Waiting on the parent to say who does it.
+1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.
 2. Phase 1: shared components, dashboard, navigation, lesson page, theme and language persistence, broken-control repair. First item if approved: remove the paid-course block (`prices.js`).
 3. Phase 2: A1 engine. Phase 3: practice and exams. Phase 4: analytics, saved content, certificate eligibility. Phase 5: admin panel. Phase 6: QA and approval.
 
