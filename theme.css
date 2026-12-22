@@ -513,8 +513,10 @@ html[data-theme=dark] .rectime{color:#9BE7DD}
 .state-tx b{display:block;margin-bottom:2px}
 .state-tx p{margin:0;color:var(--mute);font-size:.92rem}
 .state-loading{border-style:dashed}
+.state-note{border-color:#FBE0A8;background:#FFFBF0}
+html[data-theme=dark] .state-note{background:#241E10;border-color:#5A4A22}
 .state-error{border-color:#F3C7C7;background:#FFF7F7}
-.state .btn{margin-left:auto}
+.state .btn{margin-left:auto;flex:none;white-space:nowrap}
 html[data-theme=dark] .state{background:#0F1B30;border-color:#1E3050}
 html[data-theme=dark] .state-error{background:#241722;border-color:#5A2A2A}
 

@@ -221,6 +221,27 @@ English now contain zero Bengali characters in the page text, and in Bengali
 mode nothing English leaked in. The lesson recorder toggles Bangla to English
 and back in place. Zero console errors.
 
+## Honest states when the network fails (22 Dec, 13:02)
+
+Tested every page with the API blocked, as if the connection dropped.
+
+- Classroom, live course page and admin orders already showed a plain error with
+  a retry. Good as they were.
+- The buy page had two problems. The payment details block swallowed its own
+  failure: if the request failed, the block simply stayed empty with no word to
+  the student. It now says the details could not be loaded and offers a retry
+  that re-runs just that request.
+- The test-mode notice on the buy page was borrowing the loading style, which
+  read as a spinner. It is now its own amber notice, so nothing looks like it is
+  still loading when it is not.
+- The retry button in a state block wrapped onto two lines on a phone; it stays
+  on one line now.
+
+Verified with every /api/ request aborted at 390: no page is left with a spinner
+after 1.6 seconds, each one either works from local data or says what failed.
+Also swept all 27 pages in an empty state for "undefined", "NaN" and
+"[object Object]" leaking into the text: none found.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

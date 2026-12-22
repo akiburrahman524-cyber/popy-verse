@@ -342,7 +342,7 @@ V.buy=function(){
  var q=new URLSearchParams((location.hash.split("?")[1]||""));
  var orderId=q.get("order")||"";
  var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › কোর্স কিনুন</div><section class="blk"><h1>কোর্স কিনুন</h1>';
- h+='<div class="state state-loading"><div class="state-ic" aria-hidden="true">🧪</div><div class="state-tx"><b>এখন টেস্ট মোডে চলছে</b><p>কোনো আসল টাকা কাটা হবে না। কার্ড বা বিকাশ নম্বর চাওয়া হবে না। টেস্ট পেমেন্ট সফল হলে কোর্সটি অ্যাকাউন্টে খুলে যাবে।</p></div></div>';
+ h+='<div class="state state-note"><div class="state-ic" aria-hidden="true">🧪</div><div class="state-tx"><b>এখন টেস্ট মোডে চলছে</b><p>কোনো আসল টাকা কাটা হবে না। কার্ড বা বিকাশ নম্বর চাওয়া হবে না। টেস্ট পেমেন্ট সফল হলে কোর্সটি অ্যাকাউন্টে খুলে যাবে।</p></div></div>';
  h+='<div class="panel"><h2 style="margin-top:0">'+esc(PRICES[0].name)+'</h2><p class="big" style="font-size:1.6rem;font-weight:700;color:var(--navy);margin:0 0 6px">'+esc(PRICES[0].price)+'</p><p class="muted">একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।</p><div class="row"><button class="btn" id="buyBtn">টেস্ট পেমেন্ট শুরু করুন</button><a class="btn ghost" href="#/courses">কোর্স দেখুন</a></div><p class="muted small" id="buyMsg"></p></div>';
  h+='<div id="orderBox"></div><div id="payInfo"></div></section></div>';
  app.innerHTML=h;
@@ -374,7 +374,11 @@ V.buy=function(){
    if(!j.ready){box.innerHTML=stateEmpty("পেমেন্টের তথ্য এখনো সেট হয়নি","অ্যাডমিন পেমেন্টের নম্বর যোগ করলেই এখানে দেখা যাবে।","");return}
    box.innerHTML='<div class="panel"><h3 style="margin-top:0">'+esc(j.headline)+'</h3><p class="muted">'+esc(j.note)+'</p><table>'+j.channels.map(function(c){
      return '<tr><td>'+esc(c.label)+'</td><td><b>'+esc(c.value)+'</b></td></tr>'}).join('')+'</table>'+(j.support&&j.support!=="SET-ME"?'<p class="muted small">সাহায্য: '+esc(j.support)+'</p>':'')+'</div>';
-  }).catch(function(){});
+  }).catch(function(){
+   var box=document.getElementById("payInfo");if(!box)return;
+   box.innerHTML=stateError(T("পেমেন্টের তথ্য আনা গেল না","Could not load the payment details"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."),'<button class="btn ghost sm" id="payRetry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
+   var rb=document.getElementById("payRetry");if(rb)rb.onclick=function(){box.innerHTML=stateLoading(T("পেমেন্টের তথ্য আনা হচ্ছে…","Loading payment details…"),"");showInstructions()};
+  });
  }
  showInstructions();
 };
