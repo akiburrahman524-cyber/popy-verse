@@ -512,4 +512,4 @@ tall, and the lesson links inside the progress table were 22px tall. The FAQ
 rows are now 44px with a teal chevron that turns when the answer opens, and the
 lesson links got a 44px tap area without moving the rows. What is left is
 inline text links (the back link above a lesson, the two links in the guide)
-and the keyboard-only skip link, which are fine to leave. Commit `tap44`.
+and the keyboard-only skip link, which are fine to leave. Commit `37a21c0`.
