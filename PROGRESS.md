@@ -523,3 +523,15 @@ the offer band, the home hero, the lesson header. Those were checked by eye in
 the screenshots from earlier passes. This is the last Phase 1 check that was
 still open; what remains in Phase 1 depends on the owner (the paid-course block
 and the preview database).
+
+## 22 Dec: the paid block leaves the launch path
+
+Main's decision: the paid-course block on My Progress is test-mode only and does
+not go to production. It now renders only when a test harness sets
+`window.POPY_TEST` before the page scripts run. No deployed host sets it, so the
+block and its "কিনুন" button are not reachable on the live site. Checked both
+ways at 390: with the flag off the page ends after the progress card and has no
+buy link; with it on the block renders as before. Commit `launchpath`.
+
+The paid block on the courses page is a separate thing and was not part of this
+decision; it is flagged to main.

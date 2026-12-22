@@ -322,6 +322,10 @@ V.certificate=function(){
  $("#nm").oninput=function(){S.name=this.value;save(S);$("#cn").textContent=this.value||"Your Name"};
  $("#pr").onclick=function(){window.print()};
 };
+// The paid-course block on My Progress is a test-mode block only. The owner never asked for
+// it, and an unexplained paid block on a student's own progress page is not in the launch path.
+// It renders only when a test harness sets window.POPY_TEST before the page scripts run; no
+// deployed host sets it, so the block is not reachable on the live site.
 V.me=function(skip){
  setTitle("আমার অগ্রগতি");var n=nDone();
  var h='<div class="wrap"><section class="blk"><h1>আমার অগ্রগতি</h1>';
@@ -330,7 +334,7 @@ V.me=function(skip){
  h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel" id="meProg"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
  L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
  h+='</table><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'🟢 পাস':'🔴 ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'🔴 এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div>';
- h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>'+(c.id==='a1-live'?a1PriceTag():'<b>'+esc(c.price)+'</b>')+'</p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
+ if(window.POPY_TEST)h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>'+(c.id==='a1-live'?a1PriceTag():'<b>'+esc(c.price)+'</b>')+'</p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
  h+='<div class="note">এই সংস্করণের পাস মার্ক ও প্রশ্ন শিক্ষকের অনুমোদনের অপেক্ষায়।</div>'+(AU?'':'<div class="row"><button class="btn ghost sm" id="reset">অগ্রগতি মুছুন</button></div>')+'</section></div>';
  app.innerHTML=h;
  if(AU){$("#lo").onclick=logout;if(skip!==true)pull().then(function(){if(location.hash==="#/me")V.me(true)}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
