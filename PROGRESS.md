@@ -118,6 +118,41 @@ Earlier I reported that I could not drive the mock exam to its result screen. Th
 - Speaking practice with speech recognition forced off (the browser has none): the page says so plainly, offers "আমি বলেছি, মডেল দেখান", and after pressing it shows the model answer while stating that a self-declared answer is not counted in the score. That is the honest behaviour we want, verified rather than assumed.
 - Zero console errors across the batch.
 
+
+## Weekly chart was broken, now fixed (22 Dec, 11:30)
+
+Found while checking the results page: the dashboard's weekly activity chart was
+rendering its seven bars squeezed into 48px and its day labels beside the bars
+instead of under them. `.chart` is a flex row, so the bar row and the label row
+were laid out as two columns. My earlier note-width fix verified the note, not
+the bars, and I reported it as fixed. That was wrong: the bars were broken at
+both 390 and 1440.
+
+- One shared `weekChart()` now builds the chart for the dashboard and the results
+  page: bars on top, day labels in their own row underneath, dashed stubs for
+  zero days, and a total or an honest empty line.
+- The chart wrapper is a block, not a flex row, so this cannot come back.
+- The dashboard card is only ~230px wide on desktop, so its labels use short
+  forms (র সো ম বু বৃ শু শ) with the full day name in the title and the whole
+  week spelled out in the bars' aria-label. The results page has room for full
+  names.
+- The dashboard's week select had one option and did nothing. It now switches
+  between this week and last week, and last week says plainly that it has no
+  activity rather than showing this week's numbers.
+- Results page chart was the old markup: bars with labels inside the column and
+  zero days drawn as a 4px teal stub. It uses the shared chart now.
+- Study planner at 320: seven day cells were 28 to 38px wide and the Bengali day
+  names were clipped. Below 430px it is a four-column grid, two rows, 58px cells,
+  nothing clipped.
+- Profile shows an "অর্ডার অ্যাডমিন" link for accounts whose role is admin. The
+  server still checks the role on every admin request; the link only saves typing
+  the URL.
+
+Verified at 390 and 1440 on a local server with a seeded week of activity: bars
+24/72/4/48/4/4/96px for 1/3/0/2/0/0/4 activities, no label overflow, no sideways
+scroll, zero console errors. Planner checked at 320. Then re-checked on the
+preview deployment.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

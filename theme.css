@@ -171,7 +171,7 @@ html[data-theme=dark] .wv{filter:none}
 .vsay:hover,.vbm:hover{border-color:var(--teal)}
 .vbm{margin-left:auto}
 .vbm.on{background:#FDF0D6;border-color:var(--amber);color:#8A5A00}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:10px 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:10px 0}
 .wday{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:#fff}
 .wday.on{background:#E7F8F5;border-color:#BFE9E2}
 .wday b{display:block;font-size:.78rem;color:#33425C}
@@ -200,7 +200,9 @@ select{font:inherit;padding:11px 14px;border:2px solid #DCE4EE;border-radius:12p
   .cont{padding:20px}
   .cont-r{display:none}
   .week{gap:6px}
-  .wday b{font-size:.7rem}
+  .wday{padding:8px 4px}
+  .wday b{font-size:.7rem;line-height:1.25}
+  .wday span{font-size:.72rem}
   .chart{height:118px}
 }
 @media(max-width:400px){.stats{grid-template-columns:repeat(2,1fr);gap:10px}.stat b{font-size:1.35rem}}
@@ -531,6 +533,12 @@ html[data-theme=dark] .bellpanel{background:#0F1B30;border-color:#1E3050}
 .cbars .cbar i.zero{min-height:2px;background:transparent;border-top:2px dashed #C9D6E6;border-radius:0}
 .cdays{display:flex;gap:8px;margin-top:6px}
 .cdays span{flex:1;text-align:center;font-size:.72rem;color:var(--mute)}
+/* the chart wrapper itself must be a block: as a flex row the bars collapsed to
+   the width of their gaps and the day labels sat beside them instead of under */
+.chart.weekchart{display:block;height:auto}
+.chart.weekchart .cbars{height:96px}
+.chart.weekchart .cbar i{min-height:4px}
+.cdays span.mini{font-size:.68rem;letter-spacing:-.01em}
 /* keep dashboard cards aligned and let the second row sit higher on desktop */
 .dgrid{align-items:start}
 @media(min-width:1024px){
@@ -597,4 +605,7 @@ html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1
   .blk{padding:0!important;margin:0!important}
   .cert,.cert *{box-shadow:none!important}
   @page{size:A4 portrait;margin:12mm}
+}
+@media(max-width:430px){
+  .week{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
