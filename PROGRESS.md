@@ -454,3 +454,22 @@ Still open, not fixed: a signed-in student whose progress load fails sees the
 copy already on the device with no notice that it may be stale; the save chip
 only reports failed saves, not failed loads. That needs a decision about how
 loud the notice should be, so it is written down rather than guessed at.
+
+## 22 Dec: when the progress load fails
+
+A signed-in student whose progress call failed saw the copy already on the
+device with no hint that it might be out of date. There is now one quiet line
+with an amber dot, in the same style as the save chip, at the top of the
+progress panel on "আমার অগ্রগতি": "অগ্রগতি এখন আনা গেল না, তাই যা দেখছেন তা
+পুরোনো হতে পারে।" It does not block the page, the lesson rows and the 0/10
+figure stay exactly where they were, and a successful load removes it. It
+follows the student to the results page and back while the failure stands.
+
+Measured at 390: the line is 40px tall, 5.64:1 in light and 8.16:1 in dark,
+Bengali and English. Verified by failing the progress call, then allowing it
+and reloading: the line appears, then disappears. Commit `7558150`.
+
+Separately, on the same panel the save chip and the sentence after it ran
+together in English ("Not saved, check your internetYour progress is saved…")
+because the translation pass rewrites that text node. The chip now has its own
+line. Commit `f034078`.
