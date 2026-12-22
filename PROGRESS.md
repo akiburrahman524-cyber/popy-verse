@@ -242,6 +242,44 @@ after 1.6 seconds, each one either works from local data or says what failed.
 Also swept all 27 pages in an empty state for "undefined", "NaN" and
 "[object Object]" leaking into the text: none found.
 
+## Launch price, manual bKash payment, offer card (22 Dec, 13:25)
+
+Price is now one value in `functions/api/_pricing.js`: 15,000 normal, 5,000 launch
+discount, offer ends 31 January 2027 (also settable through PAY_OFFER in the
+environment). Every page and every order reads it, so nothing can disagree.
+
+- The purchase page shows ৳ ১৫,০০০ struck through, ৳ ১০,০০০ as what is paid now,
+  the offer line and its end date. After the end date the same code shows 15,000
+  with no edit: verified by running the same build with the end date set in the
+  past, which returned 15,000 and created a 15,000 order.
+- The order records what was charged and why: amount (what the student pays),
+  base_amount, discount_amount and offer_ends_at. Verified in a local D1: an order
+  during the offer stored 10000 / 15000 / 5000 with the end date, and one after it
+  stored 15000 / 15000 / 0 with no offer date.
+- Payment is a manual route: PAY_PROVIDER=manual creates the order and stops.
+  A student sends money from their own bKash app, an admin marks the order paid,
+  and the mark records who did it and when. Verified end to end locally: order
+  created at 10,000, admin mark-paid returned marked_by and marked_at, enrollment
+  granted to the buyer.
+- The payment block on the purchase page is built from config: amount, bKash
+  number, account name, institution name, institution address, support number,
+  order number, five numbered steps and a plain line about what happens after
+  paying. Anything not supplied shows "not provided yet", never a blank or a
+  placeholder. The whole block is visible on the page, not behind a toggle.
+- The block says plainly that this is a personal bKash number, that the money
+  goes to a person, that a person confirms it by hand and that there is no
+  automatic gateway. No merchant badge, no "secure payment" wording.
+- The bKash number is still SET-ME. Until it is set the purchase button is
+  disabled and the page warns not to send money. One value flip makes it live.
+- The account name is MD AKIBUR RAHMAN, as given.
+
+Offer card: `promo.js` draws its own badge in SVG (navy, teal, amber, the 5,000
+figure), no IELTS, IDP or British Council mark anywhere. It appears once per
+visit, only on the home and course pages, never on the purchase page, a lesson, a
+quiz or the mock test, and it remembers being closed. Verified: shown at 390 and
+1440, absent on #/buy and #/lesson/1, gone after closing and absent on reload and
+on a later page in the same browser.
+
 ## Next, in the owner's order
 
 1. Make the preview environment functional. Decision changed on 22 Dec: the preview gets its **own** D1 database and its **own** `AUTH_SECRET`, never the production ones, so a bad test cannot touch live student data and a token from one environment is not valid in the other. Exact steps are in `PREVIEW-SETUP.md`; they need the account owner's login and cost nothing.

@@ -4,9 +4,10 @@ import { json, bad, user, now } from '../../_lib.js';
 import { provider, sign } from '../_payments.js';
 import { store } from '../_store.js';
 import PAYCONFIG from '../_payconfig.js';
+import { priceAt } from '../_pricing.js';
 
 const COURSES = {
-  'a1-live': { name: 'IELTS Life Skills A1 (লাইভ ক্লাস সহ)', amount: 15000, currency: 'BDT' }
+  'a1-live': { name: 'IELTS Life Skills A1 (লাইভ ক্লাস সহ)' }
 };
 
 function orderId() {
@@ -37,6 +38,7 @@ export async function onRequestGet({ request, env, params }) {
     if (path === 'orders') return await orders(request, env);
     if (path === 'entitlements') return await entitlements(request, env);
     if (path === 'instructions') return await instructions(request, env);
+    if (path === 'price') return json(priceAt(Date.now(), env));
     if (path === 'all-orders') return await allOrders(request, env);
     if (path === 'callback') return await callback(request, env);
     return bad('Not found', 404, 'error');
@@ -54,19 +56,21 @@ async function create(request, env) {
   const course = String(body.course || 'a1-live');
   const c = COURSES[course];
   if (!c) return bad('Unknown course', 400, 'error');
+  const price = priceAt(Date.now(), env);
 
   const p = provider(env);
   const st = store(env);
   const id = orderId();
   const ts = now();
   const order = {
-    id, user_id: u.id, course, amount: c.amount, currency: c.currency,
+    id, user_id: u.id, course, amount: price.payable, currency: price.currency,
+    base_amount: price.base, discount_amount: price.discount, offer_ends_at: price.offer_live ? price.ends_at : '',
     provider: p.id, provider_ref: '', status: 'pending', created_at: ts, updated_at: ts, paid_at: ''
   };
   const pay = await p.create(order, env);
   order.provider_ref = pay.provider_ref || '';
   await st.insert(order);
-  return json({ order_id: id, amount: c.amount, currency: c.currency, provider: p.id, test_mode: !p.live, redirect_url: pay.redirect_url, store: st.mode });
+  return json({ order_id: id, amount: price.payable, base_amount: price.base, discount_amount: price.discount, currency: price.currency, offer_live: price.offer_live, offer_ends_at: price.ends_at, provider: p.id, test_mode: !p.live, redirect_url: pay.redirect_url, store: st.mode });
 }
 
 async function callback(request, env) {
@@ -201,7 +205,12 @@ async function entitlements(request, env) {
 
 function instructions(request, env) {
   let cfg = PAYCONFIG;
-  if (env.PAY_CONFIG) { try { cfg = JSON.parse(env.PAY_CONFIG); } catch { /* keep the file config */ } }
-  const ready = Array.isArray(cfg.channels) && cfg.channels.every(c => c && c.value && c.value !== 'SET-ME');
-  return json({ manual: !!cfg.manual, headline: cfg.headline || '', note: cfg.note || '', channels: cfg.channels || [], support: cfg.support || '', ready });
+  // An environment override is a patch on top of the file, not a replacement: setting only the
+  // number must not wipe the instruction text or the names.
+  if (env.PAY_CONFIG) { try { cfg = { ...PAYCONFIG, ...JSON.parse(env.PAY_CONFIG) }; } catch { /* keep the file config */ } }
+  const p = priceAt(Date.now(), env);
+  // ready means: there is a bKash number to send to. Names and address may still be
+  // unset; the page shows those as "not provided yet" rather than leaving a gap.
+  const ready = !!(cfg && cfg.number && cfg.number !== 'SET-ME');
+  return json({ ...cfg, price: p, ready });
 }

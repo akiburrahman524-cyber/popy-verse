@@ -330,50 +330,101 @@ V.me=function(skip){
  h+='<h2>A1 কোর্স: কী শেষ, কী বাকি</h2><div class="panel"><p><b>সম্পূর্ণ পাঠ:</b> '+n+'/10</p><div class="bar"><i style="width:'+n*10+'%"></i></div><table style="margin-top:14px">';
  L.forEach(function(l){h+='<tr><td><a href="#/lesson/'+l.id+'">পাঠ '+l.id+': '+esc(l.en)+'</a></td><td>'+(qdone(l.id)?'🟢':'🔴')+' কুইজ</td><td>'+(sdone(l.id)?'🟢':'🔴')+' বলা</td></tr>'});
  h+='</table><p><b>মক পরীক্ষা:</b> '+(S.mock?(S.mock.pass?'🟢 পাস':'🔴 ফেল')+' (বলা '+S.mock.sp+'/8, শোনা '+S.mock.li+'/6)':'🔴 এখনো দেননি')+'</p><p><b>ধারাবাহিক প্র্যাক্টিস:</b> '+S.streak.n+' দিন 🔥</p><div class="row"><a class="btn" href="#/a1">কোর্সে যান</a><a class="btn ghost" href="#/certificate">সার্টিফিকেট</a></div></div>';
- h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p><b>'+esc(c.price)+'</b></p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
+ h+='<h2 style="margin-top:28px">আসন্ন পেইড কোর্স</h2><div class="grid">'+(window.PRICES||[]).map(function(c){return '<div class="card"><h3>'+esc(c.name)+'</h3><p>'+(c.id==='a1-live'?a1PriceTag():'<b>'+esc(c.price)+'</b>')+'</p><span class="tag soon">'+esc(c.note)+'</span>'+(c.id==='a1-live'?'<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/buy">কিনুন</a></div>':'')+'</div>'}).join('')+'</div><p style="color:var(--mute);font-size:.9rem">মূল্য এখনো চূড়ান্ত নয়। এখানে কোনো টাকা নেওয়া হয় না ও পেমেন্টের ব্যবস্থা নেই।</p>';
  h+='<div class="note">এই সংস্করণের পাস মার্ক ও প্রশ্ন শিক্ষকের অনুমোদনের অপেক্ষায়।</div>'+(AU?'':'<div class="row"><button class="btn ghost sm" id="reset">অগ্রগতি মুছুন</button></div>')+'</section></div>';
  app.innerHTML=h;
  if(AU){$("#lo").onclick=logout;if(skip!==true)pull().then(function(){if(location.hash==="#/me")V.me(true)}).catch(function(){})}else $("#reset").onclick=function(){if(confirm("সব অগ্রগতি মুছে যাবে। নিশ্চিত?")){freshS();V.me()}};
 };
 
-// ---- course purchase (test mode) -----------------------------------------------------------
+// ---- price and offer: one place, fed by the server, so the page and the order agree ---------
+window.PRICE=null;
+function priceNow(){return window.PRICE||{base:15000,discount:0,payable:15000,offer_live:false,ends_at:'',label:{bn:'',en:''}}}
+function bdNum(n){var s=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");return isEN()?s:s.replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d]})}
+function money(n){return "৳ "+bdNum(n)}
+function offerEndText(){var t=Date.parse(priceNow().ends_at);if(!t)return "";var d=new Date(t);var o={day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Dhaka"};try{return d.toLocaleDateString(isEN()?"en-GB":"bn-BD",o)}catch(e){try{return d.toLocaleDateString("en-GB",o)}catch(e2){return d.toISOString().slice(0,10)}}}
+function offerLine(){var p=priceNow();if(!p.offer_live)return "";var lab=isEN()?((p.label&&p.label.en)||""):((p.label&&p.label.bn)||"");var end=offerEndText();return lab+(end?" · "+T("শেষ","ends")+" "+end:"")}
+function priceBlock(){
+ var p=priceNow(),h='<div class="pricebox">';
+ if(p.offer_live){h+='<p class="price-was"><s>'+money(p.base)+'</s></p><p class="price-now">'+money(p.payable)+'</p><p class="price-offer">'+esc(offerLine())+'</p>'}
+ else{h+='<p class="price-now">'+money(p.payable)+'</p>'}
+ return h+'</div>';
+}
+function a1PriceTag(){var p=priceNow();return p.offer_live?'<span class="tag done">'+money(p.payable)+'</span> <span class="tag"><s>'+money(p.base)+'</s></span>':'<span class="tag">'+money(p.payable)+'</span>'}
+
+// ---- course purchase ----------------------------------------------------------------------
 V.buy=function(){
- setTitle("কোর্স কিনুন");
+ setTitle(T("কোর্স কিনুন","Buy the course"));
  var q=new URLSearchParams((location.hash.split("?")[1]||""));
  var orderId=q.get("order")||"";
- var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › কোর্স কিনুন</div><section class="blk"><h1>কোর্স কিনুন</h1>';
- h+='<div class="state state-note"><div class="state-ic" aria-hidden="true">🧪</div><div class="state-tx"><b>এখন টেস্ট মোডে চলছে</b><p>কোনো আসল টাকা কাটা হবে না। কার্ড বা বিকাশ নম্বর চাওয়া হবে না। টেস্ট পেমেন্ট সফল হলে কোর্সটি অ্যাকাউন্টে খুলে যাবে।</p></div></div>';
- h+='<div class="panel"><h2 style="margin-top:0">'+esc(PRICES[0].name)+'</h2><p class="big" style="font-size:1.6rem;font-weight:700;color:var(--navy);margin:0 0 6px">'+esc(PRICES[0].price)+'</p><p class="muted">একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।</p><div class="row"><button class="btn" id="buyBtn">টেস্ট পেমেন্ট শুরু করুন</button><a class="btn ghost" href="#/courses">কোর্স দেখুন</a></div><p class="muted small" id="buyMsg"></p></div>';
+ var p=priceNow();
+ var h='<div class="wrap"><div class="crumb"><a href="#/">'+T("হোম","Home")+'</a> › '+T("কোর্স কিনুন","Buy the course")+'</div><section class="blk"><h1>'+T("কোর্স কিনুন","Buy the course")+'</h1>';
+ h+='<div class="panel"><h2 style="margin-top:0">IELTS Life Skills A1 ('+T("লাইভ ক্লাস সহ","with live classes")+')</h2>'+priceBlock()+'<p class="muted">'+T("একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।","One payment, lifetime access. Live classes, the video classroom and every lesson included.")+'</p><div class="row"><button class="btn" id="buyBtn">'+T("অর্ডার তৈরি করুন","Create order")+' · '+money(p.payable)+'</button><a class="btn ghost" href="#/courses">'+T("কোর্স দেখুন","See the course")+'</a></div><p class="muted small" id="buyMsg"></p></div>';
  h+='<div id="orderBox"></div><div id="payInfo"></div></section></div>';
  app.innerHTML=h;
  var msg=$("#buyMsg");
+ var buyBtn=$("#buyBtn");
+ if(buyBtn)buyBtn.disabled=true; // stays disabled until the server says a number is set
  function showOrder(){
   if(!orderId){return}
-  $("#orderBox").innerHTML=stateLoading("অর্ডারের অবস্থা দেখা হচ্ছে…","এক মুহূর্ত অপেক্ষা করুন।");
+  $("#orderBox").innerHTML=stateLoading(T("অর্ডারের অবস্থা দেখা হচ্ছে…","Checking the order…"),T("এক মুহূর্ত অপেক্ষা করুন।","One moment."));
   fetch("/api/checkout/status?order="+encodeURIComponent(orderId)).then(function(r){return r.json()}).then(function(j){
-   if(j.error){$("#orderBox").innerHTML=stateError("অর্ডার পাওয়া যায়নি","লগইন করা আছে কি না দেখে আবার চেষ্টা করুন।");return}
+   if(j.error){$("#orderBox").innerHTML=stateError(T("অর্ডার পাওয়া যায়নি","Order not found"),T("লগইন করা আছে কি না দেখে আবার চেষ্টা করুন।","Check that you are signed in and try again."));return}
    var o=j.order,paid=o.status==="paid";
-   $("#orderBox").innerHTML='<div class="panel"><h3 style="margin-top:0">'+(paid?"✅ পেমেন্ট সফল":"⏳ পেমেন্ট সম্পূর্ণ হয়নি")+'</h3>'+
-    '<table><tr><td>অর্ডার</td><td><b>'+esc(o.id)+'</b></td></tr><tr><td>কোর্স</td><td>'+esc(o.course)+'</td></tr><tr><td>পরিমাণ</td><td>৳ '+o.amount+'</td></tr><tr><td>অবস্থা</td><td>'+esc(o.status)+'</td></tr><tr><td>সময়</td><td>'+esc(o.paid_at||o.created_at)+'</td></tr></table>'+
-    (paid?'<p>কোর্সটি আপনার অ্যাকাউন্টে খুলে গেছে। রসিদ ড্যাশবোর্ডে দেখা যাবে।</p><div class="row"><a class="btn" href="#/courses">কোর্সে যান</a></div>':'<p>পেমেন্ট শেষ হয়নি। কোনো টাকা কাটা হয়নি, অ্যাকাউন্টে কিছু বদলায়নি।</p><div class="row"><button class="btn ghost" id="retryPay">আবার চেষ্টা করুন</button></div>')+'</div>';
-   var rp=$("#retryPay");if(rp)rp.onclick=function(){location.hash="#/buy"};
-  }).catch(function(){$("#orderBox").innerHTML=stateError("অর্ডারের অবস্থা আনা গেল না","ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
+   $("#orderBox").innerHTML='<div class="panel"><h3 style="margin-top:0">'+(paid?"✅ "+T("পেমেন্ট সফল","Payment confirmed"):"⏳ "+T("পেমেন্ট এখনো নিশ্চিত হয়নি","Payment not confirmed yet"))+'</h3>'+
+    '<table><tr><td>'+T("অর্ডার","Order")+'</td><td><b>'+esc(o.id)+'</b></td></tr><tr><td>'+T("পরিমাণ","Amount")+'</td><td>'+money(o.amount)+'</td></tr><tr><td>'+T("অবস্থা","Status")+'</td><td>'+esc(o.status)+'</td></tr><tr><td>'+T("সময়","Time")+'</td><td>'+esc(o.paid_at||o.created_at)+'</td></tr></table>'+
+    (paid?'<p>'+T("কোর্সটি আপনার অ্যাকাউন্টে খুলে গেছে। রসিদ ড্যাশবোর্ডে দেখা যাবে।","The course is open on your account. The receipt is on your dashboard.")+'</p><div class="row"><a class="btn" href="#/courses">'+T("কোর্সে যান","Go to the course")+'</a></div>':'<p>'+T("আমরা এখনো টাকাটা মিলিয়ে দেখিনি। মিলে গেলে কোর্স খুলে দেওয়া হবে।","We have not matched the payment yet. The course opens once we do.")+'</p><div class="row"><button class="btn ghost" id="retryPay">'+T("অর্ডার নম্বর আবার দেখুন","Show the order number again")+'</button></div>')+'</div>';
+   var rp=$("#retryPay");if(rp)rp.onclick=function(){location.hash="#/buy?order="+encodeURIComponent(orderId)};
+  }).catch(function(){$("#orderBox").innerHTML=stateError(T("অর্ডারের অবস্থা আনা গেল না","Could not check the order"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."))});
  }
- $("#buyBtn").onclick=function(){
-  var b=this;b.disabled=true;msg.textContent="অর্ডার তৈরি হচ্ছে…";
+ if(buyBtn)buyBtn.onclick=function(){
+  var b=this;b.disabled=true;msg.textContent=T("অর্ডার তৈরি হচ্ছে…","Creating the order…");
   fetch("/api/checkout/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({course:"a1-live"})}).then(function(r){return r.json()}).then(function(j){
-   if(j.error){b.disabled=false;msg.textContent=j.error==="sign_in_required"?"কিনতে আগে লগইন করুন।":"অর্ডার তৈরি করা গেল না।";return}
+   if(j.error){b.disabled=false;msg.textContent=j.error==="sign_in_required"?T("কিনতে আগে লগইন করুন।","Sign in first to buy."):T("অর্ডার তৈরি করা গেল না।","The order could not be created.");return}
    if(j.redirect_url){location.href=j.redirect_url;return}
-   msg.textContent="গেটওয়ে ঠিকানা পাওয়া গেল না।";
-  }).catch(function(){b.disabled=false;msg.textContent="ইন্টারনেট সমস্যা। আবার চেষ্টা করুন।"});
+   if(j.order_id){location.hash="#/buy?order="+encodeURIComponent(j.order_id);return}
+   b.disabled=false;msg.textContent=T("অর্ডার নম্বর পাওয়া গেল না।","No order number came back.");
+  }).catch(function(){b.disabled=false;msg.textContent=T("ইন্টারনেট সমস্যা। আবার চেষ্টা করুন।","Connection problem. Try again.")});
  };
  showOrder();
  function showInstructions(){
   fetch("/api/checkout/instructions").then(function(r){return r.json()}).then(function(j){
    var box=document.getElementById("payInfo");if(!box)return;
-   if(!j.ready){box.innerHTML=stateEmpty("পেমেন্টের তথ্য এখনো সেট হয়নি","অ্যাডমিন পেমেন্টের নম্বর যোগ করলেই এখানে দেখা যাবে।","");return}
-   box.innerHTML='<div class="panel"><h3 style="margin-top:0">'+esc(j.headline)+'</h3><p class="muted">'+esc(j.note)+'</p><table>'+j.channels.map(function(c){
-     return '<tr><td>'+esc(c.label)+'</td><td><b>'+esc(c.value)+'</b></td></tr>'}).join('')+'</table>'+(j.support&&j.support!=="SET-ME"?'<p class="muted small">সাহায্য: '+esc(j.support)+'</p>':'')+'</div>';
+   if(j.price)window.PRICE=j.price;
+   var t=(j.text&&(isEN()?j.text.en:j.text.bn))||{};
+   var labels=t.labels||{};
+   var price=j.price||priceNow();
+   var amt=money(price.payable);
+   var num=(j.number&&j.number!=="SET-ME")?String(j.number):"";
+   var sup=(j.support&&j.support!=="SET-ME")?String(j.support):"";
+   var notset=esc(t.notset||T("এখনো দেওয়া হয়নি","Not provided yet"));
+   function row(label,val,cls){return '<div class="payrow'+(cls?' '+cls:'')+'"><dt>'+esc(label)+'</dt><dd>'+(val||('<span class="notset">'+notset+'</span>'))+'</dd></div>'}
+   function plain(v){return (v&&v!=="SET-ME")?esc(v):''}
+   var steps=(t.steps||[]).map(function(st){
+     return esc(st.replace("{number}",num||(t.notset||"")).replace("{amount}",amt).replace("{order}",orderId||(t.noorder||"")).replace("{support}",sup||(t.notset||"")));
+   });
+   var after=t.after?esc(String(t.after).replace("{support}",sup||(t.notset||""))):"";
+   var h='<div class="panel paypanel"><h3 style="margin-top:0">'+esc(t.title||T("টাকা পাঠানোর নিয়ম","How to send the money"))+'</h3>';
+   if(!j.ready)h+='<div class="paywarn">'+T("পেমেন্টের নম্বর এখনো দেওয়া হয়নি, তাই এখন টাকা পাঠাবেন না। নম্বর যোগ হলেই এই পাতায় দেখা যাবে।","The payment number is not set yet, so please do not send money now. It will appear here once it is added.")+'</div>';
+   h+='<p class="muted">'+esc(t.lead||"")+'</p><dl class="paydet">';
+   h+=row(labels.amount||T("পরিমাণ","Amount"),'<b class="payamt">'+amt+'</b>');
+   h+=row(labels.number||T("বিকাশ নম্বর","bKash number"),num?('<b>'+esc(num)+'</b> <button class="btn ghost sm paycopy" type="button">'+esc(t.copy||T("নম্বর কপি করুন","Copy number"))+'</button>'):'');
+   h+=row(labels.account||T("অ্যাকাউন্টের নাম","Account name"),plain(j.account_name));
+   h+=row(labels.institution||T("প্রতিষ্ঠানের নাম","Institution"),plain(j.institution_name));
+   h+=row(labels.address||T("ঠিকানা","Address"),plain(j.institution_address));
+   h+=row(labels.order||T("অর্ডার নম্বর","Order number"),orderId?('<b>'+esc(orderId)+'</b>'):('<span class="muted small">'+esc(t.noorder||"")+'</span>'));
+   if(sup)h+=row(labels.support||T("সাহায্য","Help"),esc(sup));
+   h+='</dl>';
+   if(steps.length)h+='<ol class="paysteps">'+steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>';
+   if(after)h+='<p class="muted small">'+after+'</p>';
+   h+='</div>';
+   box.innerHTML=h;
+   var cp=box.querySelector(".paycopy");
+   if(cp)cp.onclick=function(){
+     var done=function(){cp.textContent=t.copied||T("কপি হয়েছে","Copied");setTimeout(function(){cp.textContent=t.copy||T("নম্বর কপি করুন","Copy number")},1600)};
+     try{navigator.clipboard.writeText(num).then(done,function(){})}catch(e){}
+   };
+   if(buyBtn&&j.ready){buyBtn.disabled=false;buyBtn.textContent=T("অর্ডার তৈরি করুন","Create order")+" · "+amt}
+   else if(buyBtn&&!j.ready){buyBtn.disabled=true;buyBtn.textContent=T("পেমেন্ট এখনো চালু হয়নি","Payment is not open yet")}
   }).catch(function(){
    var box=document.getElementById("payInfo");if(!box)return;
    box.innerHTML=stateError(T("পেমেন্টের তথ্য আনা গেল না","Could not load the payment details"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."),'<button class="btn ghost sm" id="payRetry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
@@ -381,23 +432,6 @@ V.buy=function(){
   });
  }
  showInstructions();
-};
-
-
-// Paid course page. Access comes from the server's entitlement list, never from the browser alone.
-V.course=function(id){
- id=id||"a1-live";setTitle("লাইভ ক্লাস কোর্স");
- var h='<div class="wrap"><div class="crumb"><a href="#/">হোম</a> › লাইভ ক্লাস কোর্স</div><section class="blk"><h1>IELTS Life Skills A1 · লাইভ ক্লাস</h1><div id="courseBox">'+stateLoading("প্রবেশাধিকার দেখা হচ্ছে…","")+'</div></section></div>';
- app.innerHTML=h;
- fetch("/api/checkout/entitlements").then(function(r){return r.json()}).then(function(j){
-  var owned=(j.courses||[]).indexOf(id)>=0;
-  var box=$("#courseBox");
-  if(!owned){
-   box.innerHTML=stateBox("empty","এই কোর্সে এখনো প্রবেশাধিকার নেই","কোর্সটি কিনলে এখানে লাইভ ক্লাসের সময়সূচি ও জয়েন লিংক দেখা যাবে।",'<a class="btn sm" href="#/buy">কোর্স কিনুন</a>');
-   return;
-  }
-  box.innerHTML='<div class="panel"><span class="tag done">প্রবেশাধিকার আছে</span><h3 style="margin-top:10px">আপনার লাইভ ক্লাস</h3><p class="muted">সাপ্তাহিক লাইভ সেশন, রেকর্ডিং ও প্রশ্নের সুযোগ। সময়সূচি চালু হলে এখানেই দেখা যাবে।</p><div class="row"><a class="btn" href="#/session/1">লাইভ সেশনে যান</a><a class="btn ghost" href="#/a1">সব পাঠ দেখুন</a></div></div>';
- }).catch(function(){$("#courseBox").innerHTML=stateError("প্রবেশাধিকার আনা গেল না","লগইন করা আছে কি না দেখে আবার চেষ্টা করুন।")});
 };
 
 // Admin: mark a bank or bKash transfer as paid. The server checks the role; this page only hides it.
@@ -712,7 +746,7 @@ V.courses=function(){
  var h='<div class="wrap"><section class="blk"><div class="crumb"><a href="#/">হোম</a> › আমার কোর্স</div><h1>আমার কোর্স</h1><p class="lead">A1 এখন সম্পূর্ণ খোলা। A2 শুধু প্র্যাক্টিস। B1 এখনো তৈরি হচ্ছে।</p>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A1</h2><span class="tag done">চালু</span></div><div class="bar" style="margin:8px 0 18px"><i style="width:'+pctAll()+'%"></i></div>';
  h+='<div class="lgrid">'+L.map(function(l){var q=S.lessons[l.id]||{},s=S.sp[l.id]||{},done=q.pass&&s.pass;return '<a class="lcard'+(done?' done':'')+'" href="#/lesson/'+l.id+'"><span class="le">'+l.emoji+'</span><b>পাঠ '+l.id+'</b><span>'+esc(l.en)+'</span><span class="lmeta">'+(q.pass?'✅ কুইজ':'⬜ কুইজ')+' · '+(s.pass?'✅ বলা':'⬜ বলা')+'</span></a>'}).join('')+'</div></div>';
- h+='<div class="panel"><div class="lvl-head"><h2>লাইভ ক্লাস কোর্স</h2><span class="tag">৳ ১৫,০০০</span></div><p class="muted">লাইভ সেশন ও রেকর্ডিংসহ A1 কোর্স।</p><div class="row"><a class="btn ghost sm" href="#/course/a1-live">কোর্স দেখুন</a><a class="btn sm" href="#/buy">কিনুন</a></div></div>';
+ h+='<div class="panel"><div class="lvl-head"><h2>লাইভ ক্লাস কোর্স</h2>'+a1PriceTag()+'</div><p class="muted">লাইভ সেশন ও রেকর্ডিংসহ A1 কোর্স।</p><div class="row"><a class="btn ghost sm" href="#/course/a1-live">কোর্স দেখুন</a><a class="btn sm" href="#/buy">কিনুন</a></div></div>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills A2</h2><span class="tag">প্র্যাক্টিস</span></div><p>A2 পরীক্ষা শুধু UK-তে দেওয়া যায়। এখানে পূর্ণ কোর্স নেই, শুধু বাক্য প্র্যাক্টিস।</p><div class="row"><a class="btn ghost" href="#/a2">A2 প্র্যাক্টিস দেখুন</a></div></div>';
  h+='<div class="panel"><div class="lvl-head"><h2>IELTS Life Skills B1</h2><span class="tag soon">শিগগিরই</span></div><p>B1 কোর্স এখনো লেখা হয়নি। ভুয়া কনটেন্ট না দিয়ে খোলাখুলি বলছি: এটি তৈরি হলে এখানেই আসবে।</p></div>';
  h+='</section></div>';app.innerHTML=h;
@@ -956,6 +990,8 @@ function route(){
  $("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");window.scrollTo(0,0);enterMotion();
 }
 window.addEventListener("hashchange",route);route();
+// the server owns the price; this only fetches it so the page shows the same number the order will use
+fetch("/api/checkout/price").then(function(r){return r.json()}).then(function(p){if(p&&p.payable){window.PRICE=p;var n=(location.hash.replace(/^#\/?/,"").split("/")[0]||"home");if(n==="buy"||n==="courses"||n==="me")route()}}).catch(function(){});
 try{new MutationObserver(wrapTables).observe(document.getElementById("app"),{childList:true,subtree:true})}catch(e){}
 var pend=false;new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;emojify(app)},0)}).observe(app,{childList:true,subtree:true,characterData:true});
 window.popyLangChanged=function(){

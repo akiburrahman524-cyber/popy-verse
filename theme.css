@@ -616,3 +616,43 @@ html[data-theme=dark] .tsearch input,html[data-theme=dark] .chip{background:#0F1
 /* wide tables: swipe inside the panel rather than losing columns off the edge */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
 .tblwrap table{min-width:100%}
+/* price, offer and the payment details a student reads before sending money */
+.pricebox{margin:6px 0 10px}
+.price-was{color:var(--mute);font-size:1rem;margin:0}
+.price-now{font-size:2rem;font-weight:700;color:var(--navy);margin:0;line-height:1.2}
+.price-offer{display:inline-block;margin:8px 0 0;background:#FFF3D6;color:#7A4B00;border:1px solid #FBE0A8;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600}
+.paypanel .paydet{display:grid;gap:0;margin:10px 0 4px}
+.payrow{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.payrow dt{color:var(--mute);font-size:.9rem;flex:0 0 auto}
+.payrow dd{margin:0;text-align:right;font-weight:600;color:var(--navy);flex:1 1 auto;min-width:0;word-break:break-word}
+.payrow dd .btn{margin-left:8px}
+.payamt{font-size:1.15rem}
+.notset{color:#8A5A00;font-style:italic;font-weight:500}
+.paysteps{margin:12px 0 6px;padding-left:22px}
+.paysteps li{margin:6px 0;line-height:1.6}
+.paywarn{background:#FFF7F7;border:1px solid #F3C7C7;color:#8A1F1F;border-radius:12px;padding:10px 12px;margin:8px 0 10px;font-size:.92rem}
+html[data-theme=dark] .price-offer{background:#3A2C10;border-color:#5A4A22;color:#F5D08A}
+html[data-theme=dark] .paywarn{background:#241722;border-color:#5A2A2A;color:#F0B4B4}
+/* launch-offer card: small, corner, closable, never over the buy button or a lesson */
+.promo{position:fixed;left:18px;bottom:18px;z-index:60;display:flex;gap:12px;align-items:flex-start;
+  max-width:360px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 34px 12px 12px;
+  box-shadow:var(--shadow-lg);transform:translateY(16px);opacity:0;transition:transform .22s ease,opacity .22s ease}
+.promo.on{transform:none;opacity:1}
+.promo-art{flex:none;border-radius:14px;display:block}
+.promo-tx b{display:block;color:var(--navy);font-size:.96rem;line-height:1.3;padding-right:2px}
+.promo-price{margin:3px 0 1px;font-size:.86rem;color:var(--mute);line-height:1.3}
+.promo-tx s{opacity:.75}
+.promo-now{color:var(--navy);font-weight:700;font-size:1rem}
+.promo-end{margin:0 0 8px;font-size:.78rem;color:var(--mute);line-height:1.3}
+.promo-cta{padding:7px 13px;font-size:.84rem}
+.promo-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;background:transparent;
+  color:var(--mute);font-size:.85rem;cursor:pointer;border-radius:999px;line-height:1}
+.promo-x:hover{background:var(--cloud);color:var(--navy)}
+@media(max-width:700px){
+  .promo{left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:none;padding:10px 38px 10px 10px}
+  .promo-art{width:72px;height:72px}
+  .promo-tx b{font-size:.92rem}
+  .promo-tx p{font-size:.8rem;margin-bottom:6px}
+  .promo-cta{padding:7px 12px}
+}
+html[data-theme=dark] .promo{background:#0F1B30;border-color:#1E3050}

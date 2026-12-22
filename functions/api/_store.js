@@ -30,8 +30,8 @@ export function d1Store(env) {
   return {
     mode: 'd1',
     async insert(o) {
-      await db.prepare('INSERT INTO orders (id,user_id,course,amount,currency,provider,provider_ref,status,created_at,updated_at,paid_at,marked_by,marked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-        .bind(o.id, o.user_id, o.course, o.amount, o.currency, o.provider, o.provider_ref || '', o.status, o.created_at, o.updated_at, o.paid_at || '', o.marked_by || '', o.marked_at || '').run();
+      await db.prepare('INSERT INTO orders (id,user_id,course,amount,base_amount,discount_amount,offer_ends_at,currency,provider,provider_ref,status,created_at,updated_at,paid_at,marked_by,marked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(o.id, o.user_id, o.course, o.amount, o.base_amount || o.amount, o.discount_amount || 0, o.offer_ends_at || '', o.currency, o.provider, o.provider_ref || '', o.status, o.created_at, o.updated_at, o.paid_at || '', o.marked_by || '', o.marked_at || '').run();
     },
     async get(id) {
       return await db.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first();

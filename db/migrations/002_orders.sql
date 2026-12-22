@@ -4,7 +4,10 @@ CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
   course TEXT NOT NULL,
-  amount INTEGER NOT NULL,            -- in BDT, whole taka
+  amount INTEGER NOT NULL,            -- what the student actually pays, in BDT, whole taka
+  base_amount INTEGER NOT NULL,       -- normal price before any offer
+  discount_amount INTEGER NOT NULL DEFAULT 0, -- how much the offer took off this order
+  offer_ends_at TEXT DEFAULT '',      -- the offer's end date as it stood when the order was made
   currency TEXT NOT NULL DEFAULT 'BDT',
   provider TEXT NOT NULL,
   provider_ref TEXT DEFAULT '',

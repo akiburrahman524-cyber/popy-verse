@@ -76,7 +76,17 @@ const sslcommerz = {
   }
 };
 
-export const PROVIDERS = { test, sslcommerz };
+// ---- manual provider: a student sends money from their own bKash app and an admin confirms it --
+// No redirect, no callback, no automatic confirmation. The order stays pending until a person
+// marks it paid, which is recorded with who did it and when.
+const manual = {
+  id: 'bkash-manual',
+  live: false,
+  async create() { return { redirect_url: '', provider_ref: 'bkash-manual' }; },
+  async verify() { return { ok: false, status: 'invalid', reason: 'manual_provider' }; }
+};
+
+export const PROVIDERS = { test, manual, sslcommerz };
 
 export function provider(env) {
   const id = String(env.PAY_PROVIDER || 'test');
