@@ -358,7 +358,7 @@ V.buy=function(){
  var orderId=q.get("order")||"";
  var p=priceNow();
  var h='<div class="wrap"><div class="crumb"><a href="#/">'+T("হোম","Home")+'</a> › '+T("কোর্স কিনুন","Buy the course")+'</div><section class="blk"><h1>'+T("কোর্স কিনুন","Buy the course")+'</h1>';
- h+='<div class="panel"><h2 style="margin-top:0">IELTS Life Skills A1 ('+T("লাইভ ক্লাস সহ","with live classes")+')</h2>'+priceBlock()+'<p class="muted">'+T("একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।","One payment, lifetime access. Live classes, the video classroom and every lesson included.")+'</p><div class="row"><button class="btn" id="buyBtn">'+T("অর্ডার তৈরি করুন","Create order")+' · '+money(p.payable)+'</button><a class="btn ghost" href="#/courses">'+T("কোর্স দেখুন","See the course")+'</a></div><p class="muted small" id="buyMsg"></p></div>';
+ h+='<div class="panel"><h2 style="margin-top:0">IELTS Life Skills A1 ('+T("লাইভ ক্লাস সহ","with live classes")+')</h2><div id="priceBox">'+priceBlock()+'</div><p class="muted">'+T("একবার পেমেন্ট, আজীবন অ্যাক্সেস। লাইভ ক্লাস, ভিডিও ক্লাসরুম ও সব পাঠ অন্তর্ভুক্ত।","One payment, lifetime access. Live classes, the video classroom and every lesson included.")+'</p><div class="row"><button class="btn" id="buyBtn">'+T("অর্ডার তৈরি করুন","Create order")+' · '+money(p.payable)+'</button><a class="btn ghost" href="#/courses">'+T("কোর্স দেখুন","See the course")+'</a></div><p class="muted small" id="buyMsg"></p></div>';
  h+='<div id="orderBox"></div><div id="payInfo"></div></section></div>';
  app.innerHTML=h;
  var msg=$("#buyMsg");
@@ -390,6 +390,7 @@ V.buy=function(){
   fetch("/api/checkout/instructions").then(function(r){return r.json()}).then(function(j){
    var box=document.getElementById("payInfo");if(!box)return;
    if(j.price)window.PRICE=j.price;
+   var pb0=document.getElementById("priceBox");if(pb0)pb0.innerHTML=priceBlock();
    var t=(j.text&&(isEN()?j.text.en:j.text.bn))||{};
    var labels=t.labels||{};
    var price=j.price||priceNow();
@@ -426,6 +427,11 @@ V.buy=function(){
    if(buyBtn&&j.ready){buyBtn.disabled=false;buyBtn.textContent=T("অর্ডার তৈরি করুন","Create order")+" · "+amt}
    else if(buyBtn&&!j.ready){buyBtn.disabled=true;buyBtn.textContent=T("পেমেন্ট এখনো চালু হয়নি","Payment is not open yet")}
   }).catch(function(){
+   // the price is only known from this call: do not leave the base price on screen as if it were today's
+   var pb=document.getElementById("priceBox");
+   if(pb)pb.innerHTML='<p class="price-now" style="font-size:1.15rem">'+T("মূল্য আনা গেল না","Price could not be loaded")+'</p>';
+   var bb=document.getElementById("buyBtn");
+   if(bb){bb.disabled=true;bb.textContent=T("অর্ডার তৈরি করুন","Create order")}
    var box=document.getElementById("payInfo");if(!box)return;
    box.innerHTML=stateError(T("পেমেন্টের তথ্য আনা গেল না","Could not load the payment details"),T("ইন্টারনেট দেখে আবার চেষ্টা করুন।","Check your connection and try again."),'<button class="btn ghost sm" id="payRetry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
    var rb=document.getElementById("payRetry");if(rb)rb.onclick=function(){box.innerHTML=stateLoading(T("পেমেন্টের তথ্য আনা হচ্ছে…","Loading payment details…"),"");showInstructions()};
