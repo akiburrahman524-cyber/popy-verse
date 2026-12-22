@@ -513,3 +513,13 @@ rows are now 44px with a teal chevron that turns when the answer opens, and the
 lesson links got a 44px tap area without moving the rows. What is left is
 inline text links (the back link above a lesson, the two links in the guide)
 and the keyboard-only skip link, which are fine to leave. Commit `37a21c0`.
+
+## 22 Dec: Phase 1 contrast sweep
+
+Sixteen routes at 390 and 1440, in both themes: 32 combinations each way. No
+text on a solid background falls below 4.5:1 (3:1 for large). Everything the
+script flags is text sitting on a photo or a gradient, which it cannot measure:
+the offer band, the home hero, the lesson header. Those were checked by eye in
+the screenshots from earlier passes. This is the last Phase 1 check that was
+still open; what remains in Phase 1 depends on the owner (the paid-course block
+and the preview database).
