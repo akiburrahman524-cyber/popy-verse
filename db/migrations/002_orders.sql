@@ -1,5 +1,7 @@
 -- Orders and course enrollments for the paid-course checkout.
--- NOT APPLIED. Waiting for the owner's approval before this runs against D1.
+-- APPLIED 23 December 2026 to the a1ieltslifeskills D1 database, with the
+-- owner's go-ahead. Both tables were created empty; no existing row was touched.
+-- Every statement is IF NOT EXISTS, so running this again is harmless.
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
