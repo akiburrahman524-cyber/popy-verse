@@ -573,7 +573,13 @@ V.classroom=function(){
   $("#playerTitle").textContent=v.title;wrap.hidden=false;wrap.scrollIntoView({behavior:"smooth",block:"start"});
  }
  function when(iso){try{var d=new Date(iso);return d.toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
+ function failed(){
+  body.innerHTML='<div class="panel empty"><div class="empty-ic">📡</div><h3>ভিডিও তালিকা এখন আনা গেল না</h3><p>ভিডিওগুলো চ্যানেলে আছে। ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।</p><div class="row"><a class="btn" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেলে যান ↗</a><button class="btn ghost" id="vretry">আবার চেষ্টা</button></div></div>';
+  var r=$("#vretry");if(r)r.onclick=V.classroom;
+ }
  fetch("/api/videos",{headers:{"accept":"application/json"}}).then(function(r){return r.json()}).then(function(j){
+  // a read that failed is not an empty channel: /api/videos answers 200 with an error field
+  if(j&&j.error)return failed();
   var vids=(j&&j.videos)||[];
   if(!vids.length){
    body.innerHTML='<div class="panel empty"><div class="empty-ic">🎬</div><h3>এখনো কোনো ভিডিও প্রকাশ হয়নি</h3><p>চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে। এখন চ্যানেলে গিয়ে সাবস্ক্রাইব করে রাখতে পারেন।</p><div class="row"><a class="btn" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেল দেখুন ↗</a></div></div>';
@@ -581,10 +587,7 @@ V.classroom=function(){
   }
   body.innerHTML='<div class="videos">'+vids.map(function(v,i){return '<button class="vcard" data-i="'+i+'"><span class="vthumb"><img src="'+esc(v.thumb)+'" alt="" loading="lazy" width="480" height="270"><span class="vplay">▶</span></span><b>'+esc(v.title)+'</b><span class="vmeta">'+esc(when(v.published))+'</span></button>'}).join('')+'</div>';
   body.querySelectorAll(".vcard").forEach(function(b){b.onclick=function(){play(vids[+b.dataset.i])}});
- }).catch(function(){
-  body.innerHTML='<div class="panel empty"><div class="empty-ic">📡</div><h3>ভিডিও তালিকা এখন আনা গেল না</h3><p>ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে। চ্যানেলে সরাসরি দেখুন।</p><div class="row"><a class="btn" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">চ্যানেলে যান ↗</a><button class="btn ghost" id="vretry">আবার চেষ্টা</button></div></div>';
-  var r=$("#vretry");if(r)r.onclick=V.classroom;
- });
+ }).catch(failed);
 };
 
 
