@@ -10,8 +10,11 @@ Two facts that shape everything below:
   Pages. `main` is at `3dec451`. The `dev` branch is 110 commits ahead, 122 files
   changed.
 - The production database is the D1 database `a1ieltslifeskills`
-  (id `72f28c57-be87-48b2-91c3-9346627f2b0d`), bound as `DB`. One migration is
-  written and deliberately unapplied: `db/migrations/002_orders.sql`.
+  (id `72f28c57-be87-48b2-91c3-9346627f2b0d`), bound as `DB`. One migration
+  exists, `db/migrations/002_orders.sql`, and it was applied on 23 December 2026
+  with the owner's go-ahead: `orders` and `enrollments` were created empty and
+  no existing row was touched (users 5, profiles 5, progress 9 before and after).
+  Every statement in it is `IF NOT EXISTS`, so running it again is harmless.
 
 ## 1. Gates: what only the owner can give
 
@@ -96,7 +99,8 @@ what removes it. Do not skip it and do not wait to check the binding first.
    `progress`, and `orders` / `enrollments` if an earlier attempt created them:
    `npx wrangler d1 execute a1ieltslifeskills --remote --command "select count(*) from users"`,
    and the same for each other table.
-3. Apply the migration:
+3. The migration is already applied (23 December 2026, from the dashboard
+   console, not wrangler). Re-running it is harmless:
    `npx wrangler d1 execute a1ieltslifeskills --remote --file db/migrations/002_orders.sql`
 4. Verify: `select count(*) from orders` and `select count(*) from enrollments`
    both return 0, and `pragma table_info(orders)` lists the columns in the file.
