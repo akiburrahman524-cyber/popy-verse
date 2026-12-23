@@ -895,7 +895,13 @@ V.classroom=function(){
   $("#playerTitle").textContent=v.title;wrap.hidden=false;wrap.scrollIntoView({behavior:"smooth",block:"start"});
  }
  function when(iso){try{var d=new Date(iso);return d.toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
+ function failed(){
+  body.innerHTML=stateError(T('ভিডিও তালিকা এখন আনা গেল না','Could not load the video list'),T('ভিডিওগুলো চ্যানেলে আছে। ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।','The videos are still on the channel. The connection or the YouTube feed may be having trouble.'),'<button class="btn ghost sm" id="vretry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
+  var r=$("#vretry");if(r)r.onclick=V.classroom;
+ }
  fetch("/api/videos",{headers:{"accept":"application/json"}}).then(function(r){return r.json()}).then(function(j){
+  // a read that failed is not an empty channel: /api/videos answers 200 with an error field
+  if(j&&j.error)return failed();
   var vids=(j&&j.videos)||[];
   if(!vids.length){
    body.innerHTML=stateEmpty(T('এখনো কোনো ভিডিও প্রকাশ হয়নি','No videos published yet'),T('চ্যানেলে প্রথম ভিডিও আসামাত্র এখানে নিজে থেকেই দেখা যাবে।','As soon as the first video goes up on the channel it will appear here by itself.'),'<a class="btn ghost sm" href="https://www.youtube.com/@A1IELTSLifeSkills" target="_blank" rel="noopener">'+T("চ্যানেল দেখুন ↗","Open the channel ↗")+'</a>');
@@ -903,10 +909,7 @@ V.classroom=function(){
   }
   body.innerHTML='<div class="videos">'+vids.map(function(v,i){return '<button class="vcard" data-i="'+i+'"><span class="vthumb"><img src="'+esc(v.thumb)+'" alt="" loading="lazy" width="480" height="270"><span class="vplay">▶</span></span><b>'+esc(v.title)+'</b><span class="vmeta">'+esc(when(v.published))+'</span></button>'}).join('')+'</div>';
   body.querySelectorAll(".vcard").forEach(function(b){b.onclick=function(){play(vids[+b.dataset.i])}});
- }).catch(function(){
-  body.innerHTML=stateError(T('ভিডিও তালিকা এখন আনা গেল না','Could not load the video list'),T('ইন্টারনেট সংযোগ বা ইউটিউবের ফিডে সমস্যা হতে পারে।','The connection or the YouTube feed may be having trouble.'),'<button class="btn ghost sm" id="vretry">'+T("আবার চেষ্টা করুন","Try again")+'</button>');
-  var r=$("#vretry");if(r)r.onclick=V.classroom;
- });
+ }).catch(failed);
 };
 
 
